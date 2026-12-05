@@ -382,3 +382,67 @@ details[open] > summary::before { content: "▾ "; }
 @media (min-width: 820px) {
   .seccion > .lista-limpia { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ---------- Semestre ---------- */
+.rejilla-cursos { grid-template-columns: 1fr; }
+@media (min-width: 820px) { .rejilla-cursos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tarjeta-curso {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-left: 5px solid var(--curso);
+  border-radius: var(--radio);
+  padding: 10px 12px;
+  cursor: pointer;
+  box-shadow: var(--sombra);
+}
+.tarjeta-curso .acumulada { font-size: 1.5rem; font-weight: 800; color: var(--acento); line-height: 1; }
+.tarjeta-curso .barra { height: 6px; }
+.tarjeta-curso .t-pie { font-weight: 500; }
+.ok { color: var(--vista); }
+.falta { color: var(--perdida); }
+.co { color: var(--disponible); }
+.vacio { text-align: center; }
+
+.resumen-notas { background: var(--fondo); border-radius: var(--radio); padding: 12px; margin: 10px 0; }
+.resumen-notas .barra { margin-top: 8px; }
+.veredicto { font-weight: 600; margin: 8px 0 0; }
+.campo-objetivo input { max-width: 140px; }
+
+.evals-cab, .fila-eval { display: grid; grid-template-columns: minmax(0, 1fr) 62px 68px 36px; gap: 6px; align-items: center; }
+.evals-cab { font-size: .78rem; color: var(--tenue); padding: 0 2px; }
+.lista-evals { display: grid; gap: 6px; }
+.fila-eval input {
+  width: 100%;
+  padding: 9px 8px;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: var(--superficie);
+  font-size: 16px;
+  min-width: 0;
+}
+.fila-eval input[name="porcentaje"], .fila-eval input[name="nota"] { text-align: center; }
+[aria-invalid="true"] { border-color: var(--perdida) !important; outline-color: var(--perdida); background: var(--perdida-suave) !important; }
+
+.form-tarea { margin-bottom: 10px; }
+.dos-columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tareas .tarea {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.tarea-check { display: flex; gap: 10px; align-items: flex-start; flex: 1; cursor: pointer; }
+.tarea-check input { width: 22px; height: 22px; margin-top: 1px; accent-color: var(--acento); flex-shrink: 0; }
+.tarea-check small { display: block; color: var(--tenue); }
+.tarea.hecha .tarea-titulo { text-decoration: line-through; color: var(--tenue); }
+.vencida { color: var(--perdida); font-weight: 700; }
+.pronto { color: var(--disponible); font-weight: 700; }
