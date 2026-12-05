@@ -116,17 +116,16 @@ function htmlMateria(app, codigoClic) {
   const conBolsa = Object.values(datos.carreras).filter((car) => !cuentaPorRegla(datos, car, codigo));
   const fuera = conBolsa.filter((car) => !L.entradaDe(car, codigo));
   const selects = conBolsa.map((car) => selectBolsa(car, registro?.bolsas?.[car.id], L.entradaDe(car, codigo))).join('');
-  const cle = fuera.length ? casillaCLE(datos, fuera, registro) : '';
-  // En una materia del pénsum, "cuenta como" es la excepción: va plegado salvo que ya lo use
-  const bolsas = !conBolsa.length
+  // Atajo CLE: en las carreras donde la materia no está en el pénsum (IELE-2202 → solo ISIS);
+  // si está en el pénsum de todas (Pre-Cálculo), en todas.
+  const cle = esRequisito ? '' : casillaCLE(datos, fuera.length ? fuera : conBolsa, registro);
+  const bolsas = !conBolsa.length || esRequisito
     ? ''
-    : fuera.length
-      ? `${cle}${selects}`
-      : `<details class="bloque" ${conBolsa.some((car) => registro?.bolsas?.[car.id]) ? 'open' : ''}>
-           <summary>¿Cuenta como otra cosa? (Electiva en Ciencias, CLE…)</summary>
-           <p class="ayuda">Si la auditoría la pone en una bolsa en vez de su casilla del pénsum. Sigue contando como aprobada para los prerrequisitos.</p>
-           ${selects}
-         </details>`;
+    : `${cle}${selects}${
+        conBolsa.length > fuera.length
+          ? '<p class="ayuda">Si la auditoría pone una materia del pénsum en una bolsa (CLE, Electiva en Ciencias…), elígela arriba: deja de contar en su casilla, pero sigue aprobada para los prerrequisitos.</p>'
+          : ''
+      }`;
 
   const campoNota = esRequisito
     ? '<input type="hidden" name="nota" value="">'
