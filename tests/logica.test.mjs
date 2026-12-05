@@ -170,29 +170,29 @@ function todoAprobado(car, extra = {}) {
   return { ...materias, ...extra };
 }
 
-test('cuenta como: una materia del pénsum se muda a una bolsa sin contar doble', () => {
+test('cuenta como: Pre-Cálculo cumple su casilla y además la Electiva en Ciencias de ISIS', () => {
   // Con todo aprobado cada carrera llega exacto a su total
   for (const car of [ielc, isis]) assert.equal(L.progreso(ctxCon(todoAprobado(car)), car).aprobados, car.creditosTotales);
 
-  // Pre-Cálculo como Electiva en Ciencias en ISIS: su cupo se muda a la bolsa
+  // Pre-Cálculo como Electiva en Ciencias en ISIS (sin otra electiva inventada)
   const materias = todoAprobado(isis);
+  delete materias['XECI-9200'];
   materias['MATE-1201'] = { estado: 'vista', intentos: [{ nota: 4 }], bolsas: { isis: 'ECIENCIAS' } };
   const ctx = ctxCon(materias);
   const p = L.progreso(ctx, isis);
   const eciencias = p.bolsas.find((b) => b.bolsa.id === 'ECIENCIAS');
-  assert.equal(eciencias.requeridos, 6); // 3 de la bolsa + 3 del cupo que se mudó
-  assert.deepEqual(eciencias.mudadas, ['MATE-1201']);
-  assert.equal(eciencias.aprobados, 6); // la inventada (3) + Pre-Cálculo (3)
-  assert.equal(p.aprobados, isis.creditosTotales); // nunca más de 134
+  assert.equal(eciencias.requeridos, 3); // la bolsa sigue pidiendo lo del PDF
+  assert.equal(eciencias.aprobados, 3);
+  assert.equal(p.aprobados, isis.creditosTotales); // casilla + bolsa: llega a 134
 
   // Para los prerrequisitos sigue aprobada en ISIS, y en IELC no cambia nada
   assert.equal(L.cumple(ctx, isis, 'MATE-1201'), true);
   assert.equal(L.evaluar(ctxCon({ 'MATE-1201': materias['MATE-1201'], 'ISIS-1221': vista() }), isis, 'ISIS-1107').estado, 'disponible');
   assert.equal(L.progreso(ctxCon({ 'MATE-1201': materias['MATE-1201'] }), ielc).aprobados, 3);
 
-  // Solo Pre-Cálculo movido: la bolsa va 3 de 6 y la carrera suma 3 (una vez)
+  // Solo Pre-Cálculo: 3 por su casilla + 3 por la electiva
   const solo = L.progreso(ctxCon({ 'MATE-1201': materias['MATE-1201'] }), isis);
-  assert.equal(solo.aprobados, 3);
+  assert.equal(solo.aprobados, 6);
   assert.equal(solo.bolsas.find((b) => b.bolsa.id === 'ECIENCIAS').aprobados, 3);
 });
 

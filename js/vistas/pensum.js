@@ -37,7 +37,7 @@ function tarjetaMateria(app, car, entrada) {
   const cat = app.datos.catalogo[entrada.codigo];
   const { estado, nota, homologada, codigo } = estadoEntrada(ctx, car, entrada);
   const compartida = L.carrerasConMateria(app.datos, entrada.codigo).length > 1;
-  const mudada = L.bolsaDeEntrada(ctx, car, entrada); // "cuenta como" otra bolsa en esta carrera
+  const tambien = L.bolsaDeEntrada(ctx, car, entrada); // además llena una bolsa en esta carrera
 
   let pie;
   if (estado === 'vista') pie = homologada ? 'Homologada' : typeof nota === 'number' ? nota.toFixed(2) : cat?.tipo === 'requisito' ? 'Cumplido' : 'Aprobada';
@@ -52,7 +52,7 @@ function tarjetaMateria(app, car, entrada) {
     pie = ev.estado === 'bloqueada' ? 'Pendiente' : ev.estado === 'disponible' ? 'Disponible' : 'Con correquisito';
   }
   const disponible = estado === 'pendiente' && (pie === 'Disponible' || pie === 'Con correquisito');
-  if (mudada) pie = `${pie} · cuenta como ${mudada}`;
+  if (tambien) pie = `${pie} · también ${tambien}`;
 
   return `<button class="tarjeta est-${estado}${disponible ? ' es-disponible' : ''}${cat?.tipo === 'requisito' ? ' es-requisito' : ''}"
       data-materia="${esc(entrada.codigo)}" aria-label="${esc(`${entrada.codigo} ${cat?.nombre}: ${ETIQUETA_ESTADO[estado]}`)}">
@@ -87,7 +87,7 @@ export function render(app) {
         .map((k) => tarjetaBolsa(car, info, k))
     );
     const aprobadosSem = car.materias
-      .filter((m) => m.semestre === s && !L.bolsaDeEntrada(app.ctx(false), car, m) && L.cumple(app.ctx(false), car, m.codigo))
+      .filter((m) => m.semestre === s && L.cumple(app.ctx(false), car, m.codigo))
       .reduce((t, m) => t + (app.datos.catalogo[m.codigo]?.creditos ?? 0), 0);
     semestres += `
       <section class="semestre">

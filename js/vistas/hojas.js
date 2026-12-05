@@ -85,10 +85,10 @@ function htmlMateria(app, codigoClic) {
   const ubicacion = carreras
     .map((car) => {
       const e = L.entradaDe(car, codigoClic);
-      const mudada = L.bolsaDeEntrada(ctx, car, e);
-      const bolsa = mudada && car.bolsas.find((b) => b.id === mudada);
+      const tambien = L.bolsaDeEntrada(ctx, car, e);
+      const bolsa = tambien && car.bolsas.find((b) => b.id === tambien);
       return `<li><strong>${esc(car.sigla)}</strong> · semestre ${e.semestre} · ${esc(car.areas[e.area])}${
-        bolsa ? ` · <b>cuenta como ${esc(bolsa.nombre)}</b>` : ''
+        bolsa ? ` · <b>también cuenta como ${esc(bolsa.nombre)}</b>` : ''
       }</li>`;
     })
     .join('');
@@ -123,7 +123,7 @@ function htmlMateria(app, codigoClic) {
     ? ''
     : `${cle}${selects}${
         conBolsa.length > fuera.length
-          ? '<p class="ayuda">Si la auditoría pone una materia del pénsum en una bolsa (CLE, Electiva en Ciencias…), elígela arriba: deja de contar en su casilla, pero sigue aprobada para los prerrequisitos.</p>'
+          ? '<p class="ayuda">Si la auditoría pone una materia del pénsum en una bolsa (CLE, Electiva en Ciencias…), elígela arriba: cumple su casilla del pénsum y además llena esa bolsa.</p>'
           : ''
       }`;
 
@@ -275,9 +275,6 @@ function htmlBolsa(app, carreraId, bolsaId) {
   const b = p.bolsa;
   const req = p.requeridos;
   const sems = Object.keys(b.porSemestre).join(', ');
-  const mudadas = p.mudadas.length
-    ? `<p class="ayuda">Exige ${req} créditos: los ${b.creditos} de la bolsa + los de ${esc(p.mudadas.join(', '))}, que en ${esc(car.sigla)} cuenta aquí y no en su casilla del pénsum.</p>`
-    : '';
   const v = b.id === 'CLE' ? L.verificadorCLE(ctx) : null;
   const verificador = v
     ? `<p class="${v.completo ? 'ok' : 'ayuda'}">${v.completo ? '✓ ' : ''}Libre elección (las dos carreras): ${v.aprobados} de ${v.requeridos} créditos${v.curso ? ` · ${v.curso} en curso` : ''}. Revísalo en Avance.</p>`
@@ -305,7 +302,6 @@ function htmlBolsa(app, carreraId, bolsaId) {
     <p class="ayuda">${p.aprobados} de ${req} créditos aprobados${p.curso ? ` · ${p.curso} en curso` : ''}${
       p.sobrantes ? ` · ${p.sobrantes} créditos de más (no cuentan en ${esc(car.sigla)})` : ''
     }</p>
-    ${mudadas}
     ${verificador}
     ${b.nota ? `<p class="ayuda">${esc(b.nota)}</p>` : ''}
     <section class="bloque">
