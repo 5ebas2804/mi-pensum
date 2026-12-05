@@ -236,13 +236,34 @@ export function pendientesConEvaluacion(ctx, carrera) {
 // Créditos y promedio
 // ---------------------------------------------------------------------------
 
+// "Cuenta como": una materia del pénsum que en ESTA carrera llevé a una bolsa
+// (p. ej. Pre-Cálculo como Electiva en Ciencias en ISIS). Devuelve el id de la bolsa o null.
+// Solo cambia el conteo de créditos: para los prerrequisitos la materia sigue aprobada.
+export function bolsaDeEntrada(ctx, carrera, entrada) {
+  for (const c of codigosDeEntrada(entrada)) {
+    const id = ctx.avance.materias[c]?.bolsas?.[carrera.id];
+    if (id && carrera.bolsas.some((b) => b.id === id)) return id;
+  }
+  return null;
+}
+
 // Progreso de una carrera por CUPOS del pénsum (CCOM-1000 vale 3 aunque la cumplas con 2+2).
 // Usa ctx con contarCurso = false para que "aprobados" sea real.
+//
+// Si muevo una materia del pénsum a una bolsa, su cupo se muda con ella: el cupo deja de contar
+// y la bolsa pasa a exigir sus créditos + los del cupo. Así una materia cuenta UNA vez por carrera
+// y el total de la carrera (134) sigue siendo alcanzable.
 export function progreso(ctx, carrera) {
   let aprobados = 0;
   let curso = 0;
+  const mudados = {}; // id de bolsa → [códigos del pénsum que se mudaron a ella]
   for (const m of carrera.materias) {
     const cr = ctx.datos.catalogo[m.codigo]?.creditos ?? 0;
+    const aBolsa = bolsaDeEntrada(ctx, carrera, m);
+    if (aBolsa) {
+      (mudados[aBolsa] ??= []).push(m.codigo);
+      continue;
+    }
     if (cumple(ctx, carrera, m.codigo)) aprobados += cr;
     else if (enCurso(ctx, carrera, m.codigo)) curso += cr;
   }
@@ -258,12 +279,14 @@ export function progreso(ctx, carrera) {
       if (e === 'vista') suma += creditosDe(ctx, c);
       else if (e === 'curso') sumaCurso += creditosDe(ctx, c);
     }
+    const mudadas = mudados[b.id] ?? [];
+    const requeridos = b.creditos + mudadas.reduce((t, c) => t + (ctx.datos.catalogo[c]?.creditos ?? 0), 0);
     // Una bolsa no puede aportar más créditos de los que exige
-    const aporta = Math.min(suma, b.creditos);
-    const aportaCurso = Math.min(sumaCurso, b.creditos - aporta);
+    const aporta = Math.min(suma, requeridos);
+    const aportaCurso = Math.min(sumaCurso, requeridos - aporta);
     aprobados += aporta;
     curso += aportaCurso;
-    return { bolsa: b, asignadas, aprobados: aporta, curso: aportaCurso, sobrantes: suma - aporta };
+    return { bolsa: b, requeridos, mudadas, asignadas, aprobados: aporta, curso: aportaCurso, sobrantes: suma - aporta };
   });
 
   return {
@@ -273,6 +296,25 @@ export function progreso(ctx, carrera) {
     faltantes: carrera.creditosTotales - aprobados,
     bolsas,
   };
+}
+
+// Verificador de libre elección (CLE). Según la auditoría oficial son 6 créditos en total y los
+// MISMOS cursos sirven para las dos carreras. Cuenta cada materia una sola vez, con sus créditos
+// reales, si en alguna carrera la marqué como CLE (deportes, idiomas, una IELE que en ISIS es libre…).
+export const CLE_CREDITOS = 6;
+
+export function verificadorCLE(ctx) {
+  const materias = Object.keys(ctx.avance.materias).filter((c) =>
+    Object.values(ctx.avance.materias[c].bolsas ?? {}).includes('CLE')
+  );
+  let aprobados = 0;
+  let curso = 0;
+  for (const c of materias) {
+    const e = estadoDe(ctx, c);
+    if (e === 'vista') aprobados += creditosDe(ctx, c);
+    else if (e === 'curso') curso += creditosDe(ctx, c);
+  }
+  return { requeridos: CLE_CREDITOS, materias, aprobados, curso, completo: aprobados >= CLE_CREDITOS };
 }
 
 // Promedio acumulado: TODOS los intentos con nota numérica, ponderados por créditos.

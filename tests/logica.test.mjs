@@ -159,6 +159,64 @@ test('bolsas: cuentan hasta su tope y por carrera', () => {
   assert.equal(L.progreso(ctx, isis).aprobados, 15);
 });
 
+// Todo el pénsum de una carrera aprobado + todas sus bolsas llenas (datos inventados)
+function todoAprobado(car, extra = {}) {
+  const materias = {};
+  for (const m of car.materias) materias[m.codigo] = { estado: 'vista', intentos: [{ nota: 4 }] };
+  for (const b of car.bolsas)
+    materias[`X${b.id.replace(/[^A-Z]/g, '').slice(0, 3)}-9${car.id === 'ielc' ? 1 : 2}00`] = {
+      estado: 'vista', intentos: [{ nota: 4 }], creditos: b.creditos, nombre: 'Inventada', bolsas: { [car.id]: b.id },
+    };
+  return { ...materias, ...extra };
+}
+
+test('cuenta como: una materia del pénsum se muda a una bolsa sin contar doble', () => {
+  // Con todo aprobado cada carrera llega exacto a su total
+  for (const car of [ielc, isis]) assert.equal(L.progreso(ctxCon(todoAprobado(car)), car).aprobados, car.creditosTotales);
+
+  // Pre-Cálculo como Electiva en Ciencias en ISIS: su cupo se muda a la bolsa
+  const materias = todoAprobado(isis);
+  materias['MATE-1201'] = { estado: 'vista', intentos: [{ nota: 4 }], bolsas: { isis: 'ECIENCIAS' } };
+  const ctx = ctxCon(materias);
+  const p = L.progreso(ctx, isis);
+  const eciencias = p.bolsas.find((b) => b.bolsa.id === 'ECIENCIAS');
+  assert.equal(eciencias.requeridos, 6); // 3 de la bolsa + 3 del cupo que se mudó
+  assert.deepEqual(eciencias.mudadas, ['MATE-1201']);
+  assert.equal(eciencias.aprobados, 6); // la inventada (3) + Pre-Cálculo (3)
+  assert.equal(p.aprobados, isis.creditosTotales); // nunca más de 134
+
+  // Para los prerrequisitos sigue aprobada en ISIS, y en IELC no cambia nada
+  assert.equal(L.cumple(ctx, isis, 'MATE-1201'), true);
+  assert.equal(L.evaluar(ctxCon({ 'MATE-1201': materias['MATE-1201'], 'ISIS-1221': vista() }), isis, 'ISIS-1107').estado, 'disponible');
+  assert.equal(L.progreso(ctxCon({ 'MATE-1201': materias['MATE-1201'] }), ielc).aprobados, 3);
+
+  // Solo Pre-Cálculo movido: la bolsa va 3 de 6 y la carrera suma 3 (una vez)
+  const solo = L.progreso(ctxCon({ 'MATE-1201': materias['MATE-1201'] }), isis);
+  assert.equal(solo.aprobados, 3);
+  assert.equal(solo.bolsas.find((b) => b.bolsa.id === 'ECIENCIAS').aprobados, 3);
+});
+
+test('verificador CLE: 6 créditos, los mismos cursos para las dos carreras', () => {
+  const cle = (cr, bolsas, estado = 'vista') => ({ estado, intentos: estado === 'vista' ? [{ nota: null }] : [], creditos: cr, nombre: 'Inventada', bolsas });
+  const ctx = ctxCon({
+    'XDEP-1000': cle(1, { ielc: 'CLE', isis: 'CLE' }),
+    'XLEN-1000': cle(2, { ielc: 'CLE', isis: 'CLE' }),
+    'IELE-2202': { estado: 'vista', intentos: [{ nota: 4 }], bolsas: { isis: 'CLE' } }, // en IELC es del pénsum
+    'XLEN-2000': cle(1, { ielc: 'CLE', isis: 'CLE' }, 'curso'),
+  });
+  const v = L.verificadorCLE(ctx);
+  assert.equal(v.requeridos, 6);
+  assert.equal(v.aprobados, 5); // 1 + 2 + 2, cada curso una sola vez
+  assert.equal(v.curso, 1);
+  assert.equal(v.completo, false);
+  // IELE-2202 sigue contando en su cupo de IELC y como libre elección en ISIS
+  assert.equal(L.cumple(ctx, ielc, 'IELE-2202'), true);
+  assert.equal(L.progreso(ctx, ielc).bolsas.find((b) => b.bolsa.id === 'CLE').aprobados, 3); // tope de IELC
+  assert.equal(L.progreso(ctx, isis).bolsas.find((b) => b.bolsa.id === 'CLE').aprobados, 5);
+  ctx.avance.materias['XLEN-2000'] = cle(1, { ielc: 'CLE', isis: 'CLE' });
+  assert.equal(L.verificadorCLE(ctx).completo, true);
+});
+
 test('materias sin asignar: no están en ningún pénsum ni bolsa', () => {
   const ctx = ctxCon({
     'XXXX-1234': { estado: 'vista', intentos: [{ nota: 4 }], creditos: 3, nombre: 'Inventada' },
