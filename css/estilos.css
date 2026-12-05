@@ -505,3 +505,7 @@ details[open] > summary::before { content: "▾ "; }
 #lista-cands h3 { font-size: .95rem; margin: 14px 0 6px; }
 #lista-cands summary { cursor: pointer; }
 #lista-cands summary h3 { display: inline; }
+.hoja-fija { position: sticky; top: -16px; margin: -16px -16px 0; padding: 16px 16px 4px; background: var(--superficie); z-index: 1; }
+.hecho { margin: 4px 0 0; font-weight: 600; font-size: .9rem; }
+.hecho:empty { display: none; }
+.contenido-bolsa { display: flex; flex-direction: column; font-size: .8rem; margin-top: 4px; }

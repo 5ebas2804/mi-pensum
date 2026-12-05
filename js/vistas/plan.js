@@ -121,9 +121,14 @@ function htmlBolsas(res) {
             b.curso && `${b.curso} en curso`,
             b.planeados && `${b.planeados} planeados`,
           ].filter(Boolean);
+          const contenido = [
+            ...b.materias.map((m) => `${m.codigo} ${m.nombre} · ${m.creditos} cr${m.estado === 'curso' ? ' (en curso)' : m.estado === 'vista' ? '' : ` (${m.estado})`}`),
+            ...b.cupos.map((c) => `${c.periodo}: ${c.nombre} · ${c.creditos} cr (planeado)`),
+          ];
           return `<li class="fila-bolsa-plan">
             <span><b>${esc(b.bolsa.nombre)}</b>
-              <small>${partes.length ? partes.join(' · ') : 'Nada todavía'} — exige ${b.bolsa.creditos} cr</small></span>
+              <small>${partes.length ? partes.join(' · ') : 'Nada todavía'} — exige ${b.bolsa.creditos} cr</small>
+              ${contenido.length ? `<span class="contenido-bolsa">${contenido.map((t) => `<span>${esc(t)}</span>`).join('')}</span>` : ''}</span>
             ${estado}
           </li>`;
         })
@@ -215,6 +220,11 @@ function htmlCandidatas(app, k, periodoId) {
     }`;
 }
 
+function textoCreditos(app, periodo) {
+  const n = periodo.items.reduce((t, it) => t + P.creditosItem(app.datos, app.avance, it), 0);
+  return `${cr(n)} en este periodo`;
+}
+
 function abrirElegir(app, periodoId) {
   filtro = '';
   app.hojaActual = () => {
@@ -222,16 +232,18 @@ function abrirElegir(app, periodoId) {
     const k = plan?.periodos.findIndex((p) => p.id === periodoId) ?? -1;
     if (k < 0) return cerrarHoja();
     const p = plan.periodos[k];
-    const creditos = p.items.reduce((t, it) => t + P.creditosItem(app.datos, app.avance, it), 0);
     abrirHoja(`
-      <header class="hoja-cab">
-        <div><p class="codigo">${cr(creditos)} hasta ahora</p><h2>Agregar a ${esc(p.nombre)}</h2></div>
-        <button class="boton-icono" data-accion="cerrar-hoja" aria-label="Cerrar">✕</button>
-      </header>
-      <label class="campo"><span>Buscar</span>
-        <input name="buscar" type="search" value="${esc(filtro)}" placeholder="Código o nombre" autocomplete="off"
-               data-al-escribir="filtrar-cands" data-periodo="${esc(periodoId)}">
-      </label>
+      <div class="hoja-fija">
+        <header class="hoja-cab">
+          <div><p class="codigo" id="cr-periodo">${textoCreditos(app, p)}</p><h2>Agregar a ${esc(p.nombre)}</h2></div>
+          <button class="boton-icono" data-accion="cerrar-hoja" aria-label="Cerrar">✕</button>
+        </header>
+        <label class="campo"><span>Buscar</span>
+          <input name="buscar" type="search" value="${esc(filtro)}" placeholder="Código o nombre" autocomplete="off"
+                 data-al-escribir="filtrar-cands" data-periodo="${esc(periodoId)}">
+        </label>
+        <p class="ok hecho" id="hecho-cands" role="status"></p>
+      </div>
       <div id="lista-cands">${htmlCandidatas(app, k, periodoId)}</div>
     `);
   };
@@ -385,8 +397,14 @@ function abrirPeriodo(app, periodoId) {
 // (Evito confirm(): en algunos navegadores dentro de apps no se muestra.)
 function confirmado(el, texto = 'Toca otra vez para confirmar') {
   if (el.dataset.armado) return true;
+  const original = el.textContent;
   el.dataset.armado = '1';
   el.textContent = texto;
+  setTimeout(() => {
+    // Si no lo confirmé en 4 s, vuelve a como estaba (un toque suelto más tarde no borra nada)
+    delete el.dataset.armado;
+    el.textContent = original;
+  }, 4000);
   return false;
 }
 
@@ -426,16 +444,21 @@ export const acciones = {
     if (k >= 0) document.getElementById('lista-cands').innerHTML = htmlCandidatas(app, k, el.dataset.periodo);
   },
 
+  // Guardo sin redibujar la hoja: así la lista no vuelve al inicio ni pierdo la búsqueda
   'elegir-cand': (app, el) => {
     const { periodo: periodoId, codigo } = el.dataset;
-    let nombre = '';
-    app.cambiar((av) => {
-      const p = buscarPeriodo(av.plan, periodoId);
-      if (!p) return;
+    const p = buscarPeriodo(app.avance.plan, periodoId);
+    if (!p) return;
+    app.guardarSinRedibujarHoja(() => {
       p.items.push({ id: nuevoId(), codigo });
-      nombre = p.nombre;
     });
-    aviso(`${codigo} agregada a ${nombre}`);
+    const k = app.avance.plan.periodos.indexOf(p);
+    const lista = document.getElementById('lista-cands');
+    const abierta = lista.querySelector('details')?.open; // "Te falta algo antes" sigue como estaba
+    lista.innerHTML = htmlCandidatas(app, k, periodoId);
+    if (abierta) lista.querySelector('details')?.setAttribute('open', '');
+    document.getElementById('cr-periodo').textContent = textoCreditos(app, p);
+    document.getElementById('hecho-cands').textContent = `✓ ${codigo} agregada a ${p.nombre}`;
   },
 
   'item-plan': (app, el) => abrirItem(app, el.dataset.item),
