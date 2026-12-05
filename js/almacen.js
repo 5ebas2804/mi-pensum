@@ -60,7 +60,7 @@ export function validarAvance(av) {
 
 // Descarga un archivo mis-datos-pensum-AAAA-MM-DD.json (el .gitignore ignora "mis-datos*.json")
 export function exportar(avance) {
-  const fecha = new Date().toISOString().slice(0, 10);
+  const fecha = new Date().toLocaleDateString('sv'); // AAAA-MM-DD en hora local (no UTC)
   const contenido = { app: 'pensum', exportado: new Date().toISOString(), avance };
   const blob = new Blob([JSON.stringify(contenido, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
@@ -70,7 +70,8 @@ export function exportar(avance) {
   document.body.append(a);
   a.click();
   a.remove();
-  URL.revokeObjectURL(url);
+  // Liberar la URL un poco después: hacerlo de inmediato puede cancelar la descarga en algunos navegadores
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 // Lee el texto de un archivo exportado y devuelve el avance (o lanza Error).

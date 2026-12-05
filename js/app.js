@@ -98,6 +98,7 @@ dialogo.addEventListener('close', () => {
 });
 
 window.addEventListener('hashchange', () => {
+  app.hojaActual = null; // el evento "close" del diálogo llega tarde: sin esto, render() la reabriría
   cerrarHoja();
   app.render();
   window.scrollTo(0, 0);
