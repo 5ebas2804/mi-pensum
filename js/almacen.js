@@ -81,7 +81,34 @@ export function validarAvance(av) {
     if (typeof t.hecha !== 'boolean') throw new Error(`Tarea "${t.titulo}": falta si está hecha.`);
     if (!(t.codigo === null || typeof t.codigo === 'string')) throw new Error(`Tarea "${t.titulo}": materia inválida.`);
   }
+  if (av.plan !== undefined) validarPlan(av.plan);
   return av;
+}
+
+// El plan (Fase 4) es opcional: un avance sin plan sigue siendo válido
+function validarPlan(plan) {
+  if (!plan || typeof plan !== 'object') throw new Error('Plan inválido.');
+  if (!(Number.isInteger(plan.limite) && plan.limite >= 1 && plan.limite <= 40))
+    throw new Error('Plan: límite de créditos inválido.');
+  if (!Array.isArray(plan.periodos)) throw new Error('Plan: "periodos" debe ser una lista.');
+  for (const p of plan.periodos) {
+    if (typeof p.id !== 'string' || typeof p.nombre !== 'string' || !p.nombre.trim())
+      throw new Error('Plan: periodo sin id o nombre.');
+    if (typeof p.intersemestral !== 'boolean') throw new Error(`Plan, ${p.nombre}: falta si es intersemestral.`);
+    if (!Array.isArray(p.items)) throw new Error(`Plan, ${p.nombre}: faltan sus materias.`);
+    for (const it of p.items) {
+      if (typeof it.id !== 'string') throw new Error(`Plan, ${p.nombre}: ítem sin id.`);
+      if (it.cupo === true) {
+        if (typeof it.nombre !== 'string') throw new Error(`Plan, ${p.nombre}: cupo sin nombre.`);
+        if (!(Number.isInteger(it.creditos) && it.creditos >= 0 && it.creditos <= 20))
+          throw new Error(`Plan, ${p.nombre}: créditos inválidos en "${it.nombre}".`);
+        if (!it.bolsas || typeof it.bolsas !== 'object' || Object.values(it.bolsas).some((b) => typeof b !== 'string'))
+          throw new Error(`Plan, ${p.nombre}: bolsas inválidas en "${it.nombre}".`);
+      } else if (!(typeof it.codigo === 'string' && /^[A-Z0-9-]{2,20}$/.test(it.codigo))) {
+        throw new Error(`Plan, ${p.nombre}: ítem sin código válido.`);
+      }
+    }
+  }
 }
 
 // Descarga un archivo mis-datos-pensum-AAAA-MM-DD.json (el .gitignore ignora "mis-datos*.json")
