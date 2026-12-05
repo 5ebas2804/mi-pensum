@@ -231,7 +231,7 @@ function leerFormulario(form) {
   const objetivo = numero(form.elements.objetivo.value, 5);
   marcar(form.elements.objetivo, Number.isNaN(objetivo));
   form.querySelector('.error-form').textContent = errores
-    ? 'Revisa los campos en rojo: porcentaje de 0 a 100 y nota de 0.00 a 5.00.'
+    ? 'Sin guardar: corrige los campos en rojo (porcentaje de 0 a 100; notas de 0.00 a 5.00).'
     : '';
   return { evaluaciones, objetivo: Number.isNaN(objetivo) ? undefined : objetivo, errores };
 }
