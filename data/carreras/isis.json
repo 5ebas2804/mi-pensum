@@ -102,9 +102,9 @@
       "porSemestre": { "2": 3 } },
     { "id": "EING", "nombre": "Electiva de Ingeniería", "creditos": 2, "area": "complemento-ingenieria",
       "porSemestre": { "5": 2 } },
-    { "id": "EP", "nombre": "Electivas Profesionales", "creditos": 10, "area": "electivas",
-      "porSemestre": { "7": 4, "8": 6 },
-      "nota": "Cinco cupos de 2 créditos en el PDF. Las materias de nivel 4 tienen como prerrequisito ISIS-2011 o ISIS-2007; revisar la oferta de cursos." },
+    { "id": "EP", "nombre": "Electivas Profesionales", "creditos": 12, "area": "electivas",
+      "porSemestre": { "7": 4, "8": 8 },
+      "nota": "Seis cupos de 2 créditos en el PDF (2 en séptimo, 4 en octavo). Las materias de nivel 4 tienen como prerrequisito ISIS-2011 o ISIS-2007; revisar la oferta de cursos." },
     { "id": "CLE", "nombre": "Créditos de Libre Elección", "creditos": 6, "area": "fundamentos-educacion-general",
       "porSemestre": { "7": 3, "8": 3 } }
   ],
