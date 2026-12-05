@@ -3,7 +3,7 @@
 
 import { cargarDatos } from './datos.js';
 import * as almacen from './almacen.js';
-import { cerrarHoja, esc } from './ui.js';
+import { cerrarHoja, alCerrarHoja, esc } from './ui.js';
 import * as vistaPensum from './vistas/pensum.js';
 import * as vistaDisponibles from './vistas/disponibles.js';
 import * as vistaAvance from './vistas/avance.js';
@@ -93,12 +93,16 @@ const dialogo = document.getElementById('hoja');
 dialogo.addEventListener('click', (ev) => {
   if (ev.target === dialogo) cerrarHoja();
 });
-dialogo.addEventListener('close', () => {
+// Hoja cerrada = nada que redibujar. alCerrarHoja cubre cuando la cierro desde el código
+// (botón ✕, tocar fuera, guardar); el evento "close" cubre la tecla Esc o el gesto "atrás".
+alCerrarHoja(() => {
   app.hojaActual = null;
+});
+dialogo.addEventListener('close', () => {
+  if (!dialogo.open) app.hojaActual = null; // si llega tarde y ya abrí otra hoja, no la toco
 });
 
 window.addEventListener('hashchange', () => {
-  app.hojaActual = null; // el evento "close" del diálogo llega tarde: sin esto, render() la reabriría
   cerrarHoja();
   app.render();
   window.scrollTo(0, 0);

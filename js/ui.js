@@ -39,7 +39,16 @@ export function abrirHoja(html) {
   d.querySelector('.hoja-contenido').scrollTop = 0;
 }
 
+// La app se registra aquí para enterarse EN EL ACTO de que la hoja se cerró.
+// No basta con el evento "close" del <dialog>: llega después (o nunca, si la página no se está pintando),
+// y mientras tanto un render() volvería a abrir la hoja.
+let alCerrar = () => {};
+export function alCerrarHoja(fn) {
+  alCerrar = fn;
+}
+
 export function cerrarHoja() {
+  alCerrar();
   const d = hoja();
   if (d.open) d.close();
 }
