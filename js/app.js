@@ -1,0 +1,129 @@
+// Punto de entrada: carga datos, guarda el estado de la app, enruta entre vistas
+// y reparte los eventos (clics, cambios, formularios) a quien los maneja.
+
+import { cargarDatos } from './datos.js';
+import * as almacen from './almacen.js';
+import { cerrarHoja, esc } from './ui.js';
+import * as vistaPensum from './vistas/pensum.js';
+import * as vistaDisponibles from './vistas/disponibles.js';
+import * as vistaAvance from './vistas/avance.js';
+import * as hojas from './vistas/hojas.js';
+
+const VISTAS = { pensum: vistaPensum, disponibles: vistaDisponibles, avance: vistaAvance };
+
+// Cada módulo exporta "acciones": { nombre: (app, elemento, evento) => ... }
+const ACCIONES = Object.assign({}, vistaPensum.acciones, vistaDisponibles.acciones, vistaAvance.acciones, hojas.acciones);
+
+const app = {
+  datos: null,
+  avance: almacen.cargar(),
+  ui: { carrera: 'ielc', filtro: 'ambas', contarCurso: true, ...almacen.cargarUI() },
+  hojaActual: null, // función que vuelve a dibujar la hoja abierta (si hay una)
+
+  // Contexto para js/logica.js. contarCurso: tratar "en curso" como aprobada.
+  ctx(contarCurso = false) {
+    return { datos: this.datos, avance: this.avance, contarCurso };
+  },
+
+  // Toda modificación del avance pasa por aquí: modifica, guarda y vuelve a dibujar.
+  cambiar(modificar) {
+    modificar(this.avance);
+    almacen.guardar(this.avance);
+    this.render();
+  },
+
+  cambiarUI(parcial) {
+    Object.assign(this.ui, parcial);
+    almacen.guardarUI(this.ui);
+    this.render();
+  },
+
+  ruta() {
+    const r = location.hash.slice(1);
+    return r in VISTAS ? r : 'pensum';
+  },
+
+  render() {
+    if (!this.datos) return;
+    const ruta = this.ruta();
+    document.getElementById('vista').innerHTML = VISTAS[ruta].render(this);
+    document.querySelectorAll('.navegacion a').forEach((a) => {
+      if (a.dataset.ruta === ruta) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+    if (this.hojaActual) this.hojaActual();
+  },
+};
+
+// ---------- Delegación de eventos ----------
+// En vez de poner un listener en cada botón, escucho en el documento y miro qué se tocó.
+document.addEventListener('click', (ev) => {
+  const el = ev.target.closest('[data-accion], [data-materia], [data-bolsa]');
+  if (!el) return;
+  if (el.dataset.accion) {
+    const fn = ACCIONES[el.dataset.accion];
+    if (fn) fn(app, el, ev);
+  } else if (el.dataset.materia) {
+    hojas.abrirMateria(app, el.dataset.materia);
+  } else if (el.dataset.bolsa) {
+    const [carrera, bolsa] = el.dataset.bolsa.split(':');
+    hojas.abrirBolsa(app, carrera, bolsa);
+  }
+});
+
+document.addEventListener('change', (ev) => {
+  const el = ev.target.closest('[data-cambio]');
+  if (el) ACCIONES[el.dataset.cambio]?.(app, el, ev);
+});
+
+document.addEventListener('input', (ev) => {
+  const el = ev.target.closest('[data-al-escribir]');
+  if (el) ACCIONES[el.dataset.alEscribir]?.(app, el, ev);
+});
+
+document.addEventListener('submit', (ev) => {
+  const form = ev.target.closest('[data-form]');
+  if (!form) return;
+  ev.preventDefault();
+  ACCIONES[form.dataset.form]?.(app, form, ev);
+});
+
+// La hoja se cierra tocando fuera de ella (el fondo del <dialog>)
+const dialogo = document.getElementById('hoja');
+dialogo.addEventListener('click', (ev) => {
+  if (ev.target === dialogo) cerrarHoja();
+});
+dialogo.addEventListener('close', () => {
+  app.hojaActual = null;
+});
+
+window.addEventListener('hashchange', () => {
+  cerrarHoja();
+  app.render();
+  window.scrollTo(0, 0);
+});
+
+// Si otra pestaña cambia los datos, me actualizo
+window.addEventListener('storage', (ev) => {
+  if (ev.key === 'pensum.avance') {
+    app.avance = almacen.cargar();
+    app.render();
+  }
+});
+
+// ---------- Arranque ----------
+try {
+  app.datos = await cargarDatos();
+  app.render();
+} catch (e) {
+  console.error(e);
+  document.getElementById('vista').innerHTML = `
+    <div class="tarjeta-info error">
+      <h2>No se pudieron cargar los datos del pénsum</h2>
+      <p>${esc(e.message)}</p>
+      <p>Si abriste el archivo directamente (file://), sírvelo con un servidor: <code>python -m http.server</code></p>
+    </div>`;
+}
+
+// Para depurar desde la consola del navegador: escribe "app" y verás el estado
+window.app = app;
