@@ -104,11 +104,14 @@ export function creditosItem(datos, avance, item) {
   return L.creditosDe(ctxDe(datos, avance), item.codigo);
 }
 
-// Dónde está planeado cada código (índice del primer periodo)
-function indicePlan(plan) {
-  const donde = new Map();
-  plan.periodos.forEach((p, i) => p.items.forEach((it) => it.codigo && !donde.has(it.codigo) && donde.set(it.codigo, i)));
-  return donde;
+// Primer periodo j (desde k) en el que el requisito queda cumplido con lo planeado.
+// Usa cumple(), así que también encuentra equivalencias (CCOM-1000 ↔ ESCR-1102) y el bloque de física.
+// -1 = nada del plan lo cumple.
+function dondeSeCumple(datos, avance, car, codigo, k) {
+  for (let j = k; j < avance.plan.periodos.length; j++) {
+    if (L.cumple(ctxDe(datos, avanceSimulado(avance, j + 1)), car, codigo)) return j;
+  }
+  return -1;
 }
 
 // Clave para detectar repetidas: MATE-2210 y su alternativa MATE-2211 son "la misma" materia
@@ -120,15 +123,16 @@ function claveMateria(datos, codigo) {
   return codigo;
 }
 
-function textoFalta(ctx, f, plan, donde, k) {
+function textoFalta(datos, avance, ctx, car, f, k) {
   if (f.grupo.some((o) => o.c.startsWith('@'))) {
     const n = f.detalle?.length;
     return `${f.texto ?? 'Regla especial'}${n ? ` (faltan ${n})` : ''}`;
   }
+  const plan = avance.plan;
   const ops = f.grupo
     .map((o) => {
-      const i = donde.get(o.c);
-      const dondeTxt = i === undefined ? 'no está en el plan' : i === k ? 'está en este mismo periodo' : `está en ${plan.periodos[i].nombre}`;
+      const i = dondeSeCumple(datos, avance, car, o.c, k);
+      const dondeTxt = i < 0 ? 'no está en el plan' : i === k ? 'está en este mismo periodo' : `está en ${plan.periodos[i].nombre}`;
       return `${o.c} ${L.nombreDe(ctx, o.c)} (${dondeTxt})`;
     })
     .join(' o ');
@@ -138,9 +142,8 @@ function textoFalta(ctx, f, plan, donde, k) {
 
 // Revisa una materia planeada en el periodo k y devuelve sus avisos
 //   { nivel: 'error' | 'aviso' | 'info', texto }
-function revisarMateria(datos, avance, sim, k, item, donde, vistasAntes) {
+function revisarMateria(datos, avance, sim, k, item, vistasAntes) {
   const real = ctxDe(datos, avance);
-  const plan = avance.plan;
   const avisos = [];
   const codigo = item.codigo;
 
@@ -161,7 +164,7 @@ function revisarMateria(datos, avance, sim, k, item, donde, vistasAntes) {
   };
   for (const car of carreras) {
     const ev = L.evaluar(sim, car, codigo);
-    for (const f of ev.faltan) anotar('error', textoFalta(sim, f, plan, donde, k), car);
+    for (const f of ev.faltan) anotar('error', textoFalta(datos, avance, sim, car, f, k), car);
     for (const c of ev.correquisitos)
       anotar('error', `Correquisito: ${c.opciones.join(' o ')} debe ir en este mismo periodo o antes.`, car);
     for (const a of ev.avisos) anotar('info', a, car);
@@ -176,14 +179,13 @@ function revisarMateria(datos, avance, sim, k, item, donde, vistasAntes) {
 export function revisarPlan(datos, avance) {
   const plan = avance.plan;
   if (!plan) return { periodos: [] };
-  const donde = indicePlan(plan);
   const vistasAntes = new Map(); // clave → nombre del periodo donde apareció primero
 
   const periodos = plan.periodos.map((p, k) => {
     const sim = ctxDe(datos, avanceSimulado(avance, k));
     const items = p.items.map((item) => {
       const creditos = creditosItem(datos, avance, item);
-      const avisos = item.cupo ? [] : revisarMateria(datos, avance, sim, k, item, donde, vistasAntes);
+      const avisos = item.cupo ? [] : revisarMateria(datos, avance, sim, k, item, vistasAntes);
       if (item.codigo) {
         const clave = claveMateria(datos, item.codigo);
         if (!vistasAntes.has(clave)) vistasAntes.set(clave, p.nombre);
@@ -214,8 +216,15 @@ export function resumenPlan(datos, avance) {
     const bolsas = conPlan.bolsas.map((b, i) => {
       const h = hoy.bolsas[i];
       const planeados = b.aprobados - h.aprobados - h.curso;
+      const cupos = (avance.plan?.periodos ?? []).flatMap((p) =>
+        p.items
+          .filter((it) => it.cupo && it.bolsas?.[car.id] === b.bolsa.id)
+          .map((it) => ({ periodo: p.nombre, nombre: it.nombre, creditos: it.creditos }))
+      );
       return {
         bolsa: b.bolsa,
+        materias: h.asignadas.map((c) => ({ codigo: c, nombre: L.nombreDe(real, c), creditos: L.creditosDe(real, c), estado: L.estadoDe(real, c) })),
+        cupos,
         aprobados: h.aprobados,
         curso: h.curso,
         planeados: Math.max(0, planeados),

@@ -57,6 +57,14 @@ test('prerrequisito: antes ✓, en el mismo periodo ✗, después ✗, sin plane
   assert.match(errores(sin, 'IELE-1082')[0].texto, /no está en el plan/);
 });
 
+test('el aviso encuentra requisitos cumplidos por equivalencia planeada después', () => {
+  // ISIS-1511 pide ESCR-1102, que se cumple con CCOM-1000
+  const av = avanceCon({ 'ISIS-1225': vista() }, [periodo('2027-1', [mat('ISIS-1511')]), periodo('2027-2', [mat('CCOM-1000')])]);
+  const e = errores(av, 'ISIS-1511');
+  assert.equal(e.length, 1);
+  assert.match(e[0].texto, /ESCR-1102.*está en 2027-2/);
+});
+
 test('correquisito: en el mismo periodo ✓, en uno posterior ✗', () => {
   const base = { 'IELE-1002': vista(), 'MATE-1203': vista(), 'FISI-1518': vista(), 'CCOM-1000': vista() };
   const juntas = avanceCon(base, [periodo('2027-1', [mat('IELE-2206'), mat('MATE-1214'), mat('FISI-1528')])]);
