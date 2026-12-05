@@ -164,6 +164,7 @@ export const acciones = {
     if (!confirm('¿Borrar TODO tu avance de este navegador? No se puede deshacer (salvo que tengas un archivo exportado).')) return;
     app.cambiar((av) => {
       av.materias = {};
+      av.tareas = [];
     });
     aviso('Datos borrados');
   },

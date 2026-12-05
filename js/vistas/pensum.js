@@ -2,6 +2,7 @@
 
 import * as L from '../logica.js';
 import { esc, barra, ETIQUETA_ESTADO } from '../ui.js';
+import { calcularNotas } from '../notas.js';
 
 export function selectorCarrera(app, valorActual, accion, incluirAmbas = false) {
   const opciones = [
@@ -26,20 +27,24 @@ function estadoEntrada(ctx, car, entrada) {
       return { estado: 'vista', nota: L.ultimaNota(ctx.avance.materias[conRegistro]) };
     return { estado: 'vista', homologada: true };
   }
-  if (conRegistro) return { estado: L.estadoDe(ctx, conRegistro), nota: L.ultimaNota(ctx.avance.materias[conRegistro]) };
+  if (conRegistro)
+    return { estado: L.estadoDe(ctx, conRegistro), nota: L.ultimaNota(ctx.avance.materias[conRegistro]), codigo: conRegistro };
   return { estado: 'pendiente' };
 }
 
 function tarjetaMateria(app, car, entrada) {
   const ctx = app.ctx(false);
   const cat = app.datos.catalogo[entrada.codigo];
-  const { estado, nota, homologada } = estadoEntrada(ctx, car, entrada);
+  const { estado, nota, homologada, codigo } = estadoEntrada(ctx, car, entrada);
   const compartida = L.carrerasConMateria(app.datos, entrada.codigo).length > 1;
 
   let pie;
   if (estado === 'vista') pie = homologada ? 'Homologada' : typeof nota === 'number' ? nota.toFixed(2) : cat?.tipo === 'requisito' ? 'Cumplido' : 'Aprobada';
   else if (estado === 'perdida') pie = `Perdida · ${nota.toFixed(2)}`;
-  else if (estado === 'curso') pie = 'En curso';
+  else if (estado === 'curso') {
+    const acumulada = calcularNotas(ctx.avance.materias[codigo].evaluaciones ?? []).acumulada;
+    pie = acumulada == null ? 'En curso' : `En curso · ${acumulada.toFixed(2)}`;
+  }
   else if (cat?.tipo === 'requisito') pie = 'Pendiente';
   else {
     const ev = L.evaluar(app.ctx(app.ui.contarCurso), car, entrada.codigo);

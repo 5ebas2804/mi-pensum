@@ -342,7 +342,9 @@ export const acciones = {
     const previo = app.avance.materias[original];
     if (estado === 'pendiente') {
       const conNotas = previo?.intentos.filter((i) => typeof i.nota === 'number').length ?? 0;
-      if (conNotas && !confirm(`Se borrará también su historial (${conNotas} nota${conNotas > 1 ? 's' : ''}). ¿Seguro?`)) return;
+      const evals = previo?.evaluaciones?.length ?? 0;
+      const partes = [conNotas && `${conNotas} nota${conNotas > 1 ? 's' : ''} final${conNotas > 1 ? 'es' : ''}`, evals && `${evals} evaluación${evals > 1 ? 'es' : ''}`].filter(Boolean);
+      if (partes.length && !confirm(`Se borrará también: ${partes.join(' y ')}. ¿Seguro?`)) return;
     }
 
     const esPropia = !(codigo in app.datos.catalogo);
