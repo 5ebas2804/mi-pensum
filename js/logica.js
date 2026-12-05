@@ -34,6 +34,31 @@ export function estadoDe(ctx, codigo) {
   return nota == null || nota >= NOTA_APROBATORIA ? 'vista' : 'perdida';
 }
 
+// Cambia el estado de un registro y devuelve el registro nuevo (o null si queda pendiente).
+// No modifica el original. Reglas:
+//   - Pendiente: se borra el registro.
+//   - En curso: si venía aprobada, ese último intento era un error y se quita;
+//     los intentos perdidos se conservan (la estoy repitiendo).
+//   - Vista: si ya estaba vista, se corrige la última nota; si no, se agrega un intento nuevo.
+export function aplicarEstado(registro, estado, nota = null) {
+  if (estado === 'pendiente') return null;
+  const r = structuredClone(registro ?? { intentos: [] });
+  const ultima = r.intentos.at(-1);
+  const ultimaAprobada = r.estado === 'vista' && ultima && (ultima.nota == null || ultima.nota >= NOTA_APROBATORIA);
+
+  if (estado === 'curso') {
+    if (ultimaAprobada) r.intentos.pop();
+    r.estado = 'curso';
+  } else if (estado === 'vista') {
+    if (r.estado === 'vista' && ultima) ultima.nota = nota;
+    else r.intentos.push({ nota });
+    r.estado = 'vista';
+  } else {
+    throw new Error(`Estado desconocido: ${estado}`);
+  }
+  return r;
+}
+
 export function creditosDe(ctx, codigo) {
   return registroDe(ctx, codigo)?.creditos ?? ctx.datos.catalogo[codigo]?.creditos ?? 0;
 }

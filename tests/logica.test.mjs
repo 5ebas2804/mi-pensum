@@ -167,3 +167,33 @@ test('materias sin asignar: no están en ningún pénsum ni bolsa', () => {
   });
   assert.deepEqual(L.sinAsignar(ctx), ['XXXX-1234']);
 });
+
+test('aplicarEstado: transiciones al marcar una materia', () => {
+  // Pendiente → Vista: primer intento
+  let r = L.aplicarEstado(undefined, 'vista', 4.0);
+  assert.deepEqual(r, { estado: 'vista', intentos: [{ nota: 4.0 }] });
+
+  // Vista → Vista: corrige la nota, no agrega intento
+  r = L.aplicarEstado(r, 'vista', 4.3);
+  assert.deepEqual(r.intentos, [{ nota: 4.3 }]);
+
+  // Aprobada → En curso: era un error, se quita la nota (no queda fantasma en el promedio)
+  const corregida = L.aplicarEstado(r, 'curso');
+  assert.deepEqual(corregida, { estado: 'curso', intentos: [] });
+
+  // Perdida → En curso → Vista: las dos notas quedan en el historial
+  let rep = L.aplicarEstado(undefined, 'vista', 2.5);
+  rep = L.aplicarEstado(rep, 'curso');
+  assert.deepEqual(rep.intentos, [{ nota: 2.5 }]);
+  rep = L.aplicarEstado(rep, 'vista', 3.8);
+  assert.deepEqual(rep.intentos, [{ nota: 2.5 }, { nota: 3.8 }]);
+
+  // Cualquier estado → Pendiente: se borra
+  assert.equal(L.aplicarEstado(rep, 'pendiente'), null);
+
+  // Conserva nombre, créditos y bolsas, y no modifica el original
+  const propia = { estado: 'curso', intentos: [], nombre: 'X', creditos: 2, bolsas: { isis: 'EP' } };
+  const vista = L.aplicarEstado(propia, 'vista', null);
+  assert.deepEqual(vista, { estado: 'vista', intentos: [{ nota: null }], nombre: 'X', creditos: 2, bolsas: { isis: 'EP' } });
+  assert.equal(propia.estado, 'curso');
+});
