@@ -7,12 +7,20 @@ import { cerrarHoja, alCerrarHoja, esc } from './ui.js';
 import * as vistaPensum from './vistas/pensum.js';
 import * as vistaDisponibles from './vistas/disponibles.js';
 import * as vistaAvance from './vistas/avance.js';
+import * as vistaSemestre from './vistas/semestre.js';
 import * as hojas from './vistas/hojas.js';
 
-const VISTAS = { pensum: vistaPensum, disponibles: vistaDisponibles, avance: vistaAvance };
+const VISTAS = { semestre: vistaSemestre, pensum: vistaPensum, disponibles: vistaDisponibles, avance: vistaAvance };
 
 // Cada módulo exporta "acciones": { nombre: (app, elemento, evento) => ... }
-const ACCIONES = Object.assign({}, vistaPensum.acciones, vistaDisponibles.acciones, vistaAvance.acciones, hojas.acciones);
+const ACCIONES = Object.assign(
+  {},
+  vistaPensum.acciones,
+  vistaDisponibles.acciones,
+  vistaAvance.acciones,
+  vistaSemestre.acciones,
+  hojas.acciones
+);
 
 const app = {
   datos: null,
@@ -32,18 +40,28 @@ const app = {
     this.render();
   },
 
+  // Igual que cambiar(), pero sin volver a dibujar la hoja abierta: la uso en formularios
+  // que guardan solos (evaluaciones), para no perder el campo donde estoy escribiendo.
+  guardarSinRedibujarHoja(modificar) {
+    modificar(this.avance);
+    almacen.guardar(this.avance);
+    this.render({ conHoja: false });
+  },
+
   cambiarUI(parcial) {
     Object.assign(this.ui, parcial);
     almacen.guardarUI(this.ui);
     this.render();
   },
 
+  // Sin #ruta: si estoy viendo materias, abro Semestre; si no, el Pénsum
   ruta() {
     const r = location.hash.slice(1);
-    return r in VISTAS ? r : 'pensum';
+    if (r in VISTAS) return r;
+    return vistaSemestre.materiasEnCurso(this).length ? 'semestre' : 'pensum';
   },
 
-  render() {
+  render({ conHoja = true } = {}) {
     if (!this.datos) return;
     const ruta = this.ruta();
     document.getElementById('vista').innerHTML = VISTAS[ruta].render(this);
@@ -51,7 +69,7 @@ const app = {
       if (a.dataset.ruta === ruta) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     });
-    if (this.hojaActual) this.hojaActual();
+    if (conHoja && this.hojaActual) this.hojaActual();
   },
 };
 
