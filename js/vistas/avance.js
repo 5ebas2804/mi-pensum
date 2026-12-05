@@ -1,0 +1,170 @@
+// Vista AVANCE: promedio, créditos por carrera, bolsas, requisitos sin créditos y mis datos.
+
+import * as L from '../logica.js';
+import * as almacen from '../almacen.js';
+import { esc, barra, aviso, ETIQUETA_ESTADO } from '../ui.js';
+
+function tarjetaCarrera(app, car) {
+  const p = L.progreso(app.ctx(false), car);
+  const pct = Math.round((100 * p.aprobados) / p.total);
+  const bolsas = p.bolsas
+    .map(
+      (b) => `<li><button class="fila-bolsa" data-bolsa="${esc(car.id)}:${esc(b.bolsa.id)}">
+        <span>${esc(b.bolsa.nombre)}</span>
+        <span class="mini">${barra(b.bolsa.creditos, [
+          { valor: b.aprobados, clase: 'seg-vista' },
+          { valor: b.curso, clase: 'seg-curso' },
+        ], `${b.aprobados} de ${b.bolsa.creditos}`)}<small>${b.aprobados}/${b.bolsa.creditos}</small></span>
+      </button></li>`
+    )
+    .join('');
+  return `<section class="tarjeta-info">
+    <h2>${esc(car.nombre)} <small>${esc(car.sigla)}</small></h2>
+    ${barra(p.total, [
+      { valor: p.aprobados, clase: 'seg-vista' },
+      { valor: p.curso, clase: 'seg-curso' },
+    ], `${p.aprobados} de ${p.total} créditos`)}
+    <dl class="cifras">
+      <div><dt>Aprobados</dt><dd>${p.aprobados}</dd></div>
+      <div><dt>En curso</dt><dd>${p.curso}</dd></div>
+      <div><dt>Faltan</dt><dd>${p.faltantes}</dd></div>
+      <div><dt>Avance</dt><dd>${pct}%</dd></div>
+    </dl>
+    <h3>Bolsas de créditos</h3>
+    <ul class="lista-limpia">${bolsas}</ul>
+  </section>`;
+}
+
+export function render(app) {
+  const ctx = app.ctx(false);
+  const { promedio, creditos } = L.promedio(ctx);
+  const reales = L.creditosAprobadosReales(ctx);
+  const enCurso = Object.keys(app.avance.materias).filter((c) => L.estadoDe(ctx, c) === 'curso');
+
+  // Alertas
+  const alertas = [];
+  const rlec = L.estadoDe(ctx, 'RLEC') === 'vista';
+  if (!rlec && reales >= 60)
+    alertas.push(`Llevas ${reales} créditos aprobados y aún no tienes el Requisito de Lectura en Inglés: debe cumplirse antes de 80.`);
+  const perdidas = Object.keys(app.avance.materias).filter((c) => L.estadoDe(ctx, c) === 'perdida');
+  if (perdidas.length) alertas.push(`Materias perdidas por repetir: ${perdidas.join(', ')}.`);
+
+  // Requisitos sin créditos (RLEC, idiomas): se marcan aquí porque no siempre están en el pénsum
+  const requisitos = Object.entries(app.datos.catalogo)
+    .filter(([, m]) => m.tipo === 'requisito')
+    .map(
+      ([c, m]) => `<li><label class="interruptor">
+        <input type="checkbox" data-cambio="requisito" data-codigo="${esc(c)}" ${L.estadoDe(ctx, c) === 'vista' ? 'checked' : ''}>
+        <span>${esc(m.nombre)}</span></label></li>`
+    )
+    .join('');
+
+  const sinAsignar = L.sinAsignar(ctx);
+  const otras = sinAsignar.length
+    ? `<ul class="lista-limpia">${sinAsignar
+        .map(
+          (c) => `<li><button class="fila-materia" data-materia="${esc(c)}">
+            <span><b>${esc(c)}</b> ${esc(L.nombreDe(ctx, c))}</span>
+            <span class="pastilla est-${L.estadoDe(ctx, c)}">${ETIQUETA_ESTADO[L.estadoDe(ctx, c)]}</span>
+          </button></li>`
+        )
+        .join('')}</ul>`
+    : '';
+
+  const reglasGrado = Object.values(app.datos.carreras)
+    .flatMap((car) => car.reglas.filter((r) => r.tipo === 'grado' || r.tipo === 'info').map((r) => ({ car, r })))
+    .map(({ car, r }) => `<li><b>${esc(car.sigla)} · ${esc(r.nombre ?? r.id)}:</b> ${esc(r.texto)}</li>`)
+    .join('');
+
+  return `
+    <section class="tarjeta-info destacado">
+      <div class="promedio">
+        <span class="valor">${promedio == null ? '—' : promedio.toFixed(2)}</span>
+        <span>Promedio acumulado</span>
+      </div>
+      <dl class="cifras">
+        <div><dt>Créditos con nota</dt><dd>${creditos}</dd></div>
+        <div><dt>Créditos aprobados</dt><dd>${reales}</dd></div>
+        <div><dt>Materias en curso</dt><dd>${enCurso.length}</dd></div>
+      </dl>
+      <p class="ayuda">El promedio incluye todos los intentos (también las materias perdidas), ponderados por créditos.
+        Los créditos aprobados cuentan cada materia una sola vez aunque sirva para las dos carreras.</p>
+    </section>
+
+    ${alertas.length ? `<section class="tarjeta-info alerta"><ul>${alertas.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></section>` : ''}
+
+    ${Object.values(app.datos.carreras).map((car) => tarjetaCarrera(app, car)).join('')}
+
+    <section class="tarjeta-info">
+      <h2>Requisitos sin créditos</h2>
+      <ul class="lista-limpia">${requisitos}</ul>
+    </section>
+
+    <section class="tarjeta-info">
+      <h2>Otras materias</h2>
+      <p class="ayuda">CBU, electivas, libre elección o cursos antiguos (como ESCR-1101) que no están en el pénsum.
+        Asígnalas a una bolsa para que cuenten.</p>
+      ${otras}
+      <button class="boton" data-accion="nueva-materia">Agregar materia</button>
+    </section>
+
+    <section class="tarjeta-info">
+      <h2>Mis datos</h2>
+      <p class="ayuda">Tu avance se guarda <b>solo en este navegador</b>. Exporta un archivo de vez en cuando como copia de seguridad
+        y para pasarlo entre el celular y el computador.</p>
+      <div class="botones">
+        <button class="boton primario" data-accion="exportar">Exportar</button>
+        <button class="boton" data-accion="importar">Importar</button>
+        <input type="file" id="archivo-importar" accept="application/json,.json" data-cambio="archivo-importar" hidden>
+      </div>
+      <button class="boton-texto peligro" data-accion="borrar-todo">Borrar todos mis datos</button>
+    </section>
+
+    <details class="tarjeta-info">
+      <summary><h2>Requisitos de grado y notas</h2></summary>
+      <ul>${reglasGrado}</ul>
+    </details>
+  `;
+}
+
+export const acciones = {
+  requisito: (app, el) => {
+    const { codigo } = el.dataset;
+    app.cambiar((av) => {
+      if (el.checked) av.materias[codigo] = { estado: 'vista', intentos: [{ nota: null }] };
+      else delete av.materias[codigo];
+    });
+  },
+
+  exportar: (app) => {
+    almacen.exportar(app.avance);
+    aviso('Archivo exportado');
+  },
+
+  importar: () => document.getElementById('archivo-importar').click(),
+
+  'archivo-importar': async (app, input) => {
+    const archivo = input.files[0];
+    input.value = '';
+    if (!archivo) return;
+    try {
+      const nuevo = almacen.leerExportado(await archivo.text());
+      const n = Object.keys(nuevo.materias).length;
+      if (!confirm(`El archivo tiene ${n} materias. Reemplazará TODO tu avance actual en este navegador. ¿Continuar?`)) return;
+      app.avance = nuevo;
+      almacen.guardar(nuevo);
+      app.render();
+      aviso('Datos importados');
+    } catch (e) {
+      alert(`No se pudo importar: ${e.message}`);
+    }
+  },
+
+  'borrar-todo': (app) => {
+    if (!confirm('¿Borrar TODO tu avance de este navegador? No se puede deshacer (salvo que tengas un archivo exportado).')) return;
+    app.cambiar((av) => {
+      av.materias = {};
+    });
+    aviso('Datos borrados');
+  },
+};
