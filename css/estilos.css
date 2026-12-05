@@ -8,6 +8,7 @@
   --borde: #d9dfe8;
   --marca: #1e3a5f;
   --acento: #2f6fde;
+  --sobre-acento: #ffffff; /* texto encima del color de acento */
 
   --vista: #15803d;
   --vista-suave: #dcfce7;
@@ -33,6 +34,7 @@
     --borde: #2b3648;
     --marca: #0b1422;
     --acento: #6ea0ff;
+    --sobre-acento: #0b1422;
     --vista: #4ade80;
     --vista-suave: #12321f;
     --curso: #60a5fa;
@@ -124,7 +126,7 @@ main {
   font-weight: 600;
   color: var(--tenue);
 }
-.segmentado-botones button[aria-pressed="true"] { background: var(--acento); color: #fff; }
+.segmentado-botones button[aria-pressed="true"] { background: var(--acento); color: var(--sobre-acento); }
 
 .interruptor { display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; cursor: pointer; }
 .interruptor input { width: 20px; height: 20px; accent-color: var(--acento); }
@@ -138,7 +140,7 @@ main {
   font-weight: 600;
   cursor: pointer;
 }
-.boton.primario { background: var(--acento); border-color: var(--acento); color: #fff; }
+.boton.primario { background: var(--acento); border-color: var(--acento); color: var(--sobre-acento); }
 .boton-texto { border: 0; background: none; color: var(--acento); cursor: pointer; padding: 6px 4px; }
 .boton-texto.peligro { color: var(--perdida); margin-top: 10px; }
 .boton-icono { border: 0; background: var(--fondo); width: 36px; height: 36px; border-radius: 50%; cursor: pointer; flex-shrink: 0; }
@@ -332,7 +334,7 @@ details[open] > summary::before { content: "▾ "; }
   font-size: .9rem;
   cursor: pointer;
 }
-.opcion input:checked + span { background: var(--acento); border-color: var(--acento); color: #fff; }
+.opcion input:checked + span { background: var(--acento); border-color: var(--acento); color: var(--sobre-acento); }
 .opcion input:focus-visible + span { outline: 2px solid var(--acento); outline-offset: 2px; }
 
 /* Si el estado no es "Vista", la nota no aplica */
@@ -352,6 +354,10 @@ details[open] > summary::before { content: "▾ "; }
 .requisitos small { display: block; color: var(--tenue); }
 .nombre-req { color: var(--texto); }
 .externo { color: var(--tenue); }
+
+.error-form { color: var(--perdida); font-weight: 600; font-size: .9rem; margin: 0; }
+.error-form:empty { display: none; }
+.pista { color: var(--tenue); }
 
 /* ---------- Aviso (toast) ---------- */
 .aviso {

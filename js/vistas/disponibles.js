@@ -38,6 +38,13 @@ function motivo(app, ctx, car, f) {
   return `${ops}${f.grupo.every((o) => o.co) ? ' <small>(correquisito)</small>' : ''}${regla}`;
 }
 
+// Cupos que también se cubren con otras materias (bloque de física de ISIS)
+function pistasBloque(car, codigo) {
+  return car.reglas
+    .filter((r) => r.tipo === 'bloque' && r.cubre.includes(codigo))
+    .map((r) => `${r.nombre ?? r.id}: también se cubre con ${r.de.filter((c) => !r.cubre.includes(c)).join(' o ')}`);
+}
+
 function tarjeta(app, ctx, it, mostrarCarreras) {
   const cat = app.datos.catalogo[it.entrada.codigo];
   const detalle = it.porCarrera
@@ -47,6 +54,7 @@ function tarjeta(app, ctx, it, mostrarCarreras) {
         ...ev.faltan.map((f) => `<li class="falta">Falta: ${motivo(app, ctx, car, f)}</li>`),
         ...ev.correquisitos.map((c) => `<li class="co">Inscribir junto con: <b>${esc(c.opciones.join(' o '))}</b></li>`),
         ...ev.avisos.map((a) => `<li class="aviso-regla">⚠ ${esc(a)}</li>`),
+        ...pistasBloque(car, it.entrada.codigo).map((t) => `<li class="pista">ⓘ ${esc(t)}</li>`),
       ].join('');
       return etiqueta || lineas ? `<div class="motivos">${etiqueta}${lineas ? `<ul>${lineas}</ul>` : ''}</div>` : '';
     })
