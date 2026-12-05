@@ -50,8 +50,9 @@ js/datos.js           carga los JSON de data/
 js/almacen.js         mi avance en localStorage + exportar/importar
 js/logica.js          reglas puras (sin DOM): cumple(), evaluar(), progreso(), promedio()
 js/notas.js           calculadora de notas del semestre (acumulada, cuánto necesito) y fechas
+js/plan.js            planeador: simula cada periodo futuro y revisa requisitos, créditos y bolsas
 js/ui.js              utilidades: escapar HTML, barras, hoja inferior, avisos
-js/vistas/            semestre.js, pensum.js, disponibles.js, avance.js y hojas.js (detalle de materia/bolsa)
+js/vistas/            semestre.js, pensum.js, disponibles.js, plan.js, avance.js y hojas.js (detalle de materia/bolsa)
 tests/                pruebas de la lógica con datos inventados
 ```
 
@@ -69,7 +70,15 @@ tests/                pruebas de la lógica con datos inventados
     "LITE-1234": { "estado": "vista", "intentos": [{ "nota": 4.5 }], "nombre": "…", "creditos": 3,
                    "bolsas": { "ielc": "CBU", "isis": "CBU" } }
   },
-  "tareas": [ { "id": "t1", "titulo": "Taller 3", "codigo": "IELE-1002", "fecha": "2026-12-10", "hecha": false } ]
+  "tareas": [ { "id": "t1", "titulo": "Taller 3", "codigo": "IELE-1002", "fecha": "2026-12-10", "hecha": false } ],
+  "plan": {
+    "limite": 18,
+    "periodos": [
+      { "id": "p1", "nombre": "2027-1", "intersemestral": false,
+        "items": [ { "id": "i1", "codigo": "IELE-1082" },
+                   { "id": "i2", "cupo": true, "nombre": "CBU", "creditos": 3, "bolsas": { "ielc": "CBU", "isis": "CBU" } } ] }
+    ]
+  }
 }
 ```
 
@@ -81,6 +90,18 @@ tests/                pruebas de la lógica con datos inventados
   `nota: null` en una evaluación = todavía no la tengo.
 - Al repetir una materia perdida, sus evaluaciones empiezan de cero; la nota perdida queda en `intentos`.
 - `tareas[].fecha` es una fecha local `AAAA-MM-DD`; `codigo: null` = tarea general.
+
+- `plan` es opcional. Un cupo (`cupo: true`) reserva créditos de una bolsa sin decidir el curso.
+
+### Planeador (`js/plan.js`)
+
+No tiene reglas de requisitos propias. Para revisar el periodo *k* arma una **copia** del avance donde
+lo que estoy viendo hoy y lo planeado antes de *k* cuenta como aprobado, y lo planeado en *k* como
+"en curso" (así valen los correquisitos del mismo periodo). Luego usa `evaluar()`, `cumple()` y
+`progreso()` de `logica.js`. La copia nunca se guarda.
+
+Avisa de: requisitos que faltan (y en qué periodo están), correquisitos puestos después, materias
+repetidas o ya aprobadas/en curso y periodos que pasan del límite de créditos (no los intersemestrales).
 
 ### Notas del semestre (`js/notas.js`)
 
