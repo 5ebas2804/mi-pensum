@@ -446,3 +446,62 @@ details[open] > summary::before { content: "▾ "; }
 .tarea.hecha .tarea-titulo { text-decoration: line-through; color: var(--tenue); }
 .vencida { color: var(--perdida); font-weight: 700; }
 .pronto { color: var(--disponible); font-weight: 700; }
+
+/* ---------- Plan (Fase 4) ---------- */
+.seg-plan { background: repeating-linear-gradient(135deg, var(--acento) 0 4px, color-mix(in srgb, var(--acento) 45%, transparent) 4px 8px); }
+.leyenda .es-plan::before { background: repeating-linear-gradient(135deg, var(--acento) 0 2px, transparent 2px 4px); border-color: var(--acento); }
+.resumen-plan { margin-bottom: 12px; }
+.resumen-plan .t-fila { margin: 0; }
+.resumen-plan .barra { margin: 6px 0 2px; }
+.sin-ubicar { font-size: .88rem; }
+.sin-ubicar summary { cursor: pointer; color: var(--tenue); }
+.sin-ubicar ul { margin: 6px 0 0; padding-left: 18px; columns: 2 220px; }
+.campo-limite input { max-width: 110px; }
+
+.periodo {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 12px;
+  margin-bottom: 12px;
+  box-shadow: var(--sombra);
+}
+.periodo.intersemestral { border-style: dashed; }
+.periodo-cab { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.periodo-cab h2 { font-size: 1.05rem; margin: 0; flex: 1; }
+.aviso-carga { margin: 0 0 8px; font-weight: 600; font-size: .9rem; }
+.items-plan { margin-bottom: 10px; }
+@media (min-width: 600px) { .items-plan { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.item-plan {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+  border-left: 4px solid var(--acento);
+  border-radius: 10px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+.item-plan.es-cupo { border-style: dashed; border-left-style: solid; }
+.item-plan.con-error { border-left-color: var(--perdida); }
+.avisos-item { display: flex; flex-direction: column; gap: 2px; font-size: .8rem; }
+.avisos-hoja { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 6px; font-size: .92rem; }
+.boton.ancho { width: 100%; margin-bottom: 8px; }
+.fila-bolsa-plan {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.fila-bolsa-plan small { display: block; color: var(--tenue); }
+.fila-materia small { display: block; color: var(--tenue); font-size: .78rem; }
+#lista-cands h3 { font-size: .95rem; margin: 14px 0 6px; }
+#lista-cands summary { cursor: pointer; }
+#lista-cands summary h3 { display: inline; }
