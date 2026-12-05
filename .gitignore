@@ -1,0 +1,11 @@
+# PDFs originales del pénsum (fuente de los datos; no se publican)
+*.pdf
+
+# Exportes de mis datos personales: NUNCA al repo
+mis-datos*.json
+*.backup.json
+
+# Sistema
+.DS_Store
+Thumbs.db
+node_modules/
