@@ -1,0 +1,272 @@
+// Planeador de semestres. Funciones puras (sin DOM): se prueban con Node.
+//
+// Idea central: NO escribo reglas de requisitos nuevas. Para revisar el periodo k "simulo"
+// un avance donde:
+//   - lo que estoy viendo hoy ya está aprobado (supongo que lo paso),
+//   - lo planeado en periodos anteriores a k está aprobado,
+//   - lo planeado en k está "en curso" (así los correquisitos del mismo periodo valen),
+// y le pregunto a logica.js lo de siempre: evaluar(), cumple(), progreso().
+// El avance simulado es una COPIA: nunca se guarda ni toca el real.
+//
+// avance.plan = {
+//   limite: 18,                       // aviso de carga alta (no aplica a intersemestrales)
+//   periodos: [ { id, nombre: '2027-1', intersemestral: false,
+//                 items: [ { id, codigo: 'IELE-1082' },
+//                          { id, cupo: true, nombre: 'CBU', creditos: 3, bolsas: { ielc: 'CBU', isis: 'CBU' } } ] } ]
+// }
+
+import * as L from './logica.js';
+import { nuevoId } from './notas.js';
+
+export const LIMITE_POR_DEFECTO = 18;
+
+// ---------------------------------------------------------------------------
+// Periodos: nombres y plan vacío
+// ---------------------------------------------------------------------------
+
+// Primer periodo a planear según la fecha: de enero a julio sigue el 2.º semestre del año;
+// de agosto a diciembre, el 1.º del año siguiente.
+export function periodoSiguiente(hoy = new Date()) {
+  const a = hoy.getFullYear();
+  return hoy.getMonth() <= 6 ? `${a}-2` : `${a + 1}-1`;
+}
+
+// '2027-1' → '2027-2' → '2028-1'. Si el nombre no tiene esa forma, devuelve ''.
+export function nombreDespues(nombre) {
+  const m = /^(\d{4})-([12])$/.exec(nombre ?? '');
+  if (!m) return '';
+  const a = Number(m[1]);
+  return m[2] === '1' ? `${a}-2` : `${a + 1}-1`;
+}
+
+export function planVacio(hoy = new Date()) {
+  return { limite: LIMITE_POR_DEFECTO, periodos: [nuevoPeriodo(periodoSiguiente(hoy))] };
+}
+
+export function nuevoPeriodo(nombre, intersemestral = false) {
+  return { id: nuevoId(), nombre, intersemestral, items: [] };
+}
+
+// Nombre para un semestre nuevo al final: el siguiente al último semestre normal
+export function nombreParaNuevo(plan, hoy = new Date()) {
+  const normales = plan.periodos.filter((p) => !p.intersemestral);
+  return normales.length ? nombreDespues(normales.at(-1).nombre) || 'Nuevo semestre' : periodoSiguiente(hoy);
+}
+
+// ---------------------------------------------------------------------------
+// Avance simulado
+// ---------------------------------------------------------------------------
+
+// Código con el que un ítem queda en el avance simulado (los cupos no tienen código real)
+export const codigoDe = (item) => item.codigo ?? `PLAN:${item.id}`;
+
+const pasa = (reg) => reg?.estado === 'vista' && !(typeof reg.intentos?.at(-1)?.nota === 'number' && reg.intentos.at(-1).nota < L.NOTA_APROBATORIA);
+
+function comoAprobada(reg, extra) {
+  if (pasa(reg)) return reg;
+  // Perdida o en curso: le agrego un intento aprobado sin nota (no altera el promedio real porque es una copia)
+  return { ...reg, ...extra, estado: 'vista', intentos: [...(reg?.intentos ?? []), { nota: null }] };
+}
+
+function comoEnCurso(reg, extra) {
+  if (pasa(reg)) return reg;
+  return { ...reg, ...extra, estado: 'curso', intentos: [...(reg?.intentos ?? [])] };
+}
+
+const datosCupo = (item) => (item.cupo ? { nombre: item.nombre, creditos: item.creditos, bolsas: { ...item.bolsas } } : {});
+
+// k = índice del periodo que reviso. k = periodos.length → "todo el plan ya hecho".
+export function avanceSimulado(avance, k) {
+  const materias = {};
+  for (const [c, reg] of Object.entries(avance.materias)) {
+    materias[c] = reg.estado === 'curso' ? comoAprobada(reg) : reg;
+  }
+  const periodos = avance.plan?.periodos ?? [];
+  periodos.forEach((p, i) => {
+    if (i > k) return;
+    for (const item of p.items) {
+      const c = codigoDe(item);
+      materias[c] = i < k ? comoAprobada(materias[c], datosCupo(item)) : comoEnCurso(materias[c], datosCupo(item));
+    }
+  });
+  return { version: avance.version, materias, tareas: [] };
+}
+
+const ctxDe = (datos, avance) => ({ datos, avance, contarCurso: false });
+
+// ---------------------------------------------------------------------------
+// Revisión del plan
+// ---------------------------------------------------------------------------
+
+export function creditosItem(datos, avance, item) {
+  if (item.cupo) return Number(item.creditos) || 0;
+  return L.creditosDe(ctxDe(datos, avance), item.codigo);
+}
+
+// Dónde está planeado cada código (índice del primer periodo)
+function indicePlan(plan) {
+  const donde = new Map();
+  plan.periodos.forEach((p, i) => p.items.forEach((it) => it.codigo && !donde.has(it.codigo) && donde.set(it.codigo, i)));
+  return donde;
+}
+
+// Clave para detectar repetidas: MATE-2210 y su alternativa MATE-2211 son "la misma" materia
+function claveMateria(datos, codigo) {
+  for (const car of Object.values(datos.carreras)) {
+    const e = L.entradaDe(car, codigo);
+    if (e) return `${car.id}:${e.codigo}`;
+  }
+  return codigo;
+}
+
+function textoFalta(ctx, f, plan, donde, k) {
+  if (f.grupo.some((o) => o.c.startsWith('@'))) {
+    const n = f.detalle?.length;
+    return `${f.texto ?? 'Regla especial'}${n ? ` (faltan ${n})` : ''}`;
+  }
+  const ops = f.grupo
+    .map((o) => {
+      const i = donde.get(o.c);
+      const dondeTxt = i === undefined ? 'no está en el plan' : i === k ? 'está en este mismo periodo' : `está en ${plan.periodos[i].nombre}`;
+      return `${o.c} ${L.nombreDe(ctx, o.c)} (${dondeTxt})`;
+    })
+    .join(' o ');
+  const regla = f.regla ? ` — ${f.regla.nombre ?? f.regla.id}` : '';
+  return `Falta antes: ${ops}${regla}`;
+}
+
+// Revisa una materia planeada en el periodo k y devuelve sus avisos
+//   { nivel: 'error' | 'aviso' | 'info', texto }
+function revisarMateria(datos, avance, sim, k, item, donde, vistasAntes) {
+  const real = ctxDe(datos, avance);
+  const plan = avance.plan;
+  const avisos = [];
+  const codigo = item.codigo;
+
+  const estadoReal = L.estadoDe(real, codigo);
+  if (estadoReal === 'vista') avisos.push({ nivel: 'error', texto: 'Ya la aprobaste: puedes quitarla del plan.' });
+  else if (estadoReal === 'curso') avisos.push({ nivel: 'error', texto: 'La estás viendo este semestre: puedes quitarla del plan.' });
+
+  const clave = claveMateria(datos, codigo);
+  if (vistasAntes.has(clave)) avisos.push({ nivel: 'error', texto: `Ya está en el plan (${vistasAntes.get(clave)}).` });
+
+  // Requisitos en cada carrera que la tiene; un texto que sale en todas se muestra una vez
+  const carreras = L.carrerasConMateria(datos, codigo);
+  const porTexto = new Map();
+  const anotar = (nivel, texto, car) => {
+    const x = porTexto.get(texto) ?? { nivel, carreras: [] };
+    x.carreras.push(car.sigla);
+    porTexto.set(texto, x);
+  };
+  for (const car of carreras) {
+    const ev = L.evaluar(sim, car, codigo);
+    for (const f of ev.faltan) anotar('error', textoFalta(sim, f, plan, donde, k), car);
+    for (const c of ev.correquisitos)
+      anotar('error', `Correquisito: ${c.opciones.join(' o ')} debe ir en este mismo periodo o antes.`, car);
+    for (const a of ev.avisos) anotar('info', a, car);
+  }
+  for (const [texto, x] of porTexto) {
+    const etiqueta = carreras.length > 1 && x.carreras.length < carreras.length ? `${x.carreras.join(', ')}: ` : '';
+    avisos.push({ nivel: x.nivel, texto: etiqueta + texto });
+  }
+  return avisos;
+}
+
+export function revisarPlan(datos, avance) {
+  const plan = avance.plan;
+  if (!plan) return { periodos: [] };
+  const donde = indicePlan(plan);
+  const vistasAntes = new Map(); // clave → nombre del periodo donde apareció primero
+
+  const periodos = plan.periodos.map((p, k) => {
+    const sim = ctxDe(datos, avanceSimulado(avance, k));
+    const items = p.items.map((item) => {
+      const creditos = creditosItem(datos, avance, item);
+      const avisos = item.cupo ? [] : revisarMateria(datos, avance, sim, k, item, donde, vistasAntes);
+      if (item.codigo) {
+        const clave = claveMateria(datos, item.codigo);
+        if (!vistasAntes.has(clave)) vistasAntes.set(clave, p.nombre);
+      }
+      return { item, creditos, avisos };
+    });
+    const creditos = items.reduce((t, x) => t + x.creditos, 0);
+    const cargaAlta = !p.intersemestral && creditos > plan.limite;
+    const errores = items.reduce((t, x) => t + x.avisos.filter((a) => a.nivel === 'error').length, 0);
+    return { periodo: p, items, creditos, cargaAlta, errores };
+  });
+  return { periodos };
+}
+
+// ---------------------------------------------------------------------------
+// Resumen: cómo quedo en cada carrera si cumplo todo el plan
+// ---------------------------------------------------------------------------
+
+export function resumenPlan(datos, avance) {
+  const real = ctxDe(datos, avance);
+  const fin = ctxDe(datos, avanceSimulado(avance, avance.plan?.periodos.length ?? 0));
+  return Object.values(datos.carreras).map((car) => {
+    const hoy = L.progreso(real, car);
+    const conPlan = L.progreso(fin, car);
+    const sinUbicar = car.materias
+      .filter((m) => !L.cumple(fin, car, m.codigo))
+      .map((m) => m.codigo);
+    const bolsas = conPlan.bolsas.map((b, i) => {
+      const h = hoy.bolsas[i];
+      const planeados = b.aprobados - h.aprobados - h.curso;
+      return {
+        bolsa: b.bolsa,
+        aprobados: h.aprobados,
+        curso: h.curso,
+        planeados: Math.max(0, planeados),
+        completaHoy: h.aprobados >= b.bolsa.creditos,
+        completaConPlan: b.aprobados >= b.bolsa.creditos,
+      };
+    });
+    return {
+      carrera: car,
+      total: car.creditosTotales,
+      aprobados: hoy.aprobados,
+      curso: hoy.curso,
+      planeados: Math.max(0, conPlan.aprobados - hoy.aprobados - hoy.curso),
+      conPlan: conPlan.aprobados,
+      sinUbicar,
+      bolsas,
+    };
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Candidatas para agregar al periodo k
+// ---------------------------------------------------------------------------
+
+const ORDEN = { disponible: 0, correquisito: 1, bloqueada: 2 };
+
+// Materias de los pénsums que aún no tengo cubiertas (ni aprobadas, ni en curso, ni planeadas).
+// Para cada una: cómo quedaría si la pongo en el periodo k.
+export function candidatas(datos, avance, k) {
+  const todo = ctxDe(datos, avanceSimulado(avance, avance.plan?.periodos.length ?? 0));
+  const enK = ctxDe(datos, avanceSimulado(avance, k));
+  const porCodigo = new Map();
+  for (const car of Object.values(datos.carreras)) {
+    for (const m of car.materias) {
+      if (L.cumple(todo, car, m.codigo)) continue;
+      const ev = L.evaluar(enK, car, m.codigo);
+      const x = porCodigo.get(m.codigo) ?? {
+        codigo: m.codigo,
+        codigos: L.codigosDeEntrada(m),
+        nombre: L.nombreDe(enK, m.codigo),
+        creditos: L.creditosDe(enK, m.codigo),
+        semestre: m.semestre,
+        carreras: [],
+        estado: 'bloqueada',
+      };
+      x.carreras.push(car.sigla);
+      x.semestre = Math.min(x.semestre, m.semestre);
+      if (ORDEN[ev.estado] < ORDEN[x.estado]) x.estado = ev.estado;
+      porCodigo.set(m.codigo, x);
+    }
+  }
+  return [...porCodigo.values()].sort(
+    (a, b) => ORDEN[a.estado] - ORDEN[b.estado] || a.semestre - b.semestre || a.codigo.localeCompare(b.codigo)
+  );
+}
