@@ -5,8 +5,10 @@ const CLAVE = 'pensum.avance';
 const CLAVE_UI = 'pensum.ui';
 export const VERSION = 1;
 
+// Fase 3 agregó campos OPCIONALES (evaluaciones, objetivo, tareas) sin cambiar la versión:
+// un avance guardado en la Fase 2 sigue siendo válido tal cual.
 export function avanceVacio() {
-  return { version: VERSION, materias: {} };
+  return { version: VERSION, materias: {}, tareas: [] };
 }
 
 export function cargar() {
@@ -15,7 +17,10 @@ export function cargar() {
     if (!texto) return avanceVacio();
     return validarAvance(JSON.parse(texto));
   } catch (e) {
+    // No pierdo los datos: guardo una copia del texto original antes de empezar vacío
     console.error('No se pudo leer el avance guardado:', e);
+    const texto = localStorage.getItem(CLAVE);
+    if (texto) localStorage.setItem(`${CLAVE}.respaldo-${Date.now()}`, texto);
     return avanceVacio();
   }
 }
@@ -36,6 +41,8 @@ export function guardarUI(ui) {
   localStorage.setItem(CLAVE_UI, JSON.stringify(ui));
 }
 
+const esNota = (n) => typeof n === 'number' && n >= 0 && n <= 5;
+
 // Revisa que un objeto tenga la forma de un avance válido. Lanza Error con un mensaje claro si no.
 export function validarAvance(av) {
   if (!av || typeof av !== 'object') throw new Error('El archivo no contiene un objeto JSON.');
@@ -54,6 +61,25 @@ export function validarAvance(av) {
     if (r.estado === 'vista' && r.intentos.length === 0) throw new Error(`${codigo}: está vista pero no tiene intentos.`);
     if (r.creditos !== undefined && !(Number.isInteger(r.creditos) && r.creditos >= 0 && r.creditos <= 20))
       throw new Error(`${codigo}: créditos inválidos.`);
+    if (r.objetivo !== undefined && !esNota(r.objetivo)) throw new Error(`${codigo}: objetivo inválido.`);
+    if (r.evaluaciones !== undefined) {
+      if (!Array.isArray(r.evaluaciones)) throw new Error(`${codigo}: evaluaciones inválidas.`);
+      for (const e of r.evaluaciones) {
+        if (typeof e.id !== 'string' || typeof e.nombre !== 'string') throw new Error(`${codigo}: evaluación sin id o nombre.`);
+        if (!(typeof e.porcentaje === 'number' && e.porcentaje >= 0 && e.porcentaje <= 100))
+          throw new Error(`${codigo}: porcentaje inválido en "${e.nombre}".`);
+        if (!(e.nota === null || esNota(e.nota))) throw new Error(`${codigo}: nota inválida en "${e.nombre}".`);
+      }
+    }
+  }
+
+  av.tareas ??= [];
+  if (!Array.isArray(av.tareas)) throw new Error('El campo "tareas" debe ser una lista.');
+  for (const t of av.tareas) {
+    if (typeof t.id !== 'string' || typeof t.titulo !== 'string' || !t.titulo.trim()) throw new Error('Tarea sin id o título.');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(t.fecha)) throw new Error(`Tarea "${t.titulo}": fecha inválida.`);
+    if (typeof t.hecha !== 'boolean') throw new Error(`Tarea "${t.titulo}": falta si está hecha.`);
+    if (!(t.codigo === null || typeof t.codigo === 'string')) throw new Error(`Tarea "${t.titulo}": materia inválida.`);
   }
   return av;
 }
