@@ -99,7 +99,16 @@ export function cumple(ctx, carrera, codigo) {
 export function enCurso(ctx, carrera, codigo) {
   const entrada = entradaDe(carrera, codigo);
   const candidatos = entrada ? codigosDeEntrada(entrada) : [codigo];
-  return candidatos.some((c) => estadoDe(ctx, c) === 'curso');
+  if (candidatos.some((c) => estadoDe(ctx, c) === 'curso')) return true;
+
+  // En un bloque, una materia que estoy viendo ocupa el siguiente cupo libre
+  for (const regla of carrera.reglas) {
+    if (regla.tipo !== 'bloque' || !regla.cubre.includes(codigo)) continue;
+    const aprobadas = regla.de.filter((c) => cumpleBase(ctx, c)).length;
+    const viendo = regla.de.filter((c) => estadoDe(ctx, c) === 'curso' && !cumpleBase(ctx, c)).length;
+    if (aprobadas + viendo > regla.cubre.indexOf(codigo)) return true;
+  }
+  return false;
 }
 
 // ---------------------------------------------------------------------------

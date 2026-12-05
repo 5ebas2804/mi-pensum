@@ -68,6 +68,10 @@ test('bloque de física en ISIS: Física I + II cubren Física A y Física B', (
   assert.equal(L.cumple(ctx, isis, 'FISI-B'), true);
   // ...y cuentan 6 créditos en el progreso de ISIS
   assert.equal(L.progreso(ctx, isis).aprobados, 6);
+  // Viendo Física II con Física I aprobada: el cupo de Física B queda "en curso" (3 cr, no 6)
+  const viendoII = ctxCon({ 'FISI-1518': vista(), 'FISI-1528': curso() });
+  assert.equal(L.enCurso(viendoII, isis, 'FISI-B'), true);
+  assert.equal(L.progreso(viendoII, isis).curso, 3);
   // En IELC no existe esa homologación
   assert.equal(L.cumple(ctxCon({ 'FISI-1418': vista() }), ielc, 'FISI-1518'), false);
 });
