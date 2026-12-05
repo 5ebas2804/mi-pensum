@@ -40,8 +40,53 @@ tools/
 CBU, CLE, electivas, etc. no son materias sino **cupos de créditos**. Cada carrera define sus
 bolsas con los créditos que exige y cómo se reparten por semestre (`porSemestre`).
 
-## Comprobar los datos
+## Código de la app
 
 ```
-node tools/validar.mjs
+index.html            esqueleto: encabezado, <main> donde se dibuja cada vista, navegación inferior
+css/estilos.css       estilos (primero celular; modo oscuro automático)
+js/app.js             arranque, enrutador por #hash y delegación de eventos
+js/datos.js           carga los JSON de data/
+js/almacen.js         mi avance en localStorage + exportar/importar
+js/logica.js          reglas puras (sin DOM): cumple(), evaluar(), progreso(), promedio()
+js/ui.js              utilidades: escapar HTML, barras, hoja inferior, avisos
+js/vistas/            pensum.js, disponibles.js, avance.js y hojas.js (detalle de materia/bolsa)
+tests/                pruebas de la lógica con datos inventados
+```
+
+### Mi avance (localStorage, clave `pensum.avance`)
+
+```json
+{
+  "version": 1,
+  "materias": {
+    "MATE-1203": { "estado": "vista", "intentos": [{ "nota": 2.4 }, { "nota": 3.6 }] },
+    "IELE-1002": { "estado": "curso", "intentos": [] },
+    "RLEC":      { "estado": "vista", "intentos": [{ "nota": null }] },
+    "LITE-1234": { "estado": "vista", "intentos": [{ "nota": 4.5 }], "nombre": "…", "creditos": 3,
+                   "bolsas": { "ielc": "CBU", "isis": "CBU" } }
+  }
+}
+```
+
+- Pendiente = la materia no aparece. Perdida = vista con última nota < 3.0.
+- `intentos` guarda todas las notas: el promedio acumulado las incluye todas.
+- `nota: null` = aprobada sin nota (no entra al promedio).
+- Las materias que no están en el catálogo llevan `nombre`, `creditos` y a qué bolsa cuentan en cada carrera.
+
+## Correr en local
+
+`fetch` no funciona abriendo el archivo directamente (`file://`), hay que servirlo:
+
+```
+python -m http.server 8080
+```
+
+y abrir http://localhost:8080.
+
+## Comprobar
+
+```
+node tools/validar.mjs     # coherencia de los datos del pénsum
+node --test tests/         # pruebas de la lógica
 ```
