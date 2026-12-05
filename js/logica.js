@@ -45,9 +45,15 @@ export function aplicarEstado(registro, estado, nota = null) {
   const r = structuredClone(registro ?? { intentos: [] });
   const ultima = r.intentos.at(-1);
   const ultimaAprobada = r.estado === 'vista' && ultima && (ultima.nota == null || ultima.nota >= NOTA_APROBATORIA);
+  const ultimaPerdida = r.estado === 'vista' && ultima && typeof ultima.nota === 'number' && ultima.nota < NOTA_APROBATORIA;
 
   if (estado === 'curso') {
-    if (ultimaAprobada) r.intentos.pop();
+    if (ultimaAprobada) r.intentos.pop(); // corrección: sus evaluaciones siguen siendo de este semestre
+    if (ultimaPerdida) {
+      // La repito: empieza limpia (las notas del intento perdido ya están en el historial)
+      delete r.evaluaciones;
+      delete r.objetivo;
+    }
     r.estado = 'curso';
   } else if (estado === 'vista') {
     if (r.estado === 'vista' && ultima) ultima.nota = nota;
