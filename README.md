@@ -49,8 +49,9 @@ js/app.js             arranque, enrutador por #hash y delegación de eventos
 js/datos.js           carga los JSON de data/
 js/almacen.js         mi avance en localStorage + exportar/importar
 js/logica.js          reglas puras (sin DOM): cumple(), evaluar(), progreso(), promedio()
+js/notas.js           calculadora de notas del semestre (acumulada, cuánto necesito) y fechas
 js/ui.js              utilidades: escapar HTML, barras, hoja inferior, avisos
-js/vistas/            pensum.js, disponibles.js, avance.js y hojas.js (detalle de materia/bolsa)
+js/vistas/            semestre.js, pensum.js, disponibles.js, avance.js y hojas.js (detalle de materia/bolsa)
 tests/                pruebas de la lógica con datos inventados
 ```
 
@@ -61,11 +62,14 @@ tests/                pruebas de la lógica con datos inventados
   "version": 1,
   "materias": {
     "MATE-1203": { "estado": "vista", "intentos": [{ "nota": 2.4 }, { "nota": 3.6 }] },
-    "IELE-1002": { "estado": "curso", "intentos": [] },
+    "IELE-1002": { "estado": "curso", "intentos": [], "objetivo": 4.0,
+                   "evaluaciones": [ { "id": "a1", "nombre": "Parcial 1", "porcentaje": 25, "nota": 3.6 },
+                                     { "id": "a2", "nombre": "Quiz 1",    "porcentaje": 10, "nota": null } ] },
     "RLEC":      { "estado": "vista", "intentos": [{ "nota": null }] },
     "LITE-1234": { "estado": "vista", "intentos": [{ "nota": 4.5 }], "nombre": "…", "creditos": 3,
                    "bolsas": { "ielc": "CBU", "isis": "CBU" } }
-  }
+  },
+  "tareas": [ { "id": "t1", "titulo": "Taller 3", "codigo": "IELE-1002", "fecha": "2026-12-10", "hecha": false } ]
 }
 ```
 
@@ -73,6 +77,19 @@ tests/                pruebas de la lógica con datos inventados
 - `intentos` guarda todas las notas: el promedio acumulado las incluye todas.
 - `nota: null` = aprobada sin nota (no entra al promedio).
 - Las materias que no están en el catálogo llevan `nombre`, `creditos` y a qué bolsa cuentan en cada carrera.
+- `evaluaciones` y `objetivo` son opcionales (un avance de antes de la Fase 3 sigue sirviendo).
+  `nota: null` en una evaluación = todavía no la tengo.
+- Al repetir una materia perdida, sus evaluaciones empiezan de cero; la nota perdida queda en `intentos`.
+- `tareas[].fecha` es una fecha local `AAAA-MM-DD`; `codigo: null` = tarea general.
+
+### Notas del semestre (`js/notas.js`)
+
+- **Acumulada** = Σ(nota × %) ÷ Σ(% ya evaluado): cómo voy en lo que ya me calificaron.
+- **Necesito** = la menor nota (con 2 decimales) en lo que falta para que la definitiva,
+  redondeada a 2 decimales, llegue a 3.00 o a mi objetivo. Lo no registrado cuenta como "falta".
+- La definitiva se redondea a 2 decimales (2.995 → 3.00) con tolerancia a errores de coma flotante.
+- El "promedio parcial" del semestre es solo una proyección: no entra al promedio acumulado
+  hasta que registro la nota final.
 
 ## Correr en local
 
