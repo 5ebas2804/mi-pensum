@@ -152,3 +152,15 @@ try {
 
 // Para depurar desde la consola del navegador: escribe "app" y verás el estado
 window.app = app;
+
+// ---------- App instalable y sin internet (Fase 5) ----------
+// En localhost/127.0.0.1 NO registro el service worker (dejaría copias guardadas mientras programo),
+// salvo que la dirección lleve ?sw para probarlo a propósito.
+if ('serviceWorker' in navigator) {
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  if (!local || new URLSearchParams(location.search).has('sw')) {
+    navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('Sin modo offline:', e));
+  }
+}
+// Si la abro como app instalada, pido que el navegador no borre mis datos para liberar espacio
+if (matchMedia('(display-mode: standalone)').matches) navigator.storage?.persist?.();

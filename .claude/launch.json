@@ -4,8 +4,26 @@
     {
       "name": "pensum",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8080", "--bind", "127.0.0.1"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8080",
+        "--bind",
+        "127.0.0.1"
+      ],
       "port": 8080
+    },
+    {
+      "name": "pensum-offline",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8081",
+        "--bind",
+        "127.0.0.1"
+      ],
+      "port": 8081
     }
   ]
 }
