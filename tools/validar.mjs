@@ -127,6 +127,12 @@ for (const car of carreras) {
 for (const e of equiv.equivalencias) {
   for (const c of [e.materia, ...e.seCumpleCon.flat()])
     if (!(c in catalogo) && !(c in externos)) errores.push(`[equivalencias] código desconocido "${c}"`);
+  // detalle = nombre y créditos de cada curso para la hoja "La cumplí con…"
+  for (const [c, d] of Object.entries(e.detalle ?? {})) {
+    if (!e.seCumpleCon.flat().includes(c)) errores.push(`[equivalencias] ${e.materia}: detalle de "${c}", que no está en seCumpleCon`);
+    if (typeof d.nombre !== 'string' || !Number.isInteger(d.creditos)) errores.push(`[equivalencias] ${e.materia}: detalle de "${c}" sin nombre o créditos`);
+  }
+  if (e.detalle) for (const c of e.seCumpleCon.flat()) if (!(c in e.detalle)) errores.push(`[equivalencias] ${e.materia}: falta el detalle de "${c}"`);
 }
 
 // ---------- catálogo sin usar ----------

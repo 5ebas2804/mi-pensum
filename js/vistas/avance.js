@@ -11,10 +11,10 @@ function tarjetaCarrera(app, car) {
     .map(
       (b) => `<li><button class="fila-bolsa" data-bolsa="${esc(car.id)}:${esc(b.bolsa.id)}">
         <span>${esc(b.bolsa.nombre)}</span>
-        <span class="mini">${barra(b.bolsa.creditos, [
+        <span class="mini">${barra(b.requeridos, [
           { valor: b.aprobados, clase: 'seg-vista' },
           { valor: b.curso, clase: 'seg-curso' },
-        ], `${b.aprobados} de ${b.bolsa.creditos}`)}<small>${b.aprobados}/${b.bolsa.creditos}</small></span>
+        ], `${b.aprobados} de ${b.requeridos}`)}<small>${b.aprobados}/${b.requeridos}</small></span>
       </button></li>`
     )
     .join('');
@@ -32,6 +32,35 @@ function tarjetaCarrera(app, car) {
     </dl>
     <h3>Bolsas de créditos</h3>
     <ul class="lista-limpia">${bolsas}</ul>
+  </section>`;
+}
+
+// Verificador de libre elección: 6 créditos, los mismos para IELC e ISIS
+function tarjetaCLE(app, ctx) {
+  const v = L.verificadorCLE(ctx);
+  const filas = v.materias
+    .map((c) => {
+      const e = L.estadoDe(ctx, c);
+      const en = Object.entries(app.avance.materias[c].bolsas ?? {})
+        .filter(([, b]) => b === 'CLE')
+        .map(([id]) => app.datos.carreras[id]?.sigla ?? id);
+      return `<li><button class="fila-materia" data-materia="${esc(c)}">
+        <span><b>${esc(c)}</b> ${esc(L.nombreDe(ctx, c))} <small>· CLE en ${esc(en.join(' y '))}</small></span>
+        <span class="pastilla est-${e}">${L.creditosDe(ctx, c)} cr · ${ETIQUETA_ESTADO[e]}</span>
+      </button></li>`;
+    })
+    .join('');
+  const faltan = Math.max(0, v.requeridos - v.aprobados - v.curso);
+  return `<section class="tarjeta-info">
+    <h2>Libre elección (CLE) ${v.completo ? '<span class="pastilla est-vista">Cumplido ✓</span>' : ''}</h2>
+    ${barra(v.requeridos, [
+      { valor: Math.min(v.aprobados, v.requeridos), clase: 'seg-vista' },
+      { valor: Math.min(v.curso, Math.max(0, v.requeridos - v.aprobados)), clase: 'seg-curso' },
+    ], `${v.aprobados} de ${v.requeridos} créditos de libre elección`)}
+    <p class="ayuda">${v.aprobados} de ${v.requeridos} créditos aprobados${v.curso ? ` · ${v.curso} en curso` : ''}${
+      !v.completo && faltan ? ` · faltan ${faltan}` : ''
+    }. Son los mismos cursos para las dos carreras (deportes, idiomas…). Para sumar uno, ábrelo y marca <b>Cuenta como CLE</b>.</p>
+    ${filas ? `<ul class="lista-limpia">${filas}</ul>` : ''}
   </section>`;
 }
 
@@ -94,6 +123,8 @@ export function render(app) {
     ${alertas.length ? `<section class="tarjeta-info alerta"><ul>${alertas.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></section>` : ''}
 
     ${Object.values(app.datos.carreras).map((car) => tarjetaCarrera(app, car)).join('')}
+
+    ${tarjetaCLE(app, ctx)}
 
     <section class="tarjeta-info">
       <h2>Requisitos sin créditos</h2>

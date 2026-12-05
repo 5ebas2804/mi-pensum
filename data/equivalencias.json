@@ -4,7 +4,11 @@
   "equivalencias": [
     { "materia": "CCOM-1000",
       "seCumpleCon": [ ["ESCR-1101", "ESCR-1102"] ],
-      "nota": "Pensar, Comunicar y Colaborar reemplazó a los dos cursos de escritura (ESCR-1101 y ESCR-1102, 2 créditos cada uno), que eran iguales para las dos carreras. Hay que tener los dos." },
+      "nota": "Pensar, Comunicar y Colaborar reemplazó a los dos cursos de escritura (ESCR-1101 y ESCR-1102, 2 créditos cada uno), que eran iguales para las dos carreras. Hay que tener los dos.",
+      "detalle": {
+        "ESCR-1101": { "nombre": "Primer curso de escritura", "creditos": 2 },
+        "ESCR-1102": { "nombre": "Segundo curso de escritura", "creditos": 2 }
+      } },
     { "materia": "ESCR-1102",
       "seCumpleCon": [ ["CCOM-1000"] ],
       "nota": "Los prerrequisitos de ISIS-1511, ISIS-3211 e ISIS-3311 dicen ESCR-1102; quien vio CCOM-1000 también lo cumple." }

@@ -37,6 +37,7 @@ function tarjetaMateria(app, car, entrada) {
   const cat = app.datos.catalogo[entrada.codigo];
   const { estado, nota, homologada, codigo } = estadoEntrada(ctx, car, entrada);
   const compartida = L.carrerasConMateria(app.datos, entrada.codigo).length > 1;
+  const mudada = L.bolsaDeEntrada(ctx, car, entrada); // "cuenta como" otra bolsa en esta carrera
 
   let pie;
   if (estado === 'vista') pie = homologada ? 'Homologada' : typeof nota === 'number' ? nota.toFixed(2) : cat?.tipo === 'requisito' ? 'Cumplido' : 'Aprobada';
@@ -51,6 +52,7 @@ function tarjetaMateria(app, car, entrada) {
     pie = ev.estado === 'bloqueada' ? 'Pendiente' : ev.estado === 'disponible' ? 'Disponible' : 'Con correquisito';
   }
   const disponible = estado === 'pendiente' && (pie === 'Disponible' || pie === 'Con correquisito');
+  if (mudada) pie = `${pie} · cuenta como ${mudada}`;
 
   return `<button class="tarjeta est-${estado}${disponible ? ' es-disponible' : ''}${cat?.tipo === 'requisito' ? ' es-requisito' : ''}"
       data-materia="${esc(entrada.codigo)}" aria-label="${esc(`${entrada.codigo} ${cat?.nombre}: ${ETIQUETA_ESTADO[estado]}`)}">
@@ -63,10 +65,10 @@ function tarjetaMateria(app, car, entrada) {
 function tarjetaBolsa(car, info, clave) {
   const b = info.bolsa;
   const etiqueta = clave.includes('-') ? `Sem ${clave.replace('-', '–')}` : '';
-  return `<button class="tarjeta tarjeta-bolsa${info.aprobados >= b.creditos ? ' est-vista' : ''}" data-bolsa="${esc(car.id)}:${esc(b.id)}">
+  return `<button class="tarjeta tarjeta-bolsa${info.aprobados >= info.requeridos ? ' est-vista' : ''}" data-bolsa="${esc(car.id)}:${esc(b.id)}">
     <span class="t-fila"><span class="t-codigo">${esc(b.id)}</span><span class="t-cr">${b.porSemestre[clave]}</span></span>
     <span class="t-nombre">${esc(b.nombre)}</span>
-    <span class="t-fila"><span class="t-pie">${info.aprobados}/${b.creditos} cr</span>${etiqueta ? `<span class="t-ambas">${etiqueta}</span>` : ''}</span>
+    <span class="t-fila"><span class="t-pie">${info.aprobados}/${info.requeridos} cr</span>${etiqueta ? `<span class="t-ambas">${etiqueta}</span>` : ''}</span>
   </button>`;
 }
 
@@ -85,7 +87,7 @@ export function render(app) {
         .map((k) => tarjetaBolsa(car, info, k))
     );
     const aprobadosSem = car.materias
-      .filter((m) => m.semestre === s && L.cumple(app.ctx(false), car, m.codigo))
+      .filter((m) => m.semestre === s && !L.bolsaDeEntrada(app.ctx(false), car, m) && L.cumple(app.ctx(false), car, m.codigo))
       .reduce((t, m) => t + (app.datos.catalogo[m.codigo]?.creditos ?? 0), 0);
     semestres += `
       <section class="semestre">

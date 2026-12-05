@@ -86,10 +86,10 @@ export function render(app) {
   // Bolsas que aún faltan, para no olvidarlas al armar el semestre
   const bolsas = carreras
     .map((car) => {
-      const faltan = L.progreso(app.ctx(false), car).bolsas.filter((b) => b.aprobados + b.curso < b.bolsa.creditos);
+      const faltan = L.progreso(app.ctx(false), car).bolsas.filter((b) => b.aprobados + b.curso < b.requeridos);
       if (!faltan.length) return '';
       return `<li><b>${esc(car.sigla)}:</b> ${faltan
-        .map((b) => `<button class="enlace" data-bolsa="${esc(car.id)}:${esc(b.bolsa.id)}">${esc(b.bolsa.id)} ${b.bolsa.creditos - b.aprobados - b.curso} cr</button>`)
+        .map((b) => `<button class="enlace" data-bolsa="${esc(car.id)}:${esc(b.bolsa.id)}">${esc(b.bolsa.id)} ${b.requeridos - b.aprobados - b.curso} cr</button>`)
         .join(', ')}</li>`;
     })
     .join('');

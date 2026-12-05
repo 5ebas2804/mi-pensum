@@ -52,6 +52,16 @@ tools/
 CBU, CLE, electivas, etc. no son materias sino **cupos de créditos**. Cada carrera define sus
 bolsas con los créditos que exige y cómo se reparten por semestre (`porSemestre`).
 
+- **Cuenta como**: una materia del pénsum se puede llevar a una bolsa en una carrera (por ejemplo
+  Pre-Cálculo como Electiva en Ciencias en ISIS). Su casilla del pénsum se muda con ella: la casilla
+  deja de contar y la bolsa exige sus créditos + los de la casilla. Así cada materia cuenta una sola
+  vez y el total (134) sigue siendo alcanzable. Para los prerrequisitos la materia sigue aprobada.
+- **Libre elección (CLE)**: la auditoría pide 6 créditos y los mismos cursos sirven para las dos
+  carreras. La pestaña Avance tiene un verificador que suma cada curso marcado como CLE una sola vez.
+  En cada carrera los CLE suman al total hasta lo que dice su PDF (IELC 3, ISIS 6).
+- **Equivalencias**: CCOM-1000 se puede cumplir con ESCR-1101 + ESCR-1102 desde su hoja
+  ("La cumplí con…"); `detalle` en `equivalencias.json` da el nombre y los créditos de cada curso.
+
 ## Código de la app
 
 ```

@@ -223,13 +223,14 @@ export function resumenPlan(datos, avance) {
       );
       return {
         bolsa: b.bolsa,
+        requeridos: h.requeridos,
         materias: h.asignadas.map((c) => ({ codigo: c, nombre: L.nombreDe(real, c), creditos: L.creditosDe(real, c), estado: L.estadoDe(real, c) })),
         cupos,
         aprobados: h.aprobados,
         curso: h.curso,
         planeados: Math.max(0, planeados),
-        completaHoy: h.aprobados >= b.bolsa.creditos,
-        completaConPlan: b.aprobados >= b.bolsa.creditos,
+        completaHoy: h.aprobados >= h.requeridos,
+        completaConPlan: b.aprobados >= b.requeridos,
       };
     });
     return {

@@ -5,24 +5,40 @@ import { esc, abrirHoja, cerrarHoja, aviso, formatoNota, ETIQUETA_ESTADO, ETIQUE
 
 const CODIGO_VALIDO = /^[A-Z0-9-]{2,20}$/;
 
-// ¿La materia ya cuenta en esta carrera por pénsum, equivalencia o bloque? Entonces no se le asigna bolsa.
-function cuentaPorPensum(datos, carrera, codigo) {
-  if (L.entradaDe(carrera, codigo)) return true;
+// ¿La materia cuenta en esta carrera SOLO por una regla (equivalencia o bloque de física), sin ser
+// un cupo del pénsum? Entonces no se le asigna bolsa: ya cuenta por esa regla.
+function cuentaPorRegla(datos, carrera, codigo) {
+  if (L.entradaDe(carrera, codigo)) return false;
   if (datos.equivalencias.some((eq) => eq.seCumpleCon.some((op) => op.includes(codigo)))) return true;
   return carrera.reglas.some((r) => r.tipo === 'bloque' && r.de.includes(codigo));
 }
 
-export function selectBolsa(carrera, actual) {
+// entrada = el cupo del pénsum si la materia está en esta carrera: entonces la opción por defecto
+// es contarla ahí, y elegir una bolsa la "muda" (p. ej. Pre-Cálculo como Electiva en Ciencias).
+export function selectBolsa(carrera, actual, entrada = null) {
   const opciones = carrera.bolsas
     .map((b) => `<option value="${esc(b.id)}" ${b.id === actual ? 'selected' : ''}>${esc(b.nombre)}</option>`)
     .join('');
+  const porDefecto = entrada ? `Como materia del pénsum (semestre ${entrada.semestre})` : `No cuenta en ${esc(carrera.sigla)}`;
   return `
     <label class="campo">
       <span>Cuenta en ${esc(carrera.sigla)} como</span>
       <select name="bolsa-${esc(carrera.id)}">
-        <option value="">No cuenta en ${esc(carrera.sigla)}</option>
+        <option value="">${porDefecto}</option>
         ${opciones}
       </select>
+    </label>`;
+}
+
+// Atajo "Cuenta como CLE": marca CLE en las carreras donde la materia no es un cupo del pénsum.
+// Los créditos de libre elección son los mismos para las dos carreras.
+function casillaCLE(datos, carreras, registro) {
+  const ids = carreras.filter((car) => car.bolsas.some((b) => b.id === 'CLE')).map((car) => car.id);
+  if (!ids.length) return '';
+  const marcada = ids.some((id) => registro?.bolsas?.[id] === 'CLE');
+  return `<label class="interruptor">
+      <input type="checkbox" data-cambio="marcar-cle" data-carreras="${esc(ids.join(','))}" ${marcada ? 'checked' : ''}>
+      <span>${ids.length > 1 ? 'Cuenta como CLE (libre elección) en las dos carreras' : `Cuenta como CLE (libre elección) en ${esc(datos.carreras[ids[0]].sigla)}`}</span>
     </label>`;
 }
 
@@ -59,6 +75,8 @@ function htmlMateria(app, codigoClic) {
   const nombre = L.nombreDe(ctx, codigo);
   const creditos = L.creditosDe(ctx, codigo);
   const esRequisito = cat?.tipo === 'requisito';
+  // Sin registro propio pero cumplida en todas sus carreras (equivalencia o bloque): homologada
+  const homologada = estado === 'pendiente' && carreras.length > 0 && carreras.every((car) => L.cumple(ctx, car, codigoClic));
 
   // --- Datos básicos ---
   const chips = [`${creditos} créditos`];
@@ -67,7 +85,11 @@ function htmlMateria(app, codigoClic) {
   const ubicacion = carreras
     .map((car) => {
       const e = L.entradaDe(car, codigoClic);
-      return `<li><strong>${esc(car.sigla)}</strong> · semestre ${e.semestre} · ${esc(car.areas[e.area])}</li>`;
+      const mudada = L.bolsaDeEntrada(ctx, car, e);
+      const bolsa = mudada && car.bolsas.find((b) => b.id === mudada);
+      return `<li><strong>${esc(car.sigla)}</strong> · semestre ${e.semestre} · ${esc(car.areas[e.area])}${
+        bolsa ? ` · <b>cuenta como ${esc(bolsa.nombre)}</b>` : ''
+      }</li>`;
     })
     .join('');
 
@@ -91,10 +113,20 @@ function htmlMateria(app, codigoClic) {
        <label class="campo"><span>Créditos</span><input name="creditos" type="number" min="0" max="20" step="1" required value="${esc(registro?.creditos ?? '')}"></label>`
     : '';
 
-  const bolsas = Object.values(datos.carreras)
-    .filter((car) => !cuentaPorPensum(datos, car, codigo))
-    .map((car) => selectBolsa(car, registro?.bolsas?.[car.id]))
-    .join('');
+  const conBolsa = Object.values(datos.carreras).filter((car) => !cuentaPorRegla(datos, car, codigo));
+  const fuera = conBolsa.filter((car) => !L.entradaDe(car, codigo));
+  const selects = conBolsa.map((car) => selectBolsa(car, registro?.bolsas?.[car.id], L.entradaDe(car, codigo))).join('');
+  const cle = fuera.length ? casillaCLE(datos, fuera, registro) : '';
+  // En una materia del pénsum, "cuenta como" es la excepción: va plegado salvo que ya lo use
+  const bolsas = !conBolsa.length
+    ? ''
+    : fuera.length
+      ? `${cle}${selects}`
+      : `<details class="bloque" ${conBolsa.some((car) => registro?.bolsas?.[car.id]) ? 'open' : ''}>
+           <summary>¿Cuenta como otra cosa? (Electiva en Ciencias, CLE…)</summary>
+           <p class="ayuda">Si la auditoría la pone en una bolsa en vez de su casilla del pénsum. Sigue contando como aprobada para los prerrequisitos.</p>
+           ${selects}
+         </details>`;
 
   const campoNota = esRequisito
     ? '<input type="hidden" name="nota" value="">'
@@ -166,14 +198,31 @@ function htmlMateria(app, codigoClic) {
 
   const notas = [cat?.nota, ...carreras.map((car) => L.entradaDe(car, codigoClic)?.nota)].filter(Boolean);
 
+  // "La cumplí con…": equivalencias de esta materia (CCOM-1000 ↔ ESCR-1101 + ESCR-1102)
+  const equivalentes = estado === 'vista'
+    ? ''
+    : datos.equivalencias
+        .filter((eq) => eq.materia === codigo && eq.detalle)
+        .flatMap((eq) => eq.seCumpleCon.map((op, i) => ({ eq, op, i })))
+        .map(({ eq, op, i }) => {
+          const cumplida = op.every((c) => L.estadoDe(ctx, c) === 'vista');
+          return `<li>${
+            cumplida
+              ? `<p class="ok">✓ Cumplida con ${esc(op.join(' + '))}.</p>`
+              : `<button class="boton" data-accion="abrir-equivalencia" data-materia-eq="${esc(eq.materia)}" data-opcion="${i}">La cumplí con ${esc(op.join(' + '))}</button>`
+          }</li>`;
+        })
+        .join('');
+
   return `
     ${cabecera(candidatos.join(' / '), nombre)}
     <p class="chips">${chips.map((c) => `<span class="chip">${esc(c)}</span>`).join('')}
-      <span class="pastilla est-${estado}">${esRequisito && estado === 'vista' ? 'Cumplido' : ETIQUETA_ESTADO[estado]}${
+      <span class="pastilla est-${homologada ? 'vista' : estado}">${homologada ? 'Homologada' : esRequisito && estado === 'vista' ? 'Cumplido' : ETIQUETA_ESTADO[estado]}${
         typeof notaActual === 'number' ? ` · ${notaActual.toFixed(2)}` : ''
       }</span></p>
     ${ubicacion ? `<ul class="ubicacion">${ubicacion}</ul>` : '<p class="ayuda">No está en ningún pénsum: cuenta solo si la asignas a una bolsa.</p>'}
     ${formulario}
+    ${equivalentes ? `<section class="bloque"><h3>¿La cumpliste de otra forma?</h3><ul class="lista-limpia">${equivalentes}</ul></section>` : ''}
     ${historial}
     ${requisitos}
     ${notas.length ? `<section class="bloque"><h3>Notas</h3>${notas.map((n) => `<p class="ayuda">${esc(n)}</p>`).join('')}</section>` : ''}
@@ -225,7 +274,15 @@ function htmlBolsa(app, carreraId, bolsaId) {
   const ctx = app.ctx(false);
   const p = L.progreso(ctx, car).bolsas.find((x) => x.bolsa.id === bolsaId);
   const b = p.bolsa;
+  const req = p.requeridos;
   const sems = Object.keys(b.porSemestre).join(', ');
+  const mudadas = p.mudadas.length
+    ? `<p class="ayuda">Exige ${req} créditos: los ${b.creditos} de la bolsa + los de ${esc(p.mudadas.join(', '))}, que en ${esc(car.sigla)} cuenta aquí y no en su casilla del pénsum.</p>`
+    : '';
+  const v = b.id === 'CLE' ? L.verificadorCLE(ctx) : null;
+  const verificador = v
+    ? `<p class="${v.completo ? 'ok' : 'ayuda'}">${v.completo ? '✓ ' : ''}Libre elección (las dos carreras): ${v.aprobados} de ${v.requeridos} créditos${v.curso ? ` · ${v.curso} en curso` : ''}. Revísalo en Avance.</p>`
+    : '';
   const lista = p.asignadas.length
     ? p.asignadas
         .map((c) => {
@@ -241,14 +298,16 @@ function htmlBolsa(app, carreraId, bolsaId) {
 
   return `
     ${cabecera(`${car.sigla} · ${b.id}`, b.nombre)}
-    <p class="chips"><span class="chip">${b.creditos} créditos</span><span class="chip">Semestre ${esc(sems)}</span></p>
-    ${barra(b.creditos, [
+    <p class="chips"><span class="chip">${req} créditos</span><span class="chip">Semestre ${esc(sems)}</span></p>
+    ${barra(req, [
       { valor: p.aprobados, clase: 'seg-vista' },
       { valor: p.curso, clase: 'seg-curso' },
     ], 'Progreso de la bolsa')}
-    <p class="ayuda">${p.aprobados} de ${b.creditos} créditos aprobados${p.curso ? ` · ${p.curso} en curso` : ''}${
-      p.sobrantes ? ` · ${p.sobrantes} créditos de más (no cuentan)` : ''
+    <p class="ayuda">${p.aprobados} de ${req} créditos aprobados${p.curso ? ` · ${p.curso} en curso` : ''}${
+      p.sobrantes ? ` · ${p.sobrantes} créditos de más (no cuentan en ${esc(car.sigla)})` : ''
     }</p>
+    ${mudadas}
+    ${verificador}
     ${b.nota ? `<p class="ayuda">${esc(b.nota)}</p>` : ''}
     <section class="bloque">
       <h3>Materias asignadas</h3>
@@ -264,9 +323,8 @@ function htmlBolsa(app, carreraId, bolsaId) {
 
 export function abrirNuevaMateria(app, preseleccion = {}) {
   app.hojaActual = null; // es un formulario: no se redibuja mientras escribo
-  const bolsas = Object.values(app.datos.carreras)
-    .map((car) => selectBolsa(car, preseleccion[car.id]))
-    .join('');
+  const carreras = Object.values(app.datos.carreras);
+  const bolsas = casillaCLE(app.datos, carreras, { bolsas: preseleccion }) + carreras.map((car) => selectBolsa(car, preseleccion[car.id])).join('');
   abrirHoja(`
     ${cabecera('Nueva materia', 'Agregar materia')}
     <p class="ayuda">Para materias que no están en el pénsum: CBU, electivas, libre elección, cursos antiguos (por ejemplo ESCR-1101)…</p>
@@ -293,6 +351,36 @@ export function abrirNuevaMateria(app, preseleccion = {}) {
 }
 
 // ===========================================================================
+// Hoja "La cumplí con…" (equivalencias: ESCR-1101 + ESCR-1102 en vez de CCOM-1000)
+// ===========================================================================
+
+function abrirEquivalencia(app, materia, opcion) {
+  app.hojaActual = null; // es un formulario: no se redibuja mientras escribo
+  const eq = app.datos.equivalencias.find((e) => e.materia === materia);
+  const op = eq.seCumpleCon[opcion];
+  const campos = op
+    .map((c) => {
+      const d = eq.detalle[c];
+      const actual = L.ultimaNota(app.avance.materias[c]);
+      return `<label class="campo campo-nota">
+        <span>${esc(c)} · ${esc(d.nombre)} · ${d.creditos} cr — nota final</span>
+        <input name="nota-${esc(c)}" type="text" inputmode="decimal" placeholder="Sin nota" autocomplete="off" value="${typeof actual === 'number' ? actual.toFixed(2) : ''}">
+      </label>`;
+    })
+    .join('');
+  abrirHoja(`
+    ${cabecera(materia, `La cumplí con ${op.join(' + ')}`)}
+    <p class="ayuda">${esc(eq.nota ?? '')}</p>
+    <form class="formulario" data-form="guardar-equivalencia" data-materia="${esc(materia)}" data-opcion="${opcion}">
+      ${campos}
+      <p class="ayuda">Se guardan como vistas (con sus créditos reales, para el promedio) y ${esc(materia)} queda cumplida en las dos carreras.</p>
+      <p class="error-form" role="alert"></p>
+      <button class="boton primario" type="submit">Guardar</button>
+    </form>
+  `);
+}
+
+// ===========================================================================
 // Acciones
 // ===========================================================================
 
@@ -311,10 +399,13 @@ function errorEnHoja(form, texto) {
   p.scrollIntoView({ block: 'nearest' });
 }
 
-function aplicarBolsas(app, registro, form, codigo) {
+// permitirPensum: solo la hoja de la materia puede "mudar" una materia del pénsum a una bolsa;
+// al agregar desde "Nueva materia" una del pénsum sigue contando en su casilla.
+function aplicarBolsas(app, registro, form, codigo, permitirPensum = false) {
   for (const car of Object.values(app.datos.carreras)) {
     const sel = form.elements[`bolsa-${car.id}`];
-    if (!sel || cuentaPorPensum(app.datos, car, codigo)) continue;
+    if (!sel || cuentaPorRegla(app.datos, car, codigo)) continue;
+    if (!permitirPensum && L.entradaDe(car, codigo)) continue;
     registro.bolsas ??= {};
     if (sel.value) registro.bolsas[car.id] = sel.value;
     else delete registro.bolsas[car.id];
@@ -358,7 +449,7 @@ export const acciones = {
       delete av.materias[original];
       if (!reg) return;
       if (esPropia) Object.assign(reg, { nombre, creditos });
-      aplicarBolsas(app, reg, form, codigo);
+      aplicarBolsas(app, reg, form, codigo, true);
       av.materias[codigo] = reg;
     });
     cerrarHoja();
@@ -374,6 +465,41 @@ export const acciones = {
       reg.intentos.splice(i, 1);
       if (reg.estado === 'vista' && !reg.intentos.length) delete av.materias[codigo];
     });
+  },
+
+  // Atajo CLE: pone (o quita) "CLE" en los selectores de las carreras donde aplica
+  'marcar-cle': (app, input) => {
+    for (const id of input.dataset.carreras.split(',')) {
+      const sel = input.form.elements[`bolsa-${id}`];
+      if (!sel) continue;
+      if (input.checked) sel.value = 'CLE';
+      else if (sel.value === 'CLE') sel.value = '';
+    }
+  },
+
+  'abrir-equivalencia': (app, el) => abrirEquivalencia(app, el.dataset.materiaEq, Number(el.dataset.opcion)),
+
+  'guardar-equivalencia': (app, form) => {
+    const eq = app.datos.equivalencias.find((e) => e.materia === form.dataset.materia);
+    const op = eq.seCumpleCon[Number(form.dataset.opcion)];
+    const filas = [];
+    for (const c of op) {
+      const nota = leerNota(form.elements[`nota-${c}`].value);
+      if (Number.isNaN(nota)) return errorEnHoja(form, `Sin guardar: la nota de ${c} debe estar entre 0.00 y 5.00.`);
+      if (typeof nota === 'number' && nota < L.NOTA_APROBATORIA)
+        return errorEnHoja(form, `Sin guardar: con ${nota.toFixed(2)} ${c} quedó perdida y no cumple la equivalencia.`);
+      filas.push({ c, nota });
+    }
+    app.cambiar((av) => {
+      for (const { c, nota } of filas) {
+        const reg = L.aplicarEstado(av.materias[c], 'vista', nota);
+        const d = eq.detalle[c];
+        if (!(c in app.datos.catalogo)) Object.assign(reg, { nombre: reg.nombre ?? d.nombre, creditos: reg.creditos ?? d.creditos });
+        av.materias[c] = reg;
+      }
+    });
+    abrirMateria(app, eq.materia);
+    aviso(`${eq.materia} cumplida con ${op.join(' + ')}`);
   },
 
   'nueva-materia': (app, el) => {

@@ -110,7 +110,7 @@ function htmlBolsas(res) {
       const filas = r.bolsas
         .map((b) => {
           const llevo = b.aprobados + b.curso + b.planeados;
-          const faltan = Math.max(0, b.bolsa.creditos - llevo);
+          const faltan = Math.max(0, b.requeridos - llevo);
           const estado = b.completaHoy
             ? '<span class="pastilla est-vista">Completa ✓</span>'
             : b.completaConPlan
@@ -127,7 +127,7 @@ function htmlBolsas(res) {
           ];
           return `<li class="fila-bolsa-plan">
             <span><b>${esc(b.bolsa.nombre)}</b>
-              <small>${partes.length ? partes.join(' · ') : 'Nada todavía'} — exige ${b.bolsa.creditos} cr</small>
+              <small>${partes.length ? partes.join(' · ') : 'Nada todavía'} — exige ${b.requeridos} cr</small>
               ${contenido.length ? `<span class="contenido-bolsa">${contenido.map((t) => `<span>${esc(t)}</span>`).join('')}</span>` : ''}</span>
             ${estado}
           </li>`;
