@@ -12,7 +12,7 @@ function cuentaPorPensum(datos, carrera, codigo) {
   return carrera.reglas.some((r) => r.tipo === 'bloque' && r.de.includes(codigo));
 }
 
-function selectBolsa(carrera, actual) {
+export function selectBolsa(carrera, actual) {
   const opciones = carrera.bolsas
     .map((b) => `<option value="${esc(b.id)}" ${b.id === actual ? 'selected' : ''}>${esc(b.nombre)}</option>`)
     .join('');

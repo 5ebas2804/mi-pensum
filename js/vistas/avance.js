@@ -161,10 +161,11 @@ export const acciones = {
   },
 
   'borrar-todo': (app) => {
-    if (!confirm('¿Borrar TODO tu avance de este navegador? No se puede deshacer (salvo que tengas un archivo exportado).')) return;
+    if (!confirm('¿Borrar TODO tu avance de este navegador (materias, notas, tareas y plan)? No se puede deshacer (salvo que tengas un archivo exportado).')) return;
     app.cambiar((av) => {
       av.materias = {};
       av.tareas = [];
+      delete av.plan;
     });
     aviso('Datos borrados');
   },

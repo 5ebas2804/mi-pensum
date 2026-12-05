@@ -8,9 +8,10 @@ import * as vistaPensum from './vistas/pensum.js';
 import * as vistaDisponibles from './vistas/disponibles.js';
 import * as vistaAvance from './vistas/avance.js';
 import * as vistaSemestre from './vistas/semestre.js';
+import * as vistaPlan from './vistas/plan.js';
 import * as hojas from './vistas/hojas.js';
 
-const VISTAS = { semestre: vistaSemestre, pensum: vistaPensum, disponibles: vistaDisponibles, avance: vistaAvance };
+const VISTAS = { semestre: vistaSemestre, pensum: vistaPensum, disponibles: vistaDisponibles, plan: vistaPlan, avance: vistaAvance };
 
 // Cada módulo exporta "acciones": { nombre: (app, elemento, evento) => ... }
 const ACCIONES = Object.assign(
@@ -19,6 +20,7 @@ const ACCIONES = Object.assign(
   vistaDisponibles.acciones,
   vistaAvance.acciones,
   vistaSemestre.acciones,
+  vistaPlan.acciones,
   hojas.acciones
 );
 
