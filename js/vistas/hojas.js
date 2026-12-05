@@ -115,6 +115,7 @@ function htmlMateria(app, codigoClic) {
       ${selectorCodigo}
       ${camposPropios}
       ${bolsas}
+      <p class="error-form" role="alert"></p>
       <button class="boton primario" type="submit">Guardar</button>
       ${
         esRequisito
@@ -285,6 +286,7 @@ export function abrirNuevaMateria(app, preseleccion = {}) {
         <input name="nota" type="text" inputmode="decimal" placeholder="Sin nota" autocomplete="off" data-al-escribir="nota-escrita">
       </label>
       ${bolsas}
+      <p class="error-form" role="alert"></p>
       <button class="boton primario" type="submit">Agregar</button>
     </form>
   `);
@@ -300,6 +302,13 @@ function leerNota(texto) {
   if (t === '') return null;
   const n = Number(t);
   return Number.isFinite(n) && n >= 0 && n <= 5 ? Math.round(n * 100) / 100 : NaN;
+}
+
+// Los errores se muestran DENTRO de la hoja: el <dialog> modal tapa el aviso de la página.
+function errorEnHoja(form, texto) {
+  const p = form.querySelector('.error-form');
+  p.textContent = texto;
+  p.scrollIntoView({ block: 'nearest' });
 }
 
 function aplicarBolsas(app, registro, form, codigo) {
@@ -328,7 +337,7 @@ export const acciones = {
     const codigo = datos.get('codigo');
     const estado = datos.get('estado');
     const nota = leerNota(datos.get('nota'));
-    if (Number.isNaN(nota)) return aviso('La nota debe estar entre 0.00 y 5.00');
+    if (Number.isNaN(nota)) return errorEnHoja(form, 'La nota debe estar entre 0.00 y 5.00.');
 
     const previo = app.avance.materias[original];
     if (estado === 'pendiente') {
@@ -339,21 +348,13 @@ export const acciones = {
     const esPropia = !(codigo in app.datos.catalogo);
     const nombre = datos.get('nombre')?.trim();
     const creditos = Number(datos.get('creditos'));
-    if (esPropia && estado !== 'pendiente' && (!nombre || !Number.isInteger(creditos))) return aviso('Falta nombre o créditos');
+    if (esPropia && estado !== 'pendiente' && (!nombre || !Number.isInteger(creditos))) return errorEnHoja(form, 'Falta el nombre o los créditos.');
 
     app.cambiar((av) => {
-      const reg = av.materias[original] ?? { intentos: [] };
+      // La regla de transición vive en logica.js (y está probada en tests/)
+      const reg = L.aplicarEstado(av.materias[original], estado, nota);
       delete av.materias[original];
-      if (estado === 'pendiente') return;
-
-      if (estado === 'curso') {
-        reg.estado = 'curso';
-      } else if (reg.estado === 'vista' && reg.intentos.length) {
-        reg.intentos[reg.intentos.length - 1].nota = nota; // corregir la última nota
-      } else {
-        reg.intentos.push({ nota }); // nuevo intento
-        reg.estado = 'vista';
-      }
+      if (!reg) return;
       if (esPropia) Object.assign(reg, { nombre, creditos });
       aplicarBolsas(app, reg, form, codigo);
       av.materias[codigo] = reg;
@@ -402,14 +403,14 @@ export const acciones = {
   'crear-materia': (app, form) => {
     const datos = new FormData(form);
     const codigo = String(datos.get('codigo')).trim().toUpperCase().replace(/\s+/g, '-');
-    if (!CODIGO_VALIDO.test(codigo)) return aviso('Código inválido: usa letras, números y guion');
+    if (!CODIGO_VALIDO.test(codigo)) return errorEnHoja(form, 'Código inválido: usa letras, números y guion.');
     if (app.avance.materias[codigo]) return abrirMateria(app, codigo);
 
     const estado = datos.get('estado');
     const nota = leerNota(datos.get('nota'));
-    if (Number.isNaN(nota)) return aviso('La nota debe estar entre 0.00 y 5.00');
+    if (Number.isNaN(nota)) return errorEnHoja(form, 'La nota debe estar entre 0.00 y 5.00.');
     const creditos = Number(datos.get('creditos'));
-    if (!Number.isInteger(creditos) || creditos < 0 || creditos > 20) return aviso('Créditos inválidos');
+    if (!Number.isInteger(creditos) || creditos < 0 || creditos > 20) return errorEnHoja(form, 'Créditos inválidos (0 a 20).');
 
     const reg = { estado, intentos: estado === 'vista' ? [{ nota }] : [] };
     if (!(codigo in app.datos.catalogo)) Object.assign(reg, { nombre: String(datos.get('nombre')).trim(), creditos });
