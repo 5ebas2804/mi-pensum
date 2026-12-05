@@ -238,12 +238,11 @@ _Plan de estudios sugerido a partir de 2026-20 (iniciando en Pre-Cálculo)_
 
 ## Equivalencias
 
-- **CCOM-1000** se cumple con: ESCR-1102 + ESCR-PENDIENTE ⚠️ pendiente
+- **CCOM-1000** se cumple con: ESCR-1101 + ESCR-1102
 - **ESCR-1102** se cumple con: CCOM-1000
 
 ## Pendientes por confirmar
 
 - FISI-B Física B (Física para Computación Cuántica): El PDF no da el código real.
 - REQ-IDIOMAS Requisito de Idiomas (segundo idioma para grado): Código inventado por la app: el PDF no le da código.
-- Equivalencia de CCOM-1000: Pensar, Comunicar y Colaborar reemplazó a dos cursos de escritura de 2 créditos cada uno, que eran iguales para las dos carreras. Falta confirmar los dos códigos. Que ESCR-1102 sea uno de ellos es un supuesto (es el único código ESCR que aparece en los PDF).
 - [IELC] NIVEL2: IELE-3218 pide 'Nivel2' en el PDF. No sabemos aún qué significa exactamente (¿todas las IELE-2xxx?). Mientras tanto la app solo muestra una advertencia.
