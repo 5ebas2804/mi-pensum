@@ -7,6 +7,17 @@ App web estática (HTML + CSS + JS, sin backend) para llevar el avance en el dob
 - **Mis notas y mi avance** se guardan solo en `localStorage` del navegador, nunca en este repo.
   Se pueden exportar/importar como archivo JSON para pasarlos entre celular y computador.
 
+**App:** https://5ebas2804.github.io/mi-pensum/ — se puede instalar en el celular y funciona sin internet.
+
+## Instalar en el celular
+
+- **Android (Chrome):** abrir la dirección → menú ⋮ → *Instalar app* (o *Agregar a la pantalla principal*).
+- **iPhone (Safari):** abrir la dirección → botón Compartir → *Agregar a inicio*.
+
+Cada navegador (y la app instalada) guarda **sus propios datos**. Para pasar el avance de un lado a
+otro: *Avance → Exportar* en uno y *Avance → Importar* en el otro. Conviene exportar de vez en cuando
+como respaldo: los datos viven solo en el navegador.
+
 ## Estructura de datos
 
 ```
@@ -18,6 +29,7 @@ data/
     isis.json          pénsum de Sistemas
 tools/
   validar.mjs          revisa que los datos sean coherentes y genera docs/resumen-pensum.md
+  iconos.py            dibuja los íconos de icons/ (python tools/iconos.py, necesita Pillow)
 ```
 
 ### Requisitos: "grupos Y de opciones O"
@@ -54,7 +66,17 @@ js/plan.js            planeador: simula cada periodo futuro y revisa requisitos,
 js/ui.js              utilidades: escapar HTML, barras, hoja inferior, avisos
 js/vistas/            semestre.js, pensum.js, disponibles.js, plan.js, avance.js y hojas.js (detalle de materia/bolsa)
 tests/                pruebas de la lógica con datos inventados
+manifest.webmanifest  nombre, colores e íconos para instalar la app
+sw.js                 service worker: guarda la app para abrirla sin internet
 ```
+
+### Sin internet (`sw.js`)
+
+Estrategia **primero la red**: con internet siempre trae la versión más nueva y la guarda; sin
+internet (o si tarda más de 4 s) usa la copia guardada. Por eso un cambio subido a GitHub llega
+solo la próxima vez que abro la app con internet. `tests/sw.test.mjs` revisa que la lista de
+archivos guardados coincida con los archivos reales. En `localhost`/`127.0.0.1` el service worker
+no se registra, salvo abriendo la dirección con `?sw`.
 
 ### Mi avance (localStorage, clave `pensum.avance`)
 
@@ -121,6 +143,11 @@ python -m http.server 8080
 ```
 
 y abrir http://localhost:8080.
+
+## Publicar
+
+GitHub Pages publica la rama `main` tal cual (sin compilar; `.nojekyll` evita el procesamiento de Jekyll).
+Todas las rutas son relativas porque la app vive en `/mi-pensum/`.
 
 ## Comprobar
 
