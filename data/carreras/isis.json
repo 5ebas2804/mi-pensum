@@ -110,22 +110,22 @@
   ],
 
   "reglas": [
-    { "id": "NIVEL-1-2", "tipo": "token", "bloquea": true,
+    { "id": "NIVEL-1-2", "nombre": "Materias de nivel 1 y 2 aprobadas", "tipo": "token", "bloquea": true,
       "texto": "Para inscribir Proyecto de Grado hay que haber aprobado todas las materias obligatorias de nivel 1 y 2 (XXXX-1YYY y XXXX-2YYY) de este pénsum." },
-    { "id": "SEMESTRES-6-8", "tipo": "requisito-para-grupo",
+    { "id": "SEMESTRES-6-8", "nombre": "Inglés y PCC para semestres 6 a 8", "tipo": "requisito-para-grupo",
       "requisitos": [ [ { "c": "RLEC" } ], [ { "c": "CCOM-1000" } ] ],
       "aplicaA": { "prefijo": "ISIS-", "semestreMinimo": 6 },
       "texto": "Todas las materias ISIS de los semestres 6, 7 y 8 tienen como prerrequisito Lectura en Inglés y Pensar, Comunicar y Colaborar." },
-    { "id": "FISICA", "tipo": "bloque",
+    { "id": "FISICA", "nombre": "Bloque de física", "tipo": "bloque",
       "cubre": ["FISI-1418", "FISI-B"],
       "elegir": 2,
       "de": ["FISI-1418", "FISI-B", "FISI-1518", "FISI-1528"],
       "texto": "Bloque de física (6 créditos): se cumple con dos materias distintas entre Física A, Física B, Física I y Física II. Por ejemplo A+B, I+II, I+A o I+B. Esta homologación solo existe en Sistemas." },
-    { "id": "NIVEL-4", "tipo": "info",
+    { "id": "NIVEL-4", "nombre": "Materias de nivel 4", "tipo": "info",
       "texto": "Materias de nivel 4: tienen como prerrequisito ISIS-2011 o ISIS-2007. Los requisitos adicionales se revisan en la oferta de cursos." },
-    { "id": "IDIOMAS", "tipo": "grado", "requisitos": [ [ { "c": "REQ-IDIOMAS" } ] ],
+    { "id": "IDIOMAS", "nombre": "Requisito de idiomas", "tipo": "grado", "requisitos": [ [ { "c": "REQ-IDIOMAS" } ] ],
       "texto": "Requisito de idiomas para grado." },
-    { "id": "GRADO-OTROS", "tipo": "grado",
+    { "id": "GRADO-OTROS", "nombre": "Otros requisitos de grado", "tipo": "grado",
       "texto": "La hoja también pide Saber Pro, Internacionalización y Documento de Biblioteca." }
   ]
 }

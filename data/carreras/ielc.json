@@ -111,22 +111,22 @@
   ],
 
   "reglas": [
-    { "id": "NIVEL2", "tipo": "token", "porVerificar": true, "bloquea": false,
+    { "id": "NIVEL2", "nombre": "Nivel 2 (por verificar)", "tipo": "token", "porVerificar": true, "bloquea": false,
       "texto": "IELE-3218 pide 'Nivel2' en el PDF. No sabemos aún qué significa exactamente (¿todas las IELE-2xxx?). Mientras tanto la app solo muestra una advertencia." },
-    { "id": "ESPANOL", "tipo": "requisito-para-grupo",
+    { "id": "ESPANOL", "nombre": "Requisito de español", "tipo": "requisito-para-grupo",
       "requisitos": [ [ { "c": "CCOM-1000" } ] ],
       "aplicaA": { "prefijo": "IELE-", "semestreMinimo": 3 },
       "texto": "Requisito de español: Pensar, Comunicar y Colaborar debe hacerse antes del tercer semestre. Se controla con las materias IELE de tercer semestre en adelante." },
-    { "id": "INGLES", "tipo": "requisito-para-grupo",
+    { "id": "INGLES", "nombre": "Requisito de lectura en inglés", "tipo": "requisito-para-grupo",
       "requisitos": [ [ { "c": "RLEC" } ] ],
       "aplicaA": { "prefijo": "IELE-3", "semestreMinimo": 5 },
       "limiteCreditos": 80,
       "texto": "Requisito de lectura en inglés: debe cumplirse antes de aprobar 80 créditos. En IELE se controla con las materias de nivel 3 programadas de quinto semestre en adelante." },
-    { "id": "IDIOMAS", "tipo": "grado", "requisitos": [ [ { "c": "REQ-IDIOMAS" } ] ],
+    { "id": "IDIOMAS", "nombre": "Segundo idioma", "tipo": "grado", "requisitos": [ [ { "c": "REQ-IDIOMAS" } ] ],
       "texto": "Requisito de segundo idioma para grado. Ver reglamento." },
-    { "id": "INTERNACIONALIZACION", "tipo": "grado",
+    { "id": "INTERNACIONALIZACION", "nombre": "Internacionalización", "tipo": "grado",
       "texto": "Para estudiantes que ingresaron desde 202520: cumplir una experiencia de internacionalización tipificada." },
-    { "id": "SABER-PRO", "tipo": "grado",
+    { "id": "SABER-PRO", "nombre": "Saber Pro", "tipo": "grado",
       "texto": "Saber Pro: examen de estado obligatorio. Tiene vigencia de dos años para grado de un segundo programa." }
   ]
 }
