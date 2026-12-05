@@ -1,0 +1,26 @@
+{
+  "_descripcion": "Qué materias se pueden cumplir con otras. 'materia' es lo que pide el pénsum; 'seCumpleCon' es una lista de opciones, y cada opción es una lista de materias que hay que tener TODAS.",
+
+  "equivalencias": [
+    { "materia": "CCOM-1000",
+      "seCumpleCon": [ ["ESCR-1102", "ESCR-PENDIENTE"] ],
+      "pendiente": true,
+      "nota": "Pensar, Comunicar y Colaborar reemplazó a dos cursos de escritura de 2 créditos cada uno, que eran iguales para las dos carreras. Falta confirmar los dos códigos. Que ESCR-1102 sea uno de ellos es un supuesto (es el único código ESCR que aparece en los PDF)." },
+    { "materia": "ESCR-1102",
+      "seCumpleCon": [ ["CCOM-1000"] ],
+      "nota": "Los prerrequisitos de ISIS-1511, ISIS-3211 e ISIS-3311 dicen ESCR-1102; quien vio CCOM-1000 también lo cumple." }
+  ],
+
+  "codigosExternos": {
+    "_descripcion": "Códigos que aparecen en los requisitos pero no están en ningún pénsum. Casi todos son códigos de planes anteriores que aparecen como alternativa ('X o Y').",
+    "ESCR-1102":      "Código ESCR que piden algunos prerrequisitos de ISIS. Falta confirmar si es uno de los cursos de escritura que reemplazó CCOM-1000.",
+    "ESCR-PENDIENTE": "Marcador temporal: el otro curso de escritura del plan anterior. Hay que cambiarlo por el código real.",
+    "ISIS-1304": "Alternativa de ISIS-1311 en prerrequisitos (plan anterior).",
+    "ISIS-2007": "Alternativa de ISIS-2011 en prerrequisitos (plan anterior).",
+    "ISIS-2304": "Alternativa de ISIS-1511 en prerrequisitos (plan anterior).",
+    "ISIS-2403": "Alternativa de ISIS-2411 en prerrequisitos (plan anterior).",
+    "ISIS-2503": "Alternativa de ISIS-2212 / ISIS-2213 en prerrequisitos (plan anterior).",
+    "ISIS-2603": "Alternativa de ISIS-2211 en prerrequisitos (plan anterior).",
+    "ISIS-3204": "Alternativa de ISIS-2311 en prerrequisitos (plan anterior)."
+  }
+}
