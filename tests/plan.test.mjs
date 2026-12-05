@@ -36,6 +36,8 @@ test('nombres de periodos', () => {
   assert.equal(P.nombreDespues('2027-1'), '2027-2');
   assert.equal(P.nombreDespues('2027-2'), '2028-1');
   assert.equal(P.nombreDespues('Vacaciones'), '');
+  assert.equal(P.nombreDespues('2027-2 (opción B)'), '2028-1');
+  assert.equal(P.nombreDespues('2027-20'), '');
   const plan = { periodos: [periodo('2027-1', []), periodo('Intersemestral 2027', [], true)] };
   assert.equal(P.nombreParaNuevo(plan), '2027-2');
 });

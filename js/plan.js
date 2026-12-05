@@ -31,9 +31,10 @@ export function periodoSiguiente(hoy = new Date()) {
   return hoy.getMonth() <= 6 ? `${a}-2` : `${a + 1}-1`;
 }
 
-// '2027-1' → '2027-2' → '2028-1'. Si el nombre no tiene esa forma, devuelve ''.
+// '2027-1' → '2027-2' → '2028-1'. Mira solo el comienzo: '2027-2 (opción B)' → '2028-1'.
+// Si el nombre no empieza así, devuelve ''.
 export function nombreDespues(nombre) {
-  const m = /^(\d{4})-([12])$/.exec(nombre ?? '');
+  const m = /^(\d{4})-([12])(?!\d)/.exec(nombre ?? '');
   if (!m) return '';
   const a = Number(m[1]);
   return m[2] === '1' ? `${a}-2` : `${a + 1}-1`;
