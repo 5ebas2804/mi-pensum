@@ -88,7 +88,7 @@ function htmlMateria(app, codigoClic) {
       const e = L.entradaDe(car, codigoClic);
       const tambien = L.bolsaDeEntrada(ctx, car, e);
       const bolsa = tambien && car.bolsas.find((b) => b.id === tambien);
-      return `<li><strong>${esc(car.sigla)}</strong> · semestre ${e.semestre} · ${esc(car.areas[e.area])}${
+      return `<li><strong>${esc(car.sigla)}</strong> · semestre ${e.semestre}${e.ciclo ? ` (ciclo ${esc(e.ciclo)})` : ''} · ${esc(car.areas[e.area])}${
         bolsa ? ` · <b>también cuenta como ${esc(bolsa.nombre)}</b>` : ''
       }</li>`;
     })

@@ -177,6 +177,7 @@ for (const car of carreras) {
       if (!(alt in catalogo)) errores.push(`${pre} alternativa ${alt} de ${m.codigo} no está en el catálogo`);
     if (!(m.area in car.areas)) errores.push(`${pre} ${m.codigo}: área "${m.area}" no definida`);
     if (!(m.semestre >= 1 && m.semestre <= 8)) errores.push(`${pre} ${m.codigo}: semestre inválido`);
+    if (m.ciclo !== undefined && !['8A', '8B'].includes(m.ciclo)) errores.push(`${pre} ${m.codigo}: ciclo inválido "${m.ciclo}" (8A u 8B)`);
     if (enPlan.has(m.codigo)) errores.push(`${pre} ${m.codigo} está repetida`);
     enPlan.set(m.codigo, m);
     sumar(String(m.semestre), creditos(m.codigo));
@@ -251,7 +252,11 @@ for (const e of equiv.equivalencias) {
 // ---------- catálogo sin usar ----------
 const usados = new Set();
 for (const car of carreras)
-  for (const m of car.materias) [m.codigo, ...(m.alternativas ?? [])].forEach((c) => usados.add(c));
+  for (const m of car.materias) {
+    [m.codigo, ...(m.alternativas ?? [])].forEach((c) => usados.add(c));
+    // Un requisito sin créditos (RLEC, examen de clasificación…) cuenta como usado si alguien lo pide
+    for (const op of (m.requisitos ?? []).flat()) if (catalogo[op.c]?.tipo === 'requisito') usados.add(op.c);
+  }
 for (const c of Object.keys(catalogo)) if (!usados.has(c)) avisos.push(`[catálogo] ${c} no aparece en ningún pénsum`);
 
 // ---------- resumen en Markdown ----------

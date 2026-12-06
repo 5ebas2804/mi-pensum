@@ -93,15 +93,17 @@ export function render(app) {
 
   // Alertas
   const alertas = [];
+  const reqs = L.requisitosSinCreditos(ctx);
   const rlec = L.estadoDe(ctx, 'RLEC') === 'vista';
-  if (!rlec && reales >= 60)
+  if (reqs.includes('RLEC') && !rlec && reales >= 60)
     alertas.push(`Llevas ${reales} créditos aprobados y aún no tienes el Requisito de Lectura en Inglés: debe cumplirse antes de 80.`);
   const perdidas = Object.keys(app.avance.materias).filter((c) => L.estadoDe(ctx, c) === 'perdida');
   if (perdidas.length) alertas.push(`Materias perdidas por repetir: ${perdidas.join(', ')}.`);
 
-  // Requisitos sin créditos (RLEC, idiomas): se marcan aquí porque no siempre están en el pénsum
-  const requisitos = Object.entries(app.datos.catalogo)
-    .filter(([, m]) => m.tipo === 'requisito')
+  // Requisitos sin créditos (RLEC, idiomas, examen de clasificación): se marcan aquí porque no
+  // siempre están en el pénsum. Solo los que pide alguna de mis carreras.
+  const requisitos = reqs
+    .map((c) => [c, app.datos.catalogo[c]])
     .map(
       ([c, m]) => `<li><label class="interruptor">
         <input type="checkbox" data-cambio="requisito" data-codigo="${esc(c)}" ${L.estadoDe(ctx, c) === 'vista' ? 'checked' : ''}>
@@ -149,10 +151,10 @@ export function render(app) {
 
     ${L.verificadoresCompartidos(ctx).map((v) => tarjetaCompartida(app, ctx, v)).join('')}
 
-    <section class="tarjeta-info">
+    ${requisitos ? `<section class="tarjeta-info">
       <h2>Requisitos sin créditos</h2>
       <ul class="lista-limpia">${requisitos}</ul>
-    </section>
+    </section>` : ''}
 
     <section class="tarjeta-info">
       <h2>Otras materias</h2>

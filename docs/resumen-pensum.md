@@ -646,6 +646,112 @@ _Plan de estudios sugerido a partir de 2026-20 (iniciando en Cálculo Diferencia
 - **IDIOMAS**: Requisito de idiomas para grado.
 - **GRADO-OTROS**: La hoja también pide Saber Pro, Internacionalización y Documento de Biblioteca.
 
+## Ingeniería Química (IQUI) · Programa de pregrado — 134 créditos
+
+_Ingeniería Química, programa de pregrado_
+
+### Semestre 1 — PDF: 16 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| IQUI-1031 | Introducción al Diseño Integrado de Productos y Procesos | 3 | — | Proyectos |
+| MATE-1203 | Cálculo Diferencial | 3 | (MATE-1201 o EXAM-CLASIF) | Cursos |
+| QUIM-1103 | Química | 3 | — | Cursos |
+| ESCR-1101 | Escritura Universitaria I | 2 | — | Cursos |
+| ESCR-1102 | Escritura Universitaria II | 2 | ESCR-1101* | Cursos |
+| ISIS-1221 | Introducción a la Programación | 3 | — | Cursos |
+
+### Semestre 2 — PDF: 16 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| IQUI-2011 | Balances de Materia | 2 | — | Cursos |
+| MATE-1214 | Cálculo Integral con Ecuaciones Diferenciales | 3 | MATE-1203 | Cursos |
+| QUIM-1105 | Aplicaciones de Química | 3 | QUIM-1103 | Cursos |
+| FISI-1518 | Física I | 3 | MATE-1203 | Cursos |
+| IQUI-2020 | Termodinámica | 3 | MATE-1203 | Cursos |
+| _CBU_ | Ciclo Básico Uniandino (bolsa) | 2 | — | Ciclo Básico |
+
+### Semestre 3 — PDF: 16 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| IQUI-2012 | Balances de Energía | 2 | IQUI-2011* | Cursos |
+| MATE-1105 | Álgebra Lineal | 3 | MATE-1203 | Cursos |
+| QUIM-1618 | Fundamentos Análisis Químico | 3 | QUIM-1105 | Cursos |
+| FISI-1528 | Física II | 3 | FISI-1518 | Cursos |
+| MBIO-1100 | Biología Celular — Teoría | 3 | — | Cursos |
+| _CBU_ | Ciclo Básico Uniandino (bolsa) | 2 | — | Ciclo Básico |
+
+### Semestre 4 — PDF: 16 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| IQUI-2110 | Fenómenos de Transporte Macroscópicos | 2 | IQUI-2020 y IQUI-2012 y MATE-1214 | Cursos |
+| MATE-1207 | Cálculo Vectorial | 3 | MATE-1214 y MATE-1105 | Cursos |
+| IIND-2106 | Probabilidad y Estadística | 3 | MATE-1214 y MATE-1105 | Cursos |
+| IIND-2401 | Análisis de Decisión de Inversión | 3 | IQUI-1031 y IIND-2106* | Cursos |
+| IQUI-2021 | Equilibrio de Fases y Químico | 3 | IQUI-2020 y ESCR-1102 | Cursos |
+| _CBU_ | Ciclo Básico Uniandino (bolsa) | 2 | — | Ciclo Básico |
+
+### Semestre 5 — PDF: 18 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| IQUI-2042 | Herramientas Diseño Experimentos | 2 | IIND-2106 | Talleres |
+| IQUI-2032 | Proyecto Integrado 2 | 3 | IQUI-2110 y FISI-1528 y IQUI-2111* | Proyectos |
+| IQUI-2111 | Fenómenos de Transporte Microscópicos | 2 | IQUI-2020 y IQUI-2012 y MATE-1214 y MATE-1105 | Cursos |
+| IQUI-2400 | Modelamiento de Sistemas Químicos | 3 | IQUI-2021 y IQUI-2012 y MATE-1207* | Cursos |
+| DERE-1300 | Constitución y Democracia | 3 | — | Cursos |
+| IQUI-2300 | Ingeniería de Reacciones | 3 | IQUI-2021 y IQUI-2012 | Cursos |
+| _CBU_ | Ciclo Básico Uniandino (bolsa) | 2 | — | Ciclo Básico |
+
+### Semestre 6 — PDF: 17 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| IQUI-3043 | Herramientas Computacionales 1 | 2 | IQUI-2300 y IQUI-2400* y IQUI-2112* | Talleres |
+| IQUI-3033 | Proyecto Integrado 3 | 2 | IQUI-2112* y IQUI-2042* y IQUI-2032* | Proyectos |
+| IQUI-2112 | Fenómenos de Transporte Moleculares | 2 | IQUI-2110 y IQUI-2111* | Cursos |
+| _CBU_ | Ciclo Básico Uniandino (bolsa) | 4 | — | Ciclo Básico |
+| _EIQUI_ | Electivas IQUI (bolsa) | 4 | — | Cursos |
+| _ECIENCIAS_ | Electiva en Ciencias (bolsa) | 3 | — | Cursos |
+
+### Semestre 7 — PDF: 17 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| IQUI-3044 | Herramientas Computacionales 2 | 2 | IQUI-3043* | Talleres |
+| IQUI-3034 | Proyecto Integrado 4 | 4 | IQUI-2300 y IIND-2401 y IQUI-2032 y IQUI-2112 y IQUI-2400 | Proyectos |
+| IQUI-3094 | Seminario de Proyecto | 1 | IQUI-2042 y IQUI-2300 y IQUI-2400 y IQUI-2112* | Cursos |
+| _EIQUI_ | Electivas IQUI (bolsa) | 4 | — | Cursos |
+| _EFI_ | Electiva Fundamentos de Ingeniería (bolsa) | 3 | — | Cursos |
+| _CLE_ | Cursos de Libre Elección (bolsa) | 3 | — | Cursos |
+
+### Semestre 8 — PDF: 18 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| IQUI-3045 | Métodos Optimización IQUI | 2 | IQUI-3043* | Talleres |
+| IQUI-3095 | Proyecto Desarrollo Profesional | 4 | IQUI-3094 y IQUI-2032 y IQUI-3033 y IIND-2401 y IQUI-2300 | Proyectos |
+| _CBU_ | Ciclo Básico Uniandino (bolsa) | 2 | — | Ciclo Básico |
+| _EIQUI_ | Electivas IQUI (bolsa) | 4 | — | Cursos |
+| _ENOIQUI_ | Electiva No IQUI (bolsa) | 3 | — | Cursos |
+| _CLE_ | Cursos de Libre Elección (bolsa) | 3 | — | Cursos |
+
+### Bolsas de créditos
+
+- **Ciclo Básico Uniandino** (CBU): 14 cr — Siete cursos de 2 créditos. Según el PDF: CBU 1 CBPC, CBU 2 CBCA, CBU 3 CBCO, CBU 4 CBCC 1177 y CBU 5 a 7 CBXX.
+- **Electivas IQUI** (EIQUI): 12 cr — Seis cupos de 2 créditos (IQUI 3XXX), uno por ciclo de 6.º a 8.º semestre. Cada uno tiene como correquisito Fenómenos de Transporte Moleculares (IQUI-2112).
+- **Electiva en Ciencias** (ECIENCIAS): 3 cr
+- **Electiva Fundamentos de Ingeniería** (EFI): 3 cr
+- **Electiva No IQUI** (ENOIQUI): 3 cr
+- **Cursos de Libre Elección** (CLE): 6 cr
+
+### Reglas especiales
+
+- **EPSILON-E**: Requisitos adicionales: dos créditos con un componente de formación ética (curso Épsilon) y dos cursos con un componente intensivo de escritura académica, rotulados Cursos E.
+
 ## IELC + IELE: materias en los dos pénsum (31)
 
 - **MATE-1201** Pre-Cálculo — IELC sem 1, IELE sem 1
@@ -705,6 +811,26 @@ _Plan de estudios sugerido a partir de 2026-20 (iniciando en Cálculo Diferencia
 | MATE-1203 Cálculo Diferencial | — | MATE-1201 |
 | IIND-2401 Análisis de Decisión de Inversión | MATE-1203 | MATE-1203 y ISIS-1001 |
 
+## IELC + IQUI: materias en los dos pénsum (10)
+
+- **ISIS-1221** Introducción a la Programación — IELC sem 1, IQUI sem 1
+- **MATE-1203** Cálculo Diferencial — IELC sem 2, IQUI sem 1
+- **MATE-1214** Cálculo Integral con Ecuaciones Diferenciales — IELC sem 3, IQUI sem 2
+- **MATE-1105** Álgebra Lineal — IELC sem 3, IQUI sem 3
+- **FISI-1518** Física I — IELC sem 3, IQUI sem 2
+- **DERE-1300** Constitución y Democracia — IELC sem 3, IQUI sem 5
+- **IIND-2106** Probabilidad y Estadística — IELC sem 4, IQUI sem 4
+- **MATE-1207** Cálculo Vectorial — IELC sem 4, IQUI sem 4
+- **FISI-1528** Física II — IELC sem 4, IQUI sem 3
+- **IIND-2401** Análisis de Decisión de Inversión — IELC sem 6, IQUI sem 4
+
+### Requisitos distintos según la carrera
+
+| Materia | IELC | IQUI |
+|---|---|---|
+| MATE-1203 Cálculo Diferencial | — | (MATE-1201 o EXAM-CLASIF) |
+| IIND-2401 Análisis de Decisión de Inversión | MATE-1203 | IQUI-1031 y IIND-2106* |
+
 ## IELE + ISIS: materias en los dos pénsum (10)
 
 - **MATE-1201** Pre-Cálculo — IELE sem 1, ISIS sem 1
@@ -725,6 +851,44 @@ _Plan de estudios sugerido a partir de 2026-20 (iniciando en Cálculo Diferencia
 | MATE-1203 Cálculo Diferencial | — | MATE-1201 |
 | IIND-2401 Análisis de Decisión de Inversión | MATE-1203 | MATE-1203 y ISIS-1001 |
 
+## IELE + IQUI: materias en los dos pénsum (10)
+
+- **ISIS-1221** Introducción a la Programación — IELE sem 1, IQUI sem 1
+- **MATE-1203** Cálculo Diferencial — IELE sem 2, IQUI sem 1
+- **MATE-1214** Cálculo Integral con Ecuaciones Diferenciales — IELE sem 3, IQUI sem 2
+- **MATE-1105** Álgebra Lineal — IELE sem 3, IQUI sem 3
+- **FISI-1518** Física I — IELE sem 3, IQUI sem 2
+- **DERE-1300** Constitución y Democracia — IELE sem 3, IQUI sem 5
+- **MATE-1207** Cálculo Vectorial — IELE sem 4, IQUI sem 4
+- **IIND-2106** Probabilidad y Estadística — IELE sem 4, IQUI sem 4
+- **FISI-1528** Física II — IELE sem 4, IQUI sem 3
+- **IIND-2401** Análisis de Decisión de Inversión — IELE sem 6, IQUI sem 4
+
+### Requisitos distintos según la carrera
+
+| Materia | IELE | IQUI |
+|---|---|---|
+| MATE-1203 Cálculo Diferencial | — | (MATE-1201 o EXAM-CLASIF) |
+| IIND-2401 Análisis de Decisión de Inversión | MATE-1203 | IQUI-1031 y IIND-2106* |
+
+## ISIS + IQUI: materias en los dos pénsum (8)
+
+- **ISIS-1221** Introducción a la Programación — ISIS sem 1, IQUI sem 1
+- **MATE-1203** Cálculo Diferencial — ISIS sem 2, IQUI sem 1
+- **MATE-1214** Cálculo Integral con Ecuaciones Diferenciales — ISIS sem 3, IQUI sem 2
+- **MATE-1105** Álgebra Lineal — ISIS sem 3, IQUI sem 3
+- **IIND-2401** Análisis de Decisión de Inversión — ISIS sem 4, IQUI sem 4
+- **MATE-1207** Cálculo Vectorial — ISIS sem 4, IQUI sem 4
+- **IIND-2106** Probabilidad y Estadística — ISIS sem 4, IQUI sem 4
+- **DERE-1300** Constitución y Democracia — ISIS sem 6, IQUI sem 5
+
+### Requisitos distintos según la carrera
+
+| Materia | ISIS | IQUI |
+|---|---|---|
+| MATE-1203 Cálculo Diferencial | MATE-1201 | (MATE-1201 o EXAM-CLASIF) |
+| IIND-2401 Análisis de Decisión de Inversión | MATE-1203 y ISIS-1001 | IQUI-1031 y IIND-2106* |
+
 
 ## Excepciones por pareja (data/dobles/)
 
@@ -742,6 +906,7 @@ _Plan de estudios sugerido a partir de 2026-20 (iniciando en Cálculo Diferencia
 
 - FISI-B Física B (Física para Computación Cuántica): El PDF no da el código real.
 - REQ-IDIOMAS Requisito de Idiomas (segundo idioma para grado): Código inventado por la app: el PDF no le da código.
+- EXAM-CLASIF Examen de clasificación de matemáticas: Código inventado por la app. En el PDF de IQUI, Cálculo Diferencial pide "Examen de clasificación o Precálculo".
 - [IELC·precalculo] NIVEL2: IELE-3218 pide 'Nivel2' en el PDF. No sabemos aún qué significa exactamente (¿todas las IELE-2xxx?). Mientras tanto la app solo muestra una advertencia.
 - [IELC·calculo] NIVEL2: IELE-3218 pide 'Nivel2' en el PDF. No sabemos aún qué significa exactamente (¿todas las IELE-2xxx?). Mientras tanto la app solo muestra una advertencia.
 - [IELE·precalculo] NIVEL2: IELE-3118 pide 'Nivel2' en el PDF. No sabemos aún qué significa exactamente (¿todas las IELE-2xxx?). Mientras tanto la app solo muestra una advertencia.

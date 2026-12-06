@@ -16,8 +16,6 @@
 
   "codigosExternos": {
     "_descripcion": "Códigos que aparecen en los requisitos pero no están en ningún pénsum. Casi todos son códigos de planes anteriores que aparecen como alternativa ('X o Y').",
-    "ESCR-1101": "Primer curso de escritura del plan anterior (2 cr). Junto con ESCR-1102 equivale a CCOM-1000.",
-    "ESCR-1102": "Segundo curso de escritura del plan anterior (2 cr). Junto con ESCR-1101 equivale a CCOM-1000.",
     "ISIS-1304": "Alternativa de ISIS-1311 en prerrequisitos (plan anterior).",
     "ISIS-2007": "Alternativa de ISIS-2011 en prerrequisitos (plan anterior).",
     "ISIS-2304": "Alternativa de ISIS-1511 en prerrequisitos (plan anterior).",

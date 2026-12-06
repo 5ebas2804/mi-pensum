@@ -121,3 +121,17 @@ test('pareja sin archivo: las dos tienen CLE, pero no hay verificador compartido
   // Cada carrera cuenta su bolsa por su lado
   assert.equal(L.progreso(ctx, datos.carreras.isis).bolsas.find((b) => b.bolsa.id === 'CLE').aprobados, 2);
 });
+
+test('requisitos sin créditos: solo los que pide mi programa (y los que ya marqué)', async () => {
+  const quimica = await cargarDatos([{ id: 'iqui' }]);
+  const ctx = (datos, materias = {}) => ({ datos, avance: { version: 1, materias }, contarCurso: false });
+  assert.deepEqual(L.requisitosSinCreditos(ctx(quimica)), ['EXAM-CLASIF']);
+  // Marcar el examen cumple Cálculo Diferencial sin haber visto Pre-Cálculo
+  const conExamen = ctx(quimica, { 'EXAM-CLASIF': { estado: 'vista', intentos: [{ nota: null }] } });
+  assert.equal(L.evaluar(conExamen, quimica.carreras.iqui, 'MATE-1203').estado, 'disponible');
+  assert.equal(L.evaluar(ctx(quimica), quimica.carreras.iqui, 'MATE-1203').estado, 'bloqueada');
+  // IELC + ISIS piden inglés e idiomas, no el examen
+  const mio = await cargarDatos();
+  assert.deepEqual(L.requisitosSinCreditos(ctx(mio)).sort(), ['REQ-IDIOMAS', 'RLEC']);
+  assert.ok(L.requisitosSinCreditos(ctx(mio, { 'EXAM-CLASIF': { estado: 'vista', intentos: [{ nota: null }] } })).includes('EXAM-CLASIF'));
+});

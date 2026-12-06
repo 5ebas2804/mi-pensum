@@ -75,7 +75,36 @@
     "MATE-2301": { "nombre": "Ecuaciones Diferenciales", "creditos": 3, "nota": "El PDF la pone como 'MATE-2301/2303'." },
     "MATE-2303": { "nombre": "Ecuaciones Diferenciales", "creditos": 3, "nota": "Alternativa de MATE-2301 según el PDF de IELC." },
 
+    "ESCR-1101": { "nombre": "Escritura Universitaria I", "creditos": 2, "nota": "En IQUI está en el pénsum (ciclo 8A). En IELC e ISIS es un curso del plan anterior: junto con ESCR-1102 equivale a CCOM-1000." },
+    "ESCR-1102": { "nombre": "Escritura Universitaria II", "creditos": 2, "nota": "En IQUI está en el pénsum (ciclo 8B). En IELC e ISIS es un curso del plan anterior: junto con ESCR-1101 equivale a CCOM-1000." },
+
+    "IQUI-1031": { "nombre": "Introducción al Diseño Integrado de Productos y Procesos", "creditos": 3, "laboratorio": "IQUI-1031L" },
+    "IQUI-2011": { "nombre": "Balances de Materia", "creditos": 2 },
+    "IQUI-2012": { "nombre": "Balances de Energía", "creditos": 2 },
+    "IQUI-2020": { "nombre": "Termodinámica", "creditos": 3, "laboratorio": "IQUI-2023" },
+    "IQUI-2021": { "nombre": "Equilibrio de Fases y Químico", "creditos": 3 },
+    "IQUI-2032": { "nombre": "Proyecto Integrado 2", "creditos": 3, "laboratorio": "IQUI-2032L" },
+    "IQUI-2042": { "nombre": "Herramientas Diseño Experimentos", "creditos": 2, "nota": "En el PDF aparece abreviado (\"Herram. Diseño Experimentos\"); otros requisitos la llaman \"Herramientas DOE\"." },
+    "IQUI-2110": { "nombre": "Fenómenos de Transporte Macroscópicos", "creditos": 2, "laboratorio": "IQUI-2110L" },
+    "IQUI-2111": { "nombre": "Fenómenos de Transporte Microscópicos", "creditos": 2, "laboratorio": "IQUI-2111L" },
+    "IQUI-2112": { "nombre": "Fenómenos de Transporte Moleculares", "creditos": 2, "laboratorio": "IQUI-2112L" },
+    "IQUI-2300": { "nombre": "Ingeniería de Reacciones", "creditos": 3, "laboratorio": "IQUI-2301" },
+    "IQUI-2400": { "nombre": "Modelamiento de Sistemas Químicos", "creditos": 3 },
+    "IQUI-3033": { "nombre": "Proyecto Integrado 3", "creditos": 2 },
+    "IQUI-3034": { "nombre": "Proyecto Integrado 4", "creditos": 4, "laboratorio": "IQUI-3034L" },
+    "IQUI-3043": { "nombre": "Herramientas Computacionales 1", "creditos": 2 },
+    "IQUI-3044": { "nombre": "Herramientas Computacionales 2", "creditos": 2 },
+    "IQUI-3045": { "nombre": "Métodos Optimización IQUI", "creditos": 2 },
+    "IQUI-3094": { "nombre": "Seminario de Proyecto", "creditos": 1 },
+    "IQUI-3095": { "nombre": "Proyecto Desarrollo Profesional", "creditos": 4 },
+
+    "MBIO-1100": { "nombre": "Biología Celular — Teoría", "creditos": 3, "laboratorio": "MBIO-1101" },
+    "QUIM-1103": { "nombre": "Química", "creditos": 3, "laboratorio": "QUIM-1104" },
+    "QUIM-1105": { "nombre": "Aplicaciones de Química", "creditos": 3, "laboratorio": "QUIM-1106" },
+    "QUIM-1618": { "nombre": "Fundamentos Análisis Químico", "creditos": 3, "laboratorio": "QUIM-1619" },
+
     "RLEC":        { "nombre": "Requisito de Lectura en Inglés", "creditos": 0, "tipo": "requisito" },
-    "REQ-IDIOMAS": { "nombre": "Requisito de Idiomas (segundo idioma para grado)", "creditos": 0, "tipo": "requisito", "provisional": true, "nota": "Código inventado por la app: el PDF no le da código." }
+    "REQ-IDIOMAS": { "nombre": "Requisito de Idiomas (segundo idioma para grado)", "creditos": 0, "tipo": "requisito", "provisional": true, "nota": "Código inventado por la app: el PDF no le da código." },
+    "EXAM-CLASIF": { "nombre": "Examen de clasificación de matemáticas", "creditos": 0, "tipo": "requisito", "provisional": true, "nota": "Código inventado por la app. En el PDF de IQUI, Cálculo Diferencial pide \"Examen de clasificación o Precálculo\"." }
   }
 }

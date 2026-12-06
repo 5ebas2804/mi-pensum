@@ -298,3 +298,15 @@ test('IELE iniciando con Cálculo: requisitos de segundo semestre como en las ot
   assert.equal(m('IELE-2010').semestre, 7);
   assert.equal(car.bolsas.find((b) => b.id === 'CLE').creditos, 6);
 });
+
+test('IQUI: ciclos 8A/8B, correquisitos punteados y Cálculo con examen de clasificación o Pre-Cálculo', () => {
+  const car = P.resolverCarrera(leer('data/carreras/iqui.json'), undefined);
+  const m = (c) => car.materias.find((x) => x.codigo === c);
+  assert.equal(car.creditosTotales, 134);
+  assert.equal(m('ESCR-1101').ciclo, '8A');
+  assert.deepEqual(m('ESCR-1102').requisitos, [[{ c: 'ESCR-1101', co: true }]]);
+  assert.deepEqual(m('MATE-1203').requisitos, [[{ c: 'MATE-1201' }, { c: 'EXAM-CLASIF' }]]);
+  // Los laboratorios y talleres de 0 créditos no son materias aparte
+  assert.ok(!car.materias.some((x) => /L$|T$/.test(x.codigo)));
+  assert.equal(car.bolsas.reduce((s, b) => s + b.creditos, 0), 14 + 12 + 3 + 3 + 3 + 6);
+});

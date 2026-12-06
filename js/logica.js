@@ -296,6 +296,22 @@ function bolsasActivas(ctx, codigo) {
   return Object.entries(ctx.avance.materias[codigo].bolsas ?? {}).filter(([car, id]) => id && ctx.datos.carreras[car]);
 }
 
+// Requisitos sin créditos (RLEC, segundo idioma, examen de clasificación…) que pide alguna de mis
+// carreras: en su pénsum, en un requisito o en una regla. También los que ya marqué, para no esconderlos.
+export function requisitosSinCreditos(ctx) {
+  const esReq = (c) => ctx.datos.catalogo[c]?.tipo === 'requisito';
+  const pedidos = new Set();
+  for (const car of Object.values(ctx.datos.carreras)) {
+    for (const m of car.materias) {
+      if (esReq(m.codigo)) pedidos.add(m.codigo);
+      for (const op of (m.requisitos ?? []).flat()) if (esReq(op.c)) pedidos.add(op.c);
+    }
+    for (const r of car.reglas) for (const op of (r.requisitos ?? []).flat()) if (esReq(op.c)) pedidos.add(op.c);
+  }
+  for (const c of Object.keys(ctx.avance.materias)) if (esReq(c)) pedidos.add(c);
+  return Object.keys(ctx.datos.catalogo).filter((c) => pedidos.has(c));
+}
+
 // Créditos COMPARTIDOS de un doble programa (data/dobles/<a>+<b>.json → "compartidas").
 // Ejemplo: en IELC + ISIS la auditoría pide 6 créditos de libre elección EN TOTAL y los mismos
 // cursos sirven para las dos carreras. Cuenta cada materia una sola vez, con sus créditos reales,

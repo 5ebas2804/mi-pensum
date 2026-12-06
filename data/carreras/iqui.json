@@ -1,0 +1,117 @@
+{
+  "id": "iqui",
+  "nombre": "Ingeniería Química",
+  "sigla": "IQUI",
+  "nombreCorto": "Química",
+  "variantes": [
+    { "id": "general", "nombre": "Programa de pregrado",
+      "version": "Ingeniería Química, programa de pregrado", "fuente": "ingenieria quimica.pdf" }
+  ],
+  "creditosTotales": 134,
+  "creditosPorSemestre": { "1": 16, "2": 16, "3": 16, "4": 16, "5": 18, "6": 17, "7": 17, "8": 18 },
+  "notaCreditos": "El PDF no trae total impreso ni créditos por semestre: salen de sumar las casillas. Cada semestre se divide en dos ciclos de 8 semanas (8A y 8B); las materias de un solo ciclo lo dicen en \"ciclo\". Los laboratorios, talleres y trabajos asistidos de 0 créditos no se cuentan como materias aparte.",
+
+  "areas": {
+    "talleres": "Talleres",
+    "proyectos": "Proyectos",
+    "cursos": "Cursos",
+    "ciclo-basico": "Ciclo Básico"
+  },
+
+  "materias": [
+    { "codigo": "IQUI-1031", "semestre": 1, "area": "proyectos" },
+    { "codigo": "MATE-1203", "semestre": 1, "area": "cursos",
+      "requisitos": [ [ { "c": "MATE-1201" }, { "c": "EXAM-CLASIF" } ] ],
+      "nota": "El PDF dice \"Examen de clasificación o Precálculo\". Si entraste directo a Cálculo, marca el examen en Avance › Requisitos sin créditos." },
+    { "codigo": "QUIM-1103", "semestre": 1, "area": "cursos" },
+    { "codigo": "ESCR-1101", "semestre": 1, "ciclo": "8A", "area": "cursos" },
+    { "codigo": "ESCR-1102", "semestre": 1, "ciclo": "8B", "area": "cursos",
+      "requisitos": [ [ { "c": "ESCR-1101", "co": true } ] ] },
+    { "codigo": "ISIS-1221", "semestre": 1, "area": "cursos" },
+
+    { "codigo": "IQUI-2011", "semestre": 2, "ciclo": "8A", "area": "cursos" },
+    { "codigo": "MATE-1214", "semestre": 2, "area": "cursos",
+      "requisitos": [ [ { "c": "MATE-1203" } ] ] },
+    { "codigo": "QUIM-1105", "semestre": 2, "area": "cursos",
+      "requisitos": [ [ { "c": "QUIM-1103" } ] ] },
+    { "codigo": "FISI-1518", "semestre": 2, "area": "cursos",
+      "requisitos": [ [ { "c": "MATE-1203" } ] ] },
+    { "codigo": "IQUI-2020", "semestre": 2, "area": "cursos",
+      "requisitos": [ [ { "c": "MATE-1203" } ] ] },
+
+    { "codigo": "IQUI-2012", "semestre": 3, "ciclo": "8B", "area": "cursos",
+      "requisitos": [ [ { "c": "IQUI-2011", "co": true } ] ],
+      "nota": "El PDF pide \"Balance de Masa\" (correquisito); se tomó como Balances de Materia (IQUI-2011)." },
+    { "codigo": "MATE-1105", "semestre": 3, "area": "cursos",
+      "requisitos": [ [ { "c": "MATE-1203" } ] ] },
+    { "codigo": "QUIM-1618", "semestre": 3, "area": "cursos",
+      "requisitos": [ [ { "c": "QUIM-1105" } ] ] },
+    { "codigo": "FISI-1528", "semestre": 3, "area": "cursos",
+      "requisitos": [ [ { "c": "FISI-1518" } ] ] },
+    { "codigo": "MBIO-1100", "semestre": 3, "area": "cursos" },
+
+    { "codigo": "IQUI-2110", "semestre": 4, "ciclo": "8A", "area": "cursos",
+      "requisitos": [ [ { "c": "IQUI-2020" } ], [ { "c": "IQUI-2012" } ], [ { "c": "MATE-1214" } ] ] },
+    { "codigo": "MATE-1207", "semestre": 4, "area": "cursos",
+      "requisitos": [ [ { "c": "MATE-1214" } ], [ { "c": "MATE-1105" } ] ] },
+    { "codigo": "IIND-2106", "semestre": 4, "area": "cursos",
+      "requisitos": [ [ { "c": "MATE-1214" } ], [ { "c": "MATE-1105" } ] ] },
+    { "codigo": "IIND-2401", "semestre": 4, "area": "cursos",
+      "requisitos": [ [ { "c": "IQUI-1031" } ], [ { "c": "IIND-2106", "co": true } ] ] },
+    { "codigo": "IQUI-2021", "semestre": 4, "area": "cursos",
+      "requisitos": [ [ { "c": "IQUI-2020" } ], [ { "c": "ESCR-1102" } ] ] },
+
+    { "codigo": "IQUI-2042", "semestre": 5, "ciclo": "8A", "area": "talleres",
+      "requisitos": [ [ { "c": "IIND-2106" } ] ] },
+    { "codigo": "IQUI-2032", "semestre": 5, "area": "proyectos",
+      "requisitos": [ [ { "c": "IQUI-2110" } ], [ { "c": "FISI-1528" } ], [ { "c": "IQUI-2111", "co": true } ] ] },
+    { "codigo": "IQUI-2111", "semestre": 5, "ciclo": "8B", "area": "cursos",
+      "requisitos": [ [ { "c": "IQUI-2020" } ], [ { "c": "IQUI-2012" } ], [ { "c": "MATE-1214" } ], [ { "c": "MATE-1105" } ] ] },
+    { "codigo": "IQUI-2400", "semestre": 5, "area": "cursos",
+      "requisitos": [ [ { "c": "IQUI-2021" } ], [ { "c": "IQUI-2012" } ], [ { "c": "MATE-1207", "co": true } ] ] },
+    { "codigo": "DERE-1300", "semestre": 5, "area": "cursos" },
+    { "codigo": "IQUI-2300", "semestre": 5, "area": "cursos",
+      "requisitos": [ [ { "c": "IQUI-2021" } ], [ { "c": "IQUI-2012" } ] ] },
+
+    { "codigo": "IQUI-3043", "semestre": 6, "ciclo": "8A", "area": "talleres",
+      "requisitos": [ [ { "c": "IQUI-2300" } ], [ { "c": "IQUI-2400", "co": true } ], [ { "c": "IQUI-2112", "co": true } ] ] },
+    { "codigo": "IQUI-3033", "semestre": 6, "ciclo": "8B", "area": "proyectos",
+      "requisitos": [ [ { "c": "IQUI-2112", "co": true } ], [ { "c": "IQUI-2042", "co": true } ], [ { "c": "IQUI-2032", "co": true } ] ] },
+    { "codigo": "IQUI-2112", "semestre": 6, "ciclo": "8A", "area": "cursos",
+      "requisitos": [ [ { "c": "IQUI-2110" } ], [ { "c": "IQUI-2111", "co": true } ] ] },
+
+    { "codigo": "IQUI-3044", "semestre": 7, "ciclo": "8B", "area": "talleres",
+      "requisitos": [ [ { "c": "IQUI-3043", "co": true } ] ] },
+    { "codigo": "IQUI-3034", "semestre": 7, "area": "proyectos",
+      "requisitos": [ [ { "c": "IQUI-2300" } ], [ { "c": "IIND-2401" } ], [ { "c": "IQUI-2032" } ], [ { "c": "IQUI-2112" } ], [ { "c": "IQUI-2400" } ] ] },
+    { "codigo": "IQUI-3094", "semestre": 7, "ciclo": "8B", "area": "cursos",
+      "requisitos": [ [ { "c": "IQUI-2042" } ], [ { "c": "IQUI-2300" } ], [ { "c": "IQUI-2400" } ], [ { "c": "IQUI-2112", "co": true } ] ] },
+
+    { "codigo": "IQUI-3045", "semestre": 8, "ciclo": "8A", "area": "talleres",
+      "requisitos": [ [ { "c": "IQUI-3043", "co": true } ] ] },
+    { "codigo": "IQUI-3095", "semestre": 8, "area": "proyectos",
+      "requisitos": [ [ { "c": "IQUI-3094" } ], [ { "c": "IQUI-2032" } ], [ { "c": "IQUI-3033" } ], [ { "c": "IIND-2401" } ], [ { "c": "IQUI-2300" } ] ] }
+  ],
+
+  "bolsas": [
+    { "id": "CBU", "nombre": "Ciclo Básico Uniandino", "creditos": 14, "area": "ciclo-basico",
+      "porSemestre": { "2": 2, "3": 2, "4": 2, "5": 2, "6": 4, "8": 2 },
+      "nota": "Siete cursos de 2 créditos. Según el PDF: CBU 1 CBPC, CBU 2 CBCA, CBU 3 CBCO, CBU 4 CBCC 1177 y CBU 5 a 7 CBXX." },
+    { "id": "EIQUI", "nombre": "Electivas IQUI", "creditos": 12, "area": "cursos",
+      "porSemestre": { "6": 4, "7": 4, "8": 4 },
+      "nota": "Seis cupos de 2 créditos (IQUI 3XXX), uno por ciclo de 6.º a 8.º semestre. Cada uno tiene como correquisito Fenómenos de Transporte Moleculares (IQUI-2112)." },
+    { "id": "ECIENCIAS", "nombre": "Electiva en Ciencias", "creditos": 3, "area": "cursos",
+      "porSemestre": { "6": 3 } },
+    { "id": "EFI", "nombre": "Electiva Fundamentos de Ingeniería", "creditos": 3, "area": "cursos",
+      "porSemestre": { "7": 3 } },
+    { "id": "ENOIQUI", "nombre": "Electiva No IQUI", "creditos": 3, "area": "cursos",
+      "porSemestre": { "8": 3 } },
+    { "id": "CLE", "nombre": "Cursos de Libre Elección", "creditos": 6, "area": "cursos",
+      "porSemestre": { "7": 3, "8": 3 } }
+  ],
+
+  "reglas": [
+    { "id": "EPSILON-E", "nombre": "Cursos Épsilon y E", "tipo": "grado",
+      "texto": "Requisitos adicionales: dos créditos con un componente de formación ética (curso Épsilon) y dos cursos con un componente intensivo de escritura académica, rotulados Cursos E." }
+  ]
+}
