@@ -135,3 +135,50 @@ test('requisitos sin créditos: solo los que pide mi programa (y los que ya marq
   assert.deepEqual(L.requisitosSinCreditos(ctx(mio)).sort(), ['REQ-IDIOMAS', 'RLEC']);
   assert.ok(L.requisitosSinCreditos(ctx(mio, { 'EXAM-CLASIF': { estado: 'vista', intentos: [{ nota: null }] } })).includes('EXAM-CLASIF'));
 });
+
+test('pareja Eléctrica + Electrónica con Cálculo: plan integrado de 9 semestres, sin CLE, 16 de electivas entre las dos', async () => {
+  const datos = await cargarDatos([{ id: 'iele', variante: 'calculo' }, { id: 'ielc', variante: 'calculo' }]);
+  assert.equal(datos.pareja.id, 'ielc+iele');
+  assert.equal(datos.parejaSinAplicar, null);
+  const { ielc, iele } = datos.carreras;
+  for (const car of [ielc, iele]) {
+    assert.equal(car.planIntegrado.creditosTotales, 149);
+    assert.equal(car.creditosPorSemestre['9'], 11);
+    assert.equal(car.creditosTotales, 128);
+    assert.ok(!car.bolsas.some((b) => b.id === 'CLE'));
+    assert.deepEqual(car.bolsas.find((b) => b.id === 'ELECTIVAS-IELE').porSemestre, { '7-9': 8 });
+  }
+  assert.equal(iele.materias.find((m) => m.codigo === 'IELE-3118').semestre, 9);
+  assert.deepEqual(ielc.materias.find((m) => m.codigo === 'IELE-1218').alternativas, ['IELE-1118']);
+
+  // Electivas: la verificación compartida suma las dos carreras; un curso puesto en las dos cuenta una vez
+  const el = (bolsas) => ({ estado: 'vista', intentos: [{ nota: 4 }], nombre: 'Inventada', creditos: 3, bolsas });
+  const ctx = {
+    datos,
+    avance: { version: 1, materias: { 'IELE-3600': el({ ielc: 'ELECTIVAS-IELE' }), 'IELE-3700': el({ iele: 'ELECTIVAS-IELE', ielc: 'ELECTIVAS-IELE' }) } },
+    contarCurso: false,
+  };
+  const v = L.verificadorCompartido(ctx, 'ELECTIVAS-IELE');
+  assert.equal(v.requeridos, 16);
+  assert.equal(v.modo, 'suma');
+  assert.equal(v.aprobados, 6);
+});
+
+test('pareja Eléctrica + Electrónica con Pre-Cálculo: no se aplica (no hay PDF integrado) y se avisa', async () => {
+  const datos = await cargarDatos([{ id: 'ielc', variante: 'precalculo' }, { id: 'iele', variante: 'calculo' }]);
+  assert.equal(datos.pareja, null);
+  assert.equal(datos.parejaSinAplicar.id, 'ielc+iele');
+  assert.ok(datos.carreras.ielc.bolsas.some((b) => b.id === 'CLE'));
+  assert.equal(datos.carreras.ielc.creditosTotales, 134);
+  assert.equal(datos.carreras.iele.planIntegrado, undefined);
+});
+
+test('Proyecto Retos IELX: una sola casilla (IELE-1118 / IELE-1218) en el planeador aunque cada carrera la escriba al revés', async () => {
+  const { candidatas } = await import('../js/plan.js');
+  const datos = await cargarDatos([{ id: 'iele', variante: 'calculo' }, { id: 'ielc', variante: 'calculo' }]);
+  const lista = candidatas(datos, { version: 1, materias: {}, tareas: [] }, 0);
+  const retos = lista.filter((x) => x.codigos.includes('IELE-1118') || x.codigos.includes('IELE-1218'));
+  assert.equal(retos.length, 1);
+  assert.deepEqual(retos[0].carreras, ['IELE', 'IELC']);
+  assert.equal(L.claveDeEntrada({ codigo: 'IELE-1218', alternativas: ['IELE-1118'] }), 'IELE-1118|IELE-1218');
+});

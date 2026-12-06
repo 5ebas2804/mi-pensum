@@ -34,6 +34,7 @@ const ARCHIVOS = [
   'data/materias.json',
   'data/equivalencias.json',
   'data/carreras/index.json',
+  'data/dobles/ielc+iele.json',
   'data/dobles/ielc+isis.json',
   'data/carreras/ielc.json',
   'data/carreras/iele.json',

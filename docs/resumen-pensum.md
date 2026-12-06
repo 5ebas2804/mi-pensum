@@ -752,6 +752,230 @@ _Ingeniería Química, programa de pregrado_
 
 - **EPSILON-E**: Requisitos adicionales: dos créditos con un componente de formación ética (curso Épsilon) y dos cursos con un componente intensivo de escritura académica, rotulados Cursos E.
 
+## Ingeniería Electrónica (IELC) · Iniciando con Cálculo — 128 créditos
+
+_Programa sugerido iniciando con Cálculo Diferencial_
+
+### Semestre 1 — plan integrado (las dos carreras): 15 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| IELE-1218 / IELE-1118 | Proyecto Retos IELC | 3 | — | Proyectos |
+| ISIS-1221 | Introducción a la Programación | 3 | — | Fundamentos de Ingeniería |
+| CCOM-1000 | Pensar, Comunicar y Colaborar | 3 | — | Educación General |
+| MATE-1203 | Cálculo Diferencial | 3 | — | Ciclo de Ciencias y Matemáticas |
+| _CBU_ | Ciclo Básico Uniandino (bolsa) | 3 | — | Educación General |
+
+### Semestre 2 — plan integrado (las dos carreras): 18 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| IELE-1081 | Taller IEE 1 | 1 | — | Proyectos |
+| IELE-1200 | Fundamentos de Sistemas Digitales | 2 | — | Fundamentos Transversales IEE |
+| IELE-1002 | Fundamentos de Circuitos | 3 | MATE-1203 | Fundamentos Transversales IEE |
+| MATE-1214 | Cálculo Integral con Ecuaciones Diferenciales | 3 | MATE-1203 | Ciclo de Ciencias y Matemáticas |
+| MATE-1105 | Álgebra Lineal | 3 | MATE-1203 | Ciclo de Ciencias y Matemáticas |
+| FISI-1518 | Física I | 3 | MATE-1203 | Ciclo de Ciencias y Matemáticas |
+| _CBU_ | Ciclo Básico Uniandino (bolsa) | 3 | — | Educación General |
+
+### Semestre 3 — plan integrado (las dos carreras): 18 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| IELE-1082 | Taller IEE 2 | 1 | IELE-1081 | Proyectos |
+| IELE-2206 | Fundamentos de Electrónica | 3 | IELE-1002 y MATE-1214* y FISI-1528* | Fundamentos Transversales IEE |
+| IELE-2500 | Señales | 3 | MATE-1207* | Fundamentos Transversales IEE |
+| MATE-1207 | Cálculo Vectorial | 3 | MATE-1214 y MATE-1105 | Ciclo de Ciencias y Matemáticas |
+| FISI-1528 | Física II | 3 | FISI-1518 | Ciclo de Ciencias y Matemáticas |
+| MATE-2210 / MATE-2211 | Variable Compleja | 2 | MATE-1207* | Ciclo de Ciencias y Matemáticas |
+| _CBU_ | Ciclo Básico Uniandino (bolsa) | 3 | — | Educación General |
+
+### Semestre 4 — plan integrado (las dos carreras): 18 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| IELE-2202 | Diseño de Sistemas Digitales | 2 | IELE-1200 | Fundamentos Específicos |
+| IIND-2106 | Probabilidad y Estadística | 3 | MATE-1214 y MATE-1105 | Ciclo de Ciencias y Matemáticas |
+| IELE-2218 | Proyecto Formulación y Gestión | 2 | IELE-1082 y (IELE-2100 o IELE-2206) | Proyectos |
+| IELE-2100 | Elementos de Sistemas Eléctricos | 3 | IELE-1002 y MATE-2210* y FISI-1528* | Fundamentos Transversales IEE |
+| IELE-2002 | Teoría Electromagnética | 3 | IELE-1002 y MATE-1207 y MATE-2210* y FISI-1528 | Fundamentos Transversales IEE |
+| MATE-2301 / MATE-2303 | Ecuaciones Diferenciales | 3 | MATE-1207 | Ciclo de Ciencias y Matemáticas |
+
+### Semestre 5 — plan integrado (las dos carreras): 18 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| DERE-1300 | Constitución y Democracia | 3 | — | Educación General |
+| IELE-2300 | Análisis de Sistemas de Control | 3 | MATE-1207 y FISI-1528 | Fundamentos Transversales IEE |
+| IELE-2010 | Materiales para IEE | 3 | MATE-1214 y FISI-1528 | Ciclo de Ciencias y Matemáticas |
+| IELE-3200 | Electrónica Análoga | 3 | IELE-2206 | Fundamentos Específicos |
+| IIND-2401 | Análisis de Decisión de Inversión | 3 | MATE-1203 | Fundamentos de Ingeniería |
+
+### Semestre 6 — plan integrado (las dos carreras): 17 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| IELE-2402 | Comunicaciones | 3 | IELE-2500 y IIND-2106 | Fundamentos Transversales IEE |
+| IELE-3222 | Arquitectura y Tecnología de Sistemas Digitales | 3 | IELE-2202 | Fundamentos Específicos |
+| IELE-3206 | Instrumentación Electrónica | 2 | IELE-2206 | Fundamentos Específicos |
+| IELE-3018 | Proyecto Ingeniería EE | 3 | IELE-2218 y IELE-2100 y IELE-2206 | Proyectos |
+| _CBU_ | Ciclo Básico Uniandino (bolsa) | 3 | — | Educación General |
+
+### Semestre 7 — plan integrado (las dos carreras): 16 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| IELE-2009 | Computación Científica | 3 | ISIS-1221 y MATE-1207 | Fundamentos Transversales IEE |
+| IELE-3502 | Análisis y Estimación S.D. | 3 | MATE-1207 y IIND-2106 | Fundamentos Transversales IEE |
+| IELE-3402 | Redes de Telecomunicaciones | 3 | IELE-2402 | Fundamentos Transversales IEE |
+| _EFI_ | Electiva en Fundamentos de Ingeniería (bolsa) | 3 | — | Fundamentos de Ingeniería |
+
+### Semestre 8 — plan integrado (las dos carreras): 18 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| IELE-3006 | Optimización | 3 | IIND-2106 y IELE-2009 | Ciclo de Ciencias y Matemáticas |
+| IELE-3218 | Proyecto Diseño IELC | 3 | IELE-3018* y @NIVEL2 y IELE-3200* y IELE-3206* y IELE-3222* | Proyectos |
+| _CBU_ | Ciclo Básico Uniandino (bolsa) | 3 | — | Educación General |
+| _IELE-CI_ | Curso Integrador (bolsa) | 3 | — | Ciclo Terminal |
+
+### Semestre 9 — plan integrado (las dos carreras): 11 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+
+### Repartidas entre varios semestres
+
+- **Electivas IELE** (ELECTIVAS-IELE): 8 cr en semestres 7-9
+
+### Bolsas de créditos
+
+- **Ciclo Básico Uniandino** (CBU): 15 cr
+- **Electiva en Fundamentos de Ingeniería** (EFI): 3 cr
+- **Curso Integrador** (IELE-CI): 3 cr — También se cumple con un Proyecto Especial de Maestría (4 créditos).
+- **Electivas IELE** (ELECTIVAS-IELE): 8 cr — Se cumple con materias electivas IELE autorizadas de 2, 3 o 4 créditos.
+
+### Reglas especiales
+
+- **NIVEL2** ⚠️ por verificar: IELE-3218 pide 'Nivel2' en el PDF. No sabemos aún qué significa exactamente (¿todas las IELE-2xxx?). Mientras tanto la app solo muestra una advertencia.
+- **ESPANOL**: Requisito de español: Pensar, Comunicar y Colaborar debe hacerse antes del tercer semestre. Se controla con las materias IELE de tercer semestre en adelante.
+- **INGLES**: Requisito de lectura en inglés: debe cumplirse antes de aprobar 80 créditos. En IELE se controla con las materias de nivel 3 programadas de quinto semestre en adelante.
+- **IDIOMAS**: Requisito de segundo idioma para grado. Ver reglamento.
+- **INTERNACIONALIZACION**: Para estudiantes que ingresaron desde 202520: cumplir una experiencia de internacionalización tipificada.
+- **SABER-PRO**: Saber Pro: examen de estado obligatorio. Tiene vigencia de dos años para grado de un segundo programa.
+
+## Ingeniería Eléctrica (IELE) · Iniciando con Cálculo — 128 créditos
+
+_Programa sugerido de Ingeniería Eléctrica iniciando con Cálculo Diferencial_
+
+### Semestre 1 — plan integrado (las dos carreras): 15 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| IELE-1118 / IELE-1218 | Proyecto Retos IELE | 3 | — | Proyectos |
+| ISIS-1221 | Introducción a la Programación | 3 | — | Fundamentos de Ingeniería |
+| CCOM-1000 | Pensar, Comunicar y Colaborar | 3 | — | Educación General |
+| MATE-1203 | Cálculo Diferencial | 3 | — | Ciclo de Ciencias y Matemáticas |
+| _CBU_ | Ciclo Básico Uniandino (bolsa) | 3 | — | Educación General |
+
+### Semestre 2 — plan integrado (las dos carreras): 18 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| IELE-1081 | Taller IEE 1 | 1 | — | Proyectos |
+| IELE-1200 | Fundamentos de Sistemas Digitales | 2 | — | Fundamentos Transversales IEE |
+| IELE-1002 | Fundamentos de Circuitos | 3 | MATE-1203 | Fundamentos Transversales IEE |
+| MATE-1214 | Cálculo Integral con Ecuaciones Diferenciales | 3 | MATE-1203 | Ciclo de Ciencias y Matemáticas |
+| MATE-1105 | Álgebra Lineal | 3 | MATE-1203 | Ciclo de Ciencias y Matemáticas |
+| FISI-1518 | Física I | 3 | MATE-1203 | Ciclo de Ciencias y Matemáticas |
+| _CBU_ | Ciclo Básico Uniandino (bolsa) | 3 | — | Educación General |
+
+### Semestre 3 — plan integrado (las dos carreras): 18 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| IELE-1082 | Taller IEE 2 | 1 | IELE-1081 | Proyectos |
+| IELE-2500 | Señales | 3 | MATE-1207* | Fundamentos Transversales IEE |
+| MATE-1207 | Cálculo Vectorial | 3 | MATE-1214 y MATE-1105 | Ciclo de Ciencias y Matemáticas |
+| FISI-1528 | Física II | 3 | FISI-1518 | Ciclo de Ciencias y Matemáticas |
+| MATE-2210 / MATE-2211 | Variable Compleja | 2 | MATE-1207* | Ciclo de Ciencias y Matemáticas |
+| IELE-2206 | Fundamentos de Electrónica | 3 | IELE-1002 y MATE-1214* y FISI-1528* | Fundamentos Transversales IEE |
+| _CBU_ | Ciclo Básico Uniandino (bolsa) | 3 | — | Educación General |
+
+### Semestre 4 — plan integrado (las dos carreras): 18 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| IELE-2110 / CBCO-1468 | Transición Energética y Energías Renovables | 2 | — | Fundamentos Específicos |
+| IELE-2100 | Elementos de Sistemas Eléctricos | 3 | IELE-1002 y MATE-2210* y FISI-1528* | Fundamentos Transversales IEE |
+| IIND-2106 | Probabilidad y Estadística | 3 | MATE-1214 y MATE-1105 | Ciclo de Ciencias y Matemáticas |
+| IELE-2218 | Proyecto Formulación y Gestión | 2 | IELE-1082 y (IELE-2100 o IELE-2206) | Proyectos |
+| IELE-2002 | Teoría Electromagnética | 3 | IELE-1002 y MATE-1207 y MATE-2210* y FISI-1528 | Fundamentos Transversales IEE |
+| MATE-2301 / MATE-2303 | Ecuaciones Diferenciales | 3 | MATE-1207 | Ciclo de Ciencias y Matemáticas |
+
+### Semestre 5 — plan integrado (las dos carreras): 18 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| DERE-1300 | Constitución y Democracia | 3 | — | Educación General |
+| IELE-3102 | Análisis de Sistemas de Potencia | 3 | IELE-2100 y MATE-1207 y MATE-2210 | Fundamentos Específicos |
+| IELE-2300 | Análisis de Sistemas de Control | 3 | MATE-1207 y FISI-1528 | Fundamentos Transversales IEE |
+| IELE-2010 | Materiales para IEE | 3 | MATE-1214 y FISI-1528 | Ciclo de Ciencias y Matemáticas |
+| IIND-2401 | Análisis de Decisión de Inversión | 3 | MATE-1203 | Fundamentos de Ingeniería |
+
+### Semestre 6 — plan integrado (las dos carreras): 17 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| IELE-2402 | Comunicaciones | 3 | IELE-2500 y IIND-2106 | Fundamentos Transversales IEE |
+| IELE-3110 | Economía de Sistemas de Potencia | 3 | IELE-2100 y MATE-1207 y MATE-2210 | Fundamentos Específicos |
+| IELE-3018 | Proyecto Ingeniería EE | 3 | IELE-2218 y IELE-2100 y IELE-2206 | Proyectos |
+| _CBU_ | Ciclo Básico Uniandino (bolsa) | 3 | — | Educación General |
+
+### Semestre 7 — plan integrado (las dos carreras): 16 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| IELE-2009 | Computación Científica | 3 | ISIS-1221 y MATE-1207 | Fundamentos Transversales IEE |
+| IELE-3106 | Electrónica de Potencia | 2 | IELE-2100 | Fundamentos Específicos |
+| IELE-3502 | Análisis y Estimación S.D. | 3 | MATE-1207 y IIND-2106 | Fundamentos Transversales IEE |
+| IELE-3402 | Redes de Telecomunicaciones | 3 | IELE-2402 | Fundamentos Transversales IEE |
+| _EFI_ | Electiva en Fundamentos de Ingeniería (bolsa) | 3 | — | Fundamentos de Ingeniería |
+
+### Semestre 8 — plan integrado (las dos carreras): 18 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| IELE-3006 | Optimización | 3 | IIND-2106 y IELE-2009 | Ciclo de Ciencias y Matemáticas |
+| _CBU_ | Ciclo Básico Uniandino (bolsa) | 3 | — | Educación General |
+| _IELE-CI_ | Curso Integrador (bolsa) | 3 | — | Ciclo Terminal |
+
+### Semestre 9 — plan integrado (las dos carreras): 11 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| IELE-3118 | Proyecto Diseño IELE | 3 | IELE-3018* y @NIVEL2 y IELE-3102* y IELE-3110* y IELE-3106* | Proyectos |
+
+### Repartidas entre varios semestres
+
+- **Electivas IELE** (ELECTIVAS-IELE): 8 cr en semestres 7-9
+
+### Bolsas de créditos
+
+- **Ciclo Básico Uniandino** (CBU): 15 cr
+- **Electiva en Fundamentos de Ingeniería** (EFI): 3 cr
+- **Curso Integrador** (IELE-CI): 3 cr — También se cumple con un Proyecto Especial de Maestría (4 créditos).
+- **Electivas IELE** (ELECTIVAS-IELE): 8 cr — Se cumple con materias electivas IELE autorizadas de 2, 3 o 4 créditos.
+
+### Reglas especiales
+
+- **NIVEL2** ⚠️ por verificar: IELE-3118 pide 'Nivel2' en el PDF. No sabemos aún qué significa exactamente (¿todas las IELE-2xxx?). Mientras tanto la app solo muestra una advertencia.
+- **ESPANOL**: Requisito de español: Pensar, Comunicar y Colaborar debe hacerse antes del tercer semestre. Se controla con las materias IELE de tercer semestre en adelante.
+- **INGLES**: Requisito de lectura en inglés: debe cumplirse antes de aprobar 80 créditos. En IELE se controla con las materias de nivel 3 programadas de quinto semestre en adelante.
+- **IDIOMAS**: Requisito de segundo idioma para grado. Ver reglamento.
+- **INTERNACIONALIZACION**: Para estudiantes que ingresaron desde 202520: cumplir una experiencia de internacionalización tipificada.
+- **SABER-PRO**: Saber Pro: examen de estado obligatorio. Tiene vigencia de dos años para grado de un segundo programa.
+
 ## IELC + IELE: materias en los dos pénsum (31)
 
 - **MATE-1201** Pre-Cálculo — IELC sem 1, IELE sem 1
@@ -892,6 +1116,14 @@ _Ingeniería Química, programa de pregrado_
 
 ## Excepciones por pareja (data/dobles/)
 
+### Doble programa Eléctrica + Electrónica (ielc+iele)
+
+- Solo con: ielc·calculo + iele·calculo. El plan integrado es para quienes empiezan con Cálculo Diferencial. Con la versión que empieza con Pre-Cálculo la app usa el plan de cada carrera por separado (con su CLE), porque no hay PDF integrado para esa versión.
+- Plan integrado: 9 semestres, 149 cr (15, 18, 18, 18, 18, 17, 16, 18, 11) — ieleielc202610.pdf
+- **Electivas IELE** compartida: 16 cr en total, sumando las dos carreras — El plan integrado pide 16 créditos de Electivas IELE entre las dos carreras (semestres 7 a 9); cada carrera por separado pide 8. Aquí se suman los cursos que pusiste como Electiva IELE en cualquiera de las dos, y un curso que pusiste en las dos cuenta una sola vez. Por confirmar con la coordinación.
+- Cambios en ielc: creditosTotales, cambiar, bolsas
+- Cambios en iele: creditosTotales, cambiar, bolsas
+
 ### Doble programa Electrónica + Sistemas (ielc+isis)
 
 - **Libre elección (CLE)** compartida: 6 cr en total, los mismos cursos para las dos — Según la auditoría del doble programa: 6 créditos de libre elección en total, y los mismos cursos sirven para las dos carreras.
@@ -911,6 +1143,8 @@ _Ingeniería Química, programa de pregrado_
 - [IELC·calculo] NIVEL2: IELE-3218 pide 'Nivel2' en el PDF. No sabemos aún qué significa exactamente (¿todas las IELE-2xxx?). Mientras tanto la app solo muestra una advertencia.
 - [IELE·precalculo] NIVEL2: IELE-3118 pide 'Nivel2' en el PDF. No sabemos aún qué significa exactamente (¿todas las IELE-2xxx?). Mientras tanto la app solo muestra una advertencia.
 - [IELE·calculo] NIVEL2: IELE-3118 pide 'Nivel2' en el PDF. No sabemos aún qué significa exactamente (¿todas las IELE-2xxx?). Mientras tanto la app solo muestra una advertencia.
+- [IELC·calculo (en IELC·calculo + IELE·calculo)] NIVEL2: IELE-3218 pide 'Nivel2' en el PDF. No sabemos aún qué significa exactamente (¿todas las IELE-2xxx?). Mientras tanto la app solo muestra una advertencia.
+- [IELE·calculo (en IELC·calculo + IELE·calculo)] NIVEL2: IELE-3118 pide 'Nivel2' en el PDF. No sabemos aún qué significa exactamente (¿todas las IELE-2xxx?). Mientras tanto la app solo muestra una advertencia.
 - [IELC·calculo] FISI-1528: En el PDF de esta versión la casilla de Física II dice FISI-1518 (el código de Física I). Se tomó como FISI-1528 porque el nombre es Física II, pide FISI-1518 y las demás materias del PDF piden FISI-1528. Por confirmar.
 - [IELE·calculo] IELE-1002: En el PDF iniciando con Cálculo el requisito dice "IELE-1002" (la misma materia o un código que no existe). Se dejó el de la versión con Pre-Cálculo y el de Electrónica con Cálculo (MATE-1203). Por confirmar.
 - [IELE·calculo] MATE-1214: En el PDF iniciando con Cálculo el requisito dice "MATE-1214" (la misma materia o un código que no existe). Se dejó el de la versión con Pre-Cálculo y el de Electrónica con Cálculo (MATE-1203). Por confirmar.
@@ -918,3 +1152,14 @@ _Ingeniería Química, programa de pregrado_
 - [IELE·calculo] FISI-1518: En el PDF iniciando con Cálculo el requisito dice "FISI-1518" (la misma materia o un código que no existe). Se dejó el de la versión con Pre-Cálculo y el de Electrónica con Cálculo (MATE-1203). Por confirmar.
 - [ISIS·calculo] ISIS-1107: En el PDF iniciando con Cálculo esta materia sigue pidiendo MATE-1201 (Pre-Cálculo), que no está en esa versión del plan. Se dejó tal cual dice el PDF; por confirmar con la coordinación cómo se cumple si se entra directo a Cálculo.
 - [ISIS·calculo] ISIS-1225: En el PDF iniciando con Cálculo esta materia sigue pidiendo MATE-1201 (Pre-Cálculo), que no está en esa versión del plan. Se dejó tal cual dice el PDF; por confirmar con la coordinación cómo se cumple si se entra directo a Cálculo.
+- [IELC·calculo (en IELC·calculo + IELE·calculo)] IELE-1218: En el plan integrado es una sola casilla, "IELE-1118/1218 Proyecto Retos IELX": basta con una de las dos. Por confirmar.
+- [IELC·calculo (en IELC·calculo + IELE·calculo)] IELE-1200: En el plan integrado aparece el requisito "MATE-1200", un código que no existe; en el plan de cada carrera no tiene requisitos. Se dejó sin requisitos. Por confirmar.
+- [IELC·calculo (en IELC·calculo + IELE·calculo)] IELE-1002: En el plan integrado el requisito dice "MATE-1002", un código que no existe. Se dejó MATE-1203, como en el plan de cada carrera. Por confirmar.
+- [IELC·calculo (en IELC·calculo + IELE·calculo)] FISI-1528: En el PDF de esta versión la casilla de Física II dice FISI-1518 (el código de Física I). Se tomó como FISI-1528 porque el nombre es Física II, pide FISI-1518 y las demás materias del PDF piden FISI-1528. Por confirmar.
+- [IELE·calculo (en IELC·calculo + IELE·calculo)] IELE-1118: En el plan integrado es una sola casilla, "IELE-1118/1218 Proyecto Retos IELX": basta con una de las dos. Por confirmar.
+- [IELE·calculo (en IELC·calculo + IELE·calculo)] IELE-1200: En el plan integrado aparece el requisito "MATE-1200", un código que no existe; en el plan de cada carrera no tiene requisitos. Se dejó sin requisitos. Por confirmar.
+- [IELE·calculo (en IELC·calculo + IELE·calculo)] IELE-1002: En el plan integrado el requisito dice "MATE-1002" (y en el PDF de Eléctrica con Cálculo, "IELE-1002"): ninguno sirve. Se dejó MATE-1203, como en las demás versiones. Por confirmar.
+- [IELE·calculo (en IELC·calculo + IELE·calculo)] MATE-1214: En el PDF iniciando con Cálculo el requisito dice "MATE-1214" (la misma materia o un código que no existe). Se dejó el de la versión con Pre-Cálculo y el de Electrónica con Cálculo (MATE-1203). Por confirmar.
+- [IELE·calculo (en IELC·calculo + IELE·calculo)] MATE-1105: En el PDF iniciando con Cálculo el requisito dice "MATE-1115" (la misma materia o un código que no existe). Se dejó el de la versión con Pre-Cálculo y el de Electrónica con Cálculo (MATE-1203). Por confirmar.
+- [IELE·calculo (en IELC·calculo + IELE·calculo)] FISI-1518: En el PDF iniciando con Cálculo el requisito dice "FISI-1518" (la misma materia o un código que no existe). Se dejó el de la versión con Pre-Cálculo y el de Electrónica con Cálculo (MATE-1203). Por confirmar.
+- [pareja ielc+iele] ELECTIVAS-IELE: El plan integrado pide 16 créditos de Electivas IELE entre las dos carreras (semestres 7 a 9); cada carrera por separado pide 8. Aquí se suman los cursos que pusiste como Electiva IELE en cualquiera de las dos, y un curso que pusiste en las dos cuenta una sola vez. Por confirmar con la coordinación.

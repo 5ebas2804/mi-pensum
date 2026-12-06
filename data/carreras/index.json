@@ -8,6 +8,7 @@
   ],
   "_dobles": "Parejas con excepciones propias (data/dobles/<a>+<b>.json, ids en orden alfabético). Una pareja que no esté aquí usa las reglas normales de cada carrera.",
   "dobles": [
+    { "id": "ielc+iele", "archivo": "data/dobles/ielc+iele.json" },
     { "id": "ielc+isis", "archivo": "data/dobles/ielc+isis.json" }
   ]
 }
