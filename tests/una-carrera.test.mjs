@@ -80,7 +80,10 @@ test('una carrera: el verificador CLE compartido no aplica y las bolsas de otra 
 
 test('cargarVariantes: las versiones de una carrera para el formulario de escoger programa', async () => {
   const { carreras: indice } = await cargarIndice();
-  assert.deepEqual(await cargarVariantes(indice, 'isis'), [{ id: 'precalculo', nombre: 'Iniciando con Pre-Cálculo' }]);
+  assert.deepEqual(await cargarVariantes(indice, 'isis'), [
+    { id: 'precalculo', nombre: 'Iniciando con Pre-Cálculo' },
+    { id: 'calculo', nombre: 'Iniciando con Cálculo' },
+  ]);
   await assert.rejects(cargarVariantes(indice, 'noexiste'), /no está en data\/carreras\/index.json/);
 });
 
