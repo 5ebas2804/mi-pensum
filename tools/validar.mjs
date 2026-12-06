@@ -7,10 +7,13 @@
 //     (equivalencias.json) o sea una regla especial "@ALGO" definida en el pénsum.
 //  3. Que los créditos por semestre y el total coincidan con lo que dice el PDF.
 //  4. Que los prerrequisitos estén en un semestre anterior (solo advierte).
+//  5. Que data/carreras/index.json coincida con los archivos de cada carrera.
+//  Todo lo de arriba se revisa en CADA variante (con Pre-Cálculo, con Cálculo…) ya armada.
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { resolverCarrera, combinaciones } from '../js/programa.js';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const leer = (ruta) => JSON.parse(readFileSync(join(raiz, ruta), 'utf8'));
@@ -18,10 +21,45 @@ const leer = (ruta) => JSON.parse(readFileSync(join(raiz, ruta), 'utf8'));
 const catalogo = leer('data/materias.json').materias;
 const equiv = leer('data/equivalencias.json');
 const externos = equiv.codigosExternos;
-const carreras = ['ielc', 'isis'].map((id) => leer(`data/carreras/${id}.json`));
+const indice = leer('data/carreras/index.json').carreras;
 
 const errores = [];
 const avisos = [];
+
+// ---------- índice de carreras y variantes ----------
+const bases = [];
+for (const info of indice) {
+  const pre = `[índice ${info.id}]`;
+  let base;
+  try {
+    base = leer(info.archivo);
+  } catch {
+    errores.push(`${pre} no se pudo leer ${info.archivo}`);
+    continue;
+  }
+  for (const campo of ['id', 'nombre', 'nombreCorto', 'sigla'])
+    if (base[campo] !== info[campo]) errores.push(`${pre} "${campo}" no coincide: índice "${info[campo]}", archivo "${base[campo]}"`);
+  const ids = (base.variantes ?? []).map((v) => v.id);
+  if (!ids.length) errores.push(`${pre} no tiene variantes (al menos una, la de por defecto)`);
+  if (new Set(ids).size !== ids.length) errores.push(`${pre} tiene variantes repetidas`);
+  for (const v of base.variantes ?? []) if (!v.nombre) errores.push(`${pre} la variante ${v.id} no tiene nombre`);
+  bases.push(base);
+}
+if (new Set(indice.map((c) => c.id)).size !== indice.length) errores.push('[índice] hay carreras repetidas');
+
+// Cada variante se valida como una carrera completa
+const carreras = [];
+for (const base of bases) {
+  for (const v of base.variantes ?? []) {
+    try {
+      const car = resolverCarrera(base, v.id);
+      car._etiqueta = `${car.sigla}·${v.id}`;
+      carreras.push(car);
+    } catch (e) {
+      errores.push(`[${base.sigla}·${v.id}] ${e.message}`);
+    }
+  }
+}
 
 // ---------- utilidades ----------
 const nombre = (c) => catalogo[c]?.nombre ?? externos[c] ?? c;
@@ -52,7 +90,7 @@ function codigoValido(c, carrera) {
 
 // ---------- validación por carrera ----------
 for (const car of carreras) {
-  const pre = `[${car.sigla}]`;
+  const pre = `[${car._etiqueta}]`;
   const enPlan = new Map(); // codigo -> entrada
   const sumaSem = {}; // "1" -> créditos, "7-8" -> créditos
 
@@ -142,18 +180,27 @@ for (const car of carreras)
 for (const c of Object.keys(catalogo)) if (!usados.has(c)) avisos.push(`[catálogo] ${c} no aparece en ningún pénsum`);
 
 // ---------- resumen en Markdown ----------
-const [A, B] = carreras;
-const compartidas = [...A._enPlan.keys()].filter((c) => B._enPlan.has(c));
-const discrepancias = compartidas.filter(
-  (c) => textoRequisitos(A._enPlan.get(c).requisitos) !== textoRequisitos(B._enPlan.get(c).requisitos)
+// Para comparar carreras uso la variante de por defecto (la primera) de cada una
+const porDefecto = Object.fromEntries(
+  bases.map((b) => [b.id, carreras.find((c) => c.id === b.id)]).filter(([, c]) => c)
 );
+const parejas = combinaciones(Object.keys(porDefecto))
+  .filter((p) => p.length === 2)
+  .map(([a, b]) => {
+    const [A, B] = [porDefecto[a], porDefecto[b]];
+    const compartidas = [...A._enPlan.keys()].filter((c) => B._enPlan.has(c));
+    const discrepancias = compartidas.filter(
+      (c) => textoRequisitos(A._enPlan.get(c).requisitos) !== textoRequisitos(B._enPlan.get(c).requisitos)
+    );
+    return { A, B, compartidas, discrepancias };
+  });
 
 let md = `# Resumen del pénsum (generado por tools/validar.mjs)\n\n`;
 md += `> No editar a mano: se regenera con \`node tools/validar.mjs\`.\n`;
 md += `> \`*\` = correquisito (antes o el mismo semestre). \`@ALGO\` = regla especial.\n\n`;
 
 for (const car of carreras) {
-  md += `## ${car.nombre} (${car.sigla}) — ${car._total} créditos\n\n_${car.version}_\n\n`;
+  md += `## ${car.nombre} (${car.sigla}) · ${car.variante.nombre} — ${car._total} créditos\n\n_${car.version}_\n\n`;
   for (let s = 1; s <= 8; s++) {
     const mats = car.materias.filter((m) => m.semestre === s);
     const bols = car.bolsas.filter((b) => String(s) in b.porSemestre);
@@ -184,14 +231,17 @@ for (const car of carreras) {
   md += `\n`;
 }
 
-md += `## Materias que están en los dos pénsum (${compartidas.length})\n\n`;
-for (const c of compartidas) {
-  md += `- **${c}** ${nombre(c)} — ${A.sigla} sem ${A._enPlan.get(c).semestre}, ${B.sigla} sem ${B._enPlan.get(c).semestre}\n`;
+for (const { A, B, compartidas, discrepancias } of parejas) {
+  md += `## ${A.sigla} + ${B.sigla}: materias en los dos pénsum (${compartidas.length})\n\n`;
+  for (const c of compartidas) {
+    md += `- **${c}** ${nombre(c)} — ${A.sigla} sem ${A._enPlan.get(c).semestre}, ${B.sigla} sem ${B._enPlan.get(c).semestre}\n`;
+  }
+  md += `\n### Requisitos distintos según la carrera\n\n`;
+  md += `| Materia | ${A.sigla} | ${B.sigla} |\n|---|---|---|\n`;
+  for (const c of discrepancias)
+    md += `| ${c} ${nombre(c)} | ${textoRequisitos(A._enPlan.get(c).requisitos)} | ${textoRequisitos(B._enPlan.get(c).requisitos)} |\n`;
+  md += `\n`;
 }
-md += `\n## Requisitos distintos según la carrera\n\n`;
-md += `| Materia | ${A.sigla} | ${B.sigla} |\n|---|---|---|\n`;
-for (const c of discrepancias)
-  md += `| ${c} ${nombre(c)} | ${textoRequisitos(A._enPlan.get(c).requisitos)} | ${textoRequisitos(B._enPlan.get(c).requisitos)} |\n`;
 
 md += `\n## Equivalencias\n\n`;
 for (const e of equiv.equivalencias)
@@ -200,14 +250,16 @@ for (const e of equiv.equivalencias)
 md += `\n## Pendientes por confirmar\n\n`;
 for (const [c, m] of Object.entries(catalogo)) if (m.provisional) md += `- ${c} ${m.nombre}: ${m.nota ?? 'código provisional'}\n`;
 for (const e of equiv.equivalencias) if (e.pendiente) md += `- Equivalencia de ${e.materia}: ${e.nota}\n`;
-for (const car of carreras) for (const r of car.reglas) if (r.porVerificar) md += `- [${car.sigla}] ${r.id}: ${r.texto}\n`;
+for (const car of carreras) for (const r of car.reglas) if (r.porVerificar) md += `- [${car._etiqueta}] ${r.id}: ${r.texto}\n`;
 
 mkdirSync(join(raiz, 'docs'), { recursive: true });
 writeFileSync(join(raiz, 'docs/resumen-pensum.md'), md);
 
 // ---------- salida ----------
-for (const car of carreras) console.log(`${car.sigla}: ${car.materias.length} materias + ${car.bolsas.length} bolsas = ${car._total} créditos`);
-console.log(`Compartidas: ${compartidas.length} · Requisitos distintos: ${discrepancias.length}`);
+for (const car of carreras)
+  console.log(`${car._etiqueta}: ${car.materias.length} materias + ${car.bolsas.length} bolsas = ${car._total} créditos`);
+for (const { A, B, compartidas, discrepancias } of parejas)
+  console.log(`${A.sigla} + ${B.sigla}: ${compartidas.length} compartidas · ${discrepancias.length} con requisitos distintos`);
 if (avisos.length) console.log(`\nAvisos (${avisos.length}):\n  ` + avisos.join('\n  '));
 if (errores.length) {
   console.error(`\nERRORES (${errores.length}):\n  ` + errores.join('\n  '));

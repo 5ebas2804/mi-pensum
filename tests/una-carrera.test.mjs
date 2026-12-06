@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as L from '../js/logica.js';
-import { cargarDatos, CARRERAS_POR_DEFECTO } from '../js/datos.js';
+import { cargarDatos } from '../js/datos.js';
 
 const raiz = new URL('../', import.meta.url);
 
@@ -25,7 +25,7 @@ const vista = (nota = 4.0) => ({ estado: 'vista', intentos: [{ nota }] });
 
 test('cargarDatos: por defecto IELC + ISIS, en ese orden (la primera es la principal)', async () => {
   const datos = await cargarDatos();
-  assert.deepEqual(Object.keys(datos.carreras), CARRERAS_POR_DEFECTO);
+  assert.deepEqual(Object.keys(datos.carreras), ['ielc', 'isis']);
 });
 
 test('cargarDatos: con una sola carrera no pide el archivo de la otra', async () => {
@@ -34,7 +34,7 @@ test('cargarDatos: con una sola carrera no pide el archivo de la otra', async ()
   assert.deepEqual(Object.keys(datos.carreras), ['isis']);
   assert.ok(!pedidos.some((r) => r.includes('ielc')));
   await assert.rejects(cargarDatos(['../secreto']), /inválidas/);
-  await assert.rejects(cargarDatos(['noexiste']), /No se pudo cargar/);
+  await assert.rejects(cargarDatos(['noexiste']), /no está en data\/carreras\/index.json/);
 });
 
 test('solo IELC: compartidas, progreso, disponibles y bolsas funcionan sin ISIS', async () => {

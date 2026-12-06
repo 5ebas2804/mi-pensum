@@ -185,8 +185,11 @@ export const acciones = {
       const nuevo = almacen.leerExportado(await archivo.text());
       const n = Object.keys(nuevo.materias).length;
       if (!confirm(`El archivo tiene ${n} materias. Reemplazará TODO tu avance actual en este navegador. ¿Continuar?`)) return;
+      const otroPrograma = JSON.stringify(nuevo.programa) !== JSON.stringify(app.avance.programa);
       app.avance = nuevo;
       almacen.guardar(nuevo);
+      // Si el archivo trae otras carreras hay que cargar sus pénsums: recargo la app
+      if (otroPrograma) return location.reload();
       app.render();
       aviso('Datos importados');
     } catch (e) {

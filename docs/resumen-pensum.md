@@ -3,7 +3,7 @@
 > No editar a mano: se regenera con `node tools/validar.mjs`.
 > `*` = correquisito (antes o el mismo semestre). `@ALGO` = regla especial.
 
-## Ingeniería Electrónica (IELC) — 134 créditos
+## Ingeniería Electrónica (IELC) · Iniciando con Pre-Cálculo — 134 créditos
 
 _Programa sugerido con Pre-Cálculo (ielc2026pc52)_
 
@@ -112,7 +112,7 @@ _Programa sugerido con Pre-Cálculo (ielc2026pc52)_
 - **INTERNACIONALIZACION**: Para estudiantes que ingresaron desde 202520: cumplir una experiencia de internacionalización tipificada.
 - **SABER-PRO**: Saber Pro: examen de estado obligatorio. Tiene vigencia de dos años para grado de un segundo programa.
 
-## Ingeniería de Sistemas y Computación (ISIS) — 134 créditos
+## Ingeniería de Sistemas y Computación (ISIS) · Iniciando con Pre-Cálculo — 134 créditos
 
 _Plan de estudios sugerido a partir de 2026-20 (iniciando en Pre-Cálculo)_
 
@@ -216,7 +216,7 @@ _Plan de estudios sugerido a partir de 2026-20 (iniciando en Pre-Cálculo)_
 - **IDIOMAS**: Requisito de idiomas para grado.
 - **GRADO-OTROS**: La hoja también pide Saber Pro, Internacionalización y Documento de Biblioteca.
 
-## Materias que están en los dos pénsum (10)
+## IELC + ISIS: materias en los dos pénsum (10)
 
 - **MATE-1201** Pre-Cálculo — IELC sem 1, ISIS sem 1
 - **ISIS-1221** Introducción a la Programación — IELC sem 1, ISIS sem 1
@@ -229,12 +229,13 @@ _Plan de estudios sugerido a partir de 2026-20 (iniciando en Pre-Cálculo)_
 - **MATE-1207** Cálculo Vectorial — IELC sem 4, ISIS sem 4
 - **IIND-2401** Análisis de Decisión de Inversión — IELC sem 6, ISIS sem 4
 
-## Requisitos distintos según la carrera
+### Requisitos distintos según la carrera
 
 | Materia | IELC | ISIS |
 |---|---|---|
 | MATE-1203 Cálculo Diferencial | — | MATE-1201 |
 | IIND-2401 Análisis de Decisión de Inversión | MATE-1203 | MATE-1203 y ISIS-1001 |
+
 
 ## Equivalencias
 
@@ -245,4 +246,4 @@ _Plan de estudios sugerido a partir de 2026-20 (iniciando en Pre-Cálculo)_
 
 - FISI-B Física B (Física para Computación Cuántica): El PDF no da el código real.
 - REQ-IDIOMAS Requisito de Idiomas (segundo idioma para grado): Código inventado por la app: el PDF no le da código.
-- [IELC] NIVEL2: IELE-3218 pide 'Nivel2' en el PDF. No sabemos aún qué significa exactamente (¿todas las IELE-2xxx?). Mientras tanto la app solo muestra una advertencia.
+- [IELC·precalculo] NIVEL2: IELE-3218 pide 'Nivel2' en el PDF. No sabemos aún qué significa exactamente (¿todas las IELE-2xxx?). Mientras tanto la app solo muestra una advertencia.

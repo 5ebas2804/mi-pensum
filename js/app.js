@@ -2,6 +2,7 @@
 // y reparte los eventos (clics, cambios, formularios) a quien los maneja.
 
 import { cargarDatos } from './datos.js';
+import { PROGRAMA_POR_DEFECTO } from './programa.js';
 import * as almacen from './almacen.js';
 import { cerrarHoja, alCerrarHoja, esc } from './ui.js';
 import * as vistaPensum from './vistas/pensum.js';
@@ -131,18 +132,28 @@ window.addEventListener('hashchange', () => {
 // Si otra pestaña cambia los datos, me actualizo
 window.addEventListener('storage', (ev) => {
   if (ev.key === 'pensum.avance') {
+    const antes = JSON.stringify(app.avance.programa);
     app.avance = almacen.cargar();
+    if (JSON.stringify(app.avance.programa) !== antes && !carrerasPedidas()) return location.reload();
     app.render();
   }
 });
 
 // ---------- Arranque ----------
-// Temporal hasta el selector de programa (fase B): ?carreras=isis o ?carreras=ielc,isis
-// deja probar la app con otras carreras sin tocar mis datos guardados.
+// Para probar: ?carreras=isis, ?carreras=ielc,isis o con versión ?carreras=ielc:precalculo
+// muestra otras carreras SIN cambiar el programa guardado.
 function carrerasPedidas() {
   const p = new URLSearchParams(location.search).get('carreras');
-  return p ? p.split(',').map((s) => s.trim()).filter(Boolean) : undefined;
+  if (!p) return undefined;
+  return p.split(',').map((s) => s.trim()).filter(Boolean).map((s) => {
+    const [id, variante] = s.split(':');
+    return { id, variante };
+  });
 }
+
+// Qué carreras cargar: las de la dirección (pruebas), las de mi programa o, si aún no escojo
+// (primera vez, hasta que exista la pantalla de la fase C), las de por defecto.
+const programaACargar = () => carrerasPedidas() ?? app.avance.programa?.carreras ?? PROGRAMA_POR_DEFECTO.carreras;
 
 // Ajusta lo que depende de qué carreras cargué: carrera elegida, filtro y el subtítulo
 function ajustarACarreras() {
@@ -154,7 +165,7 @@ function ajustarACarreras() {
 }
 
 try {
-  app.datos = await cargarDatos(carrerasPedidas());
+  app.datos = await cargarDatos(programaACargar());
   ajustarACarreras();
   app.render();
 } catch (e) {

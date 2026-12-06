@@ -25,7 +25,8 @@ data/
   materias.json        catálogo: cada materia existe UNA sola vez (nombre, créditos, laboratorio)
   equivalencias.json   qué materias se pueden cumplir con otras (códigos viejos, alternos)
   carreras/
-    ielc.json          pénsum de Electrónica: semestre, área, requisitos, bolsas y reglas
+    index.json         lista de carreras disponibles (id, nombre, nombreCorto, sigla, archivo)
+    ielc.json          pénsum de Electrónica: semestre, área, requisitos, bolsas, reglas y variantes
     isis.json          pénsum de Sistemas
 tools/
   validar.mjs          revisa que los datos sean coherentes y genera docs/resumen-pensum.md
@@ -61,13 +62,36 @@ bolsas con los créditos que exige y cómo se reparten por semestre (`porSemestr
 - **Equivalencias**: CCOM-1000 se puede cumplir con ESCR-1101 + ESCR-1102 desde su hoja
   ("La cumplí con…"); `detalle` en `equivalencias.json` da el nombre y los créditos de cada curso.
 
+### Variantes (iniciar con Pre-Cálculo o con Cálculo)
+
+Una carrera puede tener varios programas sugeridos según cómo se empiece. No son carreras
+distintas: el archivo de la carrera tiene lo común y, en `variantes`, solo lo que cambia en cada
+una. La primera variante es la de por defecto.
+
+```json
+"variantes": [
+  { "id": "precalculo", "nombre": "Iniciando con Pre-Cálculo", "fuente": "ielc2026pc52.pdf" },
+  { "id": "calculo", "nombre": "Iniciando con Cálculo", "fuente": "...",
+    "creditosPorSemestre": { "1": 15, "2": 18 },
+    "quitar":  ["MATE-1201"],
+    "cambiar": { "MATE-1203": { "semestre": 1 } },
+    "agregar": [ { "codigo": "XXXX-1000", "semestre": 2, "area": "..." } ],
+    "bolsas":  { "CLE": { "creditos": 6, "porSemestre": { "7-8": 6 } } } }
+]
+```
+
+`js/programa.js` → `resolverCarrera(archivo, variante)` arma la carrera "plana" de siempre, así
+`js/logica.js` no sabe que existen variantes. En `bolsas` y `reglas`, `null` quita una y un id
+nuevo la agrega. El validador revisa cada variante por separado (`IELC·precalculo`, …).
+
 ## Código de la app
 
 ```
 index.html            esqueleto: encabezado, <main> donde se dibuja cada vista, navegación inferior
 css/estilos.css       estilos (primero celular; modo oscuro automático)
 js/app.js             arranque, enrutador por #hash y delegación de eventos
-js/datos.js           carga los JSON de data/
+js/datos.js           carga los JSON de data/ (solo las carreras del programa)
+js/programa.js        programa (1 o 2 carreras), variantes y combinaciones posibles
 js/almacen.js         mi avance en localStorage + exportar/importar
 js/logica.js          reglas puras (sin DOM): cumple(), evaluar(), progreso(), promedio()
 js/notas.js           calculadora de notas del semestre (acumulada, cuánto necesito) y fechas
@@ -92,6 +116,7 @@ no se registra, salvo abriendo la dirección con `?sw`.
 ```json
 {
   "version": 1,
+  "programa": { "carreras": [ { "id": "ielc", "variante": "precalculo" }, { "id": "isis", "variante": "precalculo" } ] },
   "materias": {
     "MATE-1203": { "estado": "vista", "intentos": [{ "nota": 2.4 }, { "nota": 3.6 }] },
     "IELE-1002": { "estado": "curso", "intentos": [], "objetivo": 4.0,
@@ -153,9 +178,11 @@ python -m http.server 8080
 
 y abrir http://localhost:8080.
 
-Para probar con otras carreras sin tocar tus datos guardados (temporal, hasta que exista el
-selector de programa): `http://localhost:8080/?carreras=isis` o `?carreras=ielc` o `?carreras=ielc,isis`.
-La primera de la lista es la principal.
+Para probar con otras carreras sin cambiar el programa guardado: `http://localhost:8080/?carreras=isis`,
+`?carreras=ielc,isis` o con versión `?carreras=ielc:precalculo`. La primera de la lista es la principal.
+
+Ojo: `python -m http.server` deja que el navegador guarde copias de los archivos. Si después de un
+cambio la app se ve rara (mezcla de lo viejo y lo nuevo), recarga con **Ctrl + Shift + R**.
 
 ## Publicar
 

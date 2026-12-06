@@ -1,6 +1,8 @@
 // Guarda MI avance en localStorage (solo en este navegador, nunca en el repo)
 // y permite exportarlo / importarlo como archivo JSON.
 
+import { PROGRAMA_POR_DEFECTO, validarPrograma } from './programa.js';
+
 const CLAVE = 'pensum.avance';
 const CLAVE_UI = 'pensum.ui';
 export const VERSION = 1;
@@ -11,11 +13,41 @@ export function avanceVacio() {
   return { version: VERSION, materias: {}, tareas: [] };
 }
 
+// Fase 6: el avance también guarda el PROGRAMA (qué carreras y qué versión estudio). Va en el
+// avance y no en las preferencias porque le da sentido a mis datos (las bolsas se guardan por
+// carrera) y así viaja al exportar/importar entre celular y computador.
+//
+// Es un campo OPCIONAL (la versión sigue en 1). Un avance de antes no lo tiene: entonces asumo
+// IELC + ISIS con Pre-Cálculo, que era lo único que existía. Devuelve true si lo agregó.
+export function migrar(av) {
+  if (av.programa !== undefined) return false;
+  av.programa = structuredClone(PROGRAMA_POR_DEFECTO);
+  return true;
+}
+
+const CLAVE_RESPALDO_MIGRACION = `${CLAVE}.antes-de-programa`;
+
 export function cargar() {
   try {
     const texto = localStorage.getItem(CLAVE);
-    if (!texto) return avanceVacio();
-    return validarAvance(JSON.parse(texto));
+    if (!texto) return avanceVacio(); // primera vez: sin programa (se escoge en pantalla)
+    const av = JSON.parse(texto);
+    // Un programa dañado no debe arrastrar mis notas: lo descarto y se vuelve a asumir
+    if (av?.programa !== undefined) {
+      try {
+        validarPrograma(av.programa);
+      } catch (e) {
+        console.warn('Programa guardado inválido, uso el de por defecto:', e.message);
+        delete av.programa;
+      }
+    }
+    validarAvance(av);
+    if (migrar(av)) {
+      // Migración silenciosa: copia intacta del avance de antes, por si acaso, y guardo el nuevo
+      if (!localStorage.getItem(CLAVE_RESPALDO_MIGRACION)) localStorage.setItem(CLAVE_RESPALDO_MIGRACION, texto);
+      guardar(av);
+    }
+    return av;
   } catch (e) {
     // No pierdo los datos: guardo una copia del texto original antes de empezar vacío
     console.error('No se pudo leer el avance guardado:', e);
@@ -82,6 +114,7 @@ export function validarAvance(av) {
     if (!(t.codigo === null || typeof t.codigo === 'string')) throw new Error(`Tarea "${t.titulo}": materia inválida.`);
   }
   if (av.plan !== undefined) validarPlan(av.plan);
+  if (av.programa !== undefined) validarPrograma(av.programa);
   return av;
 }
 
@@ -136,5 +169,7 @@ export function leerExportado(texto) {
     throw new Error('El archivo no es un JSON válido.');
   }
   if (obj?.app !== 'pensum') throw new Error('Este archivo no fue exportado por esta app.');
-  return validarAvance(obj.avance);
+  const av = validarAvance(obj.avance);
+  migrar(av); // un archivo exportado antes de existir el programa es de IELC + ISIS
+  return av;
 }

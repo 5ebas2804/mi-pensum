@@ -3,8 +3,10 @@
   "nombre": "Ingeniería Electrónica",
   "sigla": "IELC",
   "nombreCorto": "Electrónica",
-  "version": "Programa sugerido con Pre-Cálculo (ielc2026pc52)",
-  "rol": "principal",
+  "variantes": [
+    { "id": "precalculo", "nombre": "Iniciando con Pre-Cálculo",
+      "version": "Programa sugerido con Pre-Cálculo (ielc2026pc52)", "fuente": "ielc2026pc52.pdf" }
+  ],
   "creditosTotales": 134,
   "creditosPorSemestre": { "1": 15, "2": 15, "3": 18, "4": 17, "5": 17, "6": 17, "7": 17, "8": 18 },
   "notaCreditos": "Electivas IELE y CLE ocupan las columnas VII y VIII a la vez, por eso esos dos semestres se revisan juntos (17 + 18 = 35).",

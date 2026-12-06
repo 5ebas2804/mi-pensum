@@ -1,0 +1,7 @@
+{
+  "_descripcion": "Carreras disponibles. 'archivo' es la ruta desde la raíz de la app. Las variantes (iniciar con Pre-Cálculo o con Cálculo) están dentro de cada archivo; la primera es la de por defecto.",
+  "carreras": [
+    { "id": "ielc", "nombre": "Ingeniería Electrónica", "nombreCorto": "Electrónica", "sigla": "IELC", "archivo": "data/carreras/ielc.json" },
+    { "id": "isis", "nombre": "Ingeniería de Sistemas y Computación", "nombreCorto": "Sistemas", "sigla": "ISIS", "archivo": "data/carreras/isis.json" }
+  ]
+}
