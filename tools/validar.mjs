@@ -342,6 +342,15 @@ md += `\n## Pendientes por confirmar\n\n`;
 for (const [c, m] of Object.entries(catalogo)) if (m.provisional) md += `- ${c} ${m.nombre}: ${m.nota ?? 'código provisional'}\n`;
 for (const e of equiv.equivalencias) if (e.pendiente) md += `- Equivalencia de ${e.materia}: ${e.nota}\n`;
 for (const car of carreras) for (const r of car.reglas) if (r.porVerificar) md += `- [${car._etiqueta}] ${r.id}: ${r.texto}\n`;
+// Notas de materias que dicen "por confirmar" (dudas al transcribir el PDF), sin repetir
+const dudas = new Set();
+for (const car of carreras)
+  for (const m of car.materias)
+    if (/por confirmar/i.test(m.nota ?? '')) {
+      const linea = `- [${car._etiqueta}] ${m.codigo}: ${m.nota}`;
+      if (!dudas.has(linea)) md += `${linea}\n`;
+      dudas.add(linea);
+    }
 
 mkdirSync(join(raiz, 'docs'), { recursive: true });
 writeFileSync(join(raiz, 'docs/resumen-pensum.md'), md);

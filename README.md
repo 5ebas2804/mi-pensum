@@ -27,8 +27,10 @@ data/
   carreras/
     index.json         lista de carreras disponibles (id, nombre, nombreCorto, sigla, archivo)
                        y de parejas con excepciones ("dobles")
-    ielc.json          pénsum de Electrónica: semestre, área, requisitos, bolsas, reglas y variantes
-    isis.json          pénsum de Sistemas
+    ielc.json          Electrónica (Pre-Cálculo y Cálculo): semestre, área, requisitos, bolsas, reglas
+    iele.json          Eléctrica (Pre-Cálculo y Cálculo)
+    isis.json          Sistemas (Pre-Cálculo y Cálculo)
+    iqui.json          Química (semestres con ciclos 8A/8B)
   dobles/
     ielc+isis.json     excepciones del doble programa Electrónica + Sistemas (CLE compartido)
 tools/
@@ -117,6 +119,26 @@ nuevo la agrega. El validador revisa cada variante por separado (`IELC·precalcu
   una sola vez para el total compartido (la tarjeta de Avance), y además en la bolsa de cada carrera.
 - `cambios` (opcional): mismo formato que una variante, por carrera; se aplica **después** de la
   variante. El validador vuelve a revisar cada carrera cambiada, en todas las combinaciones de variantes.
+
+### Cómo agregar una carrera
+
+1. **Catálogo**: agrega a `data/materias.json` solo las materias que falten (nombre y créditos como en
+   el PDF; un laboratorio o taller de 0 créditos va en `laboratorio`, no como materia aparte).
+2. **Archivo de la carrera**: copia uno parecido (`iele.json` para una ingeniería de 8 semestres) y
+   llénalo desde el PDF: `materias` (semestre, área, requisitos con `co: true` para correquisitos),
+   `bolsas` (CBU, electivas, CLE…), `reglas`, `creditosTotales` y `creditosPorSemestre`.
+   Lo dudoso va en un campo `nota` (y `"porVerificar": true` en reglas): **nada inventado**.
+   Si el semestre se parte en ciclos de 8 semanas, pon `"ciclo": "8A"` o `"8B"` en la materia.
+3. **Variantes**: la primera es la de por defecto. Si hay versión con Cálculo, agrégala en `variantes`
+   solo con lo que cambia (ver arriba).
+4. **Índice**: agrega la línea en `data/carreras/index.json` (`id`, `nombre`, `nombreCorto`, `sigla`,
+   `archivo`) y el archivo a `ARCHIVOS` en `sw.js`.
+5. **Pareja** (opcional): si un doble programa tiene reglas propias, `data/dobles/<a>+<b>.json` y su
+   línea en `dobles`.
+6. **Comprobar**: `node tools/validar.mjs` (créditos por semestre y total contra el PDF, códigos,
+   variantes, parejas) y `node --test tests/`. Revisa `docs/resumen-pensum.md`.
+
+La pantalla de primera vez y "Cambiar programa" la muestran sola: no hay que tocar código.
 
 ## Código de la app
 
