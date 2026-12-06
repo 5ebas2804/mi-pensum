@@ -6,11 +6,12 @@ import { selectorCarrera } from './pensum.js';
 
 const ORDEN = { disponible: 0, correquisito: 1, bloqueada: 2 };
 
-// Une las materias pendientes de una o dos carreras. Una materia compartida aparece una vez,
+// Une las materias pendientes de las carreras del filtro (una o todas). Una materia compartida aparece una vez,
 // con su evaluación en cada carrera (los requisitos pueden ser distintos, p. ej. IIND-2401).
 function reunir(app) {
   const ctx = app.ctx(app.ui.contarCurso);
-  const carreras = app.ui.filtro === 'ambas' ? Object.values(app.datos.carreras) : [app.datos.carreras[app.ui.filtro]];
+  const una = app.datos.carreras[app.ui.filtro];
+  const carreras = una ? [una] : Object.values(app.datos.carreras);
   const porCodigo = new Map();
   for (const car of carreras) {
     for (const p of L.pendientesConEvaluacion(ctx, car)) {
@@ -88,7 +89,7 @@ export function render(app) {
     .map((car) => {
       const faltan = L.progreso(app.ctx(false), car).bolsas.filter((b) => b.aprobados + b.curso < b.requeridos);
       if (!faltan.length) return '';
-      return `<li><b>${esc(car.sigla)}:</b> ${faltan
+      return `<li>${carreras.length > 1 ? `<b>${esc(car.sigla)}:</b> ` : ''}${faltan
         .map((b) => `<button class="enlace" data-bolsa="${esc(car.id)}:${esc(b.bolsa.id)}">${esc(b.bolsa.id)} ${b.requeridos - b.aprobados - b.curso} cr</button>`)
         .join(', ')}</li>`;
     })

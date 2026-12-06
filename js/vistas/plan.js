@@ -323,6 +323,7 @@ function abrirCupoNuevo(app, periodoId) {
   if (!periodo) return;
   app.hojaActual = null; // es un formulario: no se redibuja mientras escribo
   const tipos = tiposDeCupo(app);
+  const variasCarreras = Object.keys(app.datos.carreras).length > 1;
   const primero = tipos[0];
   const bolsasIniciales = Object.fromEntries(
     Object.values(app.datos.carreras)
@@ -338,7 +339,7 @@ function abrirCupoNuevo(app, periodoId) {
     <form class="formulario" data-form="crear-cupo" data-periodo="${esc(periodoId)}">
       <label class="campo"><span>Tipo</span>
         <select name="tipo" data-cambio="tipo-cupo">
-          ${tipos.map((t) => `<option value="${esc(t.id)}">${esc(t.nombre)} (${esc(t.carreras.join(' y '))})</option>`).join('')}
+          ${tipos.map((t) => `<option value="${esc(t.id)}">${esc(t.nombre)}${variasCarreras ? ` (${esc(t.carreras.join(' y '))})` : ''}</option>`).join('')}
         </select></label>
       ${camposCupo(app, { nombre: '', creditos: 3, bolsas: bolsasIniciales })}
       <button class="boton primario" type="submit">Agregar cupo</button>

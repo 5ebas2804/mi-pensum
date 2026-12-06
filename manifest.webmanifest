@@ -1,7 +1,7 @@
 {
   "name": "Mi Pénsum",
   "short_name": "Pénsum",
-  "description": "Gestor personal del pénsum: Ingeniería Electrónica + Ingeniería de Sistemas.",
+  "description": "Gestor personal del pénsum para estudiantes de Uniandes: avance, notas, requisitos y plan de semestres.",
   "lang": "es",
   "id": "./",
   "start_url": "./",

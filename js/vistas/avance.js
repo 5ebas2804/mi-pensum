@@ -2,7 +2,7 @@
 
 import * as L from '../logica.js';
 import * as almacen from '../almacen.js';
-import { esc, barra, aviso, ETIQUETA_ESTADO } from '../ui.js';
+import { esc, barra, aviso, siglas, ETIQUETA_ESTADO } from '../ui.js';
 
 function tarjetaCarrera(app, car) {
   const p = L.progreso(app.ctx(false), car);
@@ -35,9 +35,10 @@ function tarjetaCarrera(app, car) {
   </section>`;
 }
 
-// Verificador de libre elección: 6 créditos, los mismos para IELC e ISIS
+// Verificador de libre elección compartido (solo en doble programa): los mismos cursos para las dos
 function tarjetaCLE(app, ctx) {
   const v = L.verificadorCLE(ctx);
+  if (!v) return '';
   const filas = v.materias
     .map((c) => {
       const e = L.estadoDe(ctx, c);
@@ -59,7 +60,7 @@ function tarjetaCLE(app, ctx) {
     ], `${v.aprobados} de ${v.requeridos} créditos de libre elección`)}
     <p class="ayuda">${v.aprobados} de ${v.requeridos} créditos aprobados${v.curso ? ` · ${v.curso} en curso` : ''}${
       !v.completo && faltan ? ` · faltan ${faltan}` : ''
-    }. Son los mismos cursos para las dos carreras (deportes, idiomas…). Para sumar uno, ábrelo y marca <b>Cuenta como CLE</b>.</p>
+    }. Son los mismos cursos para ${esc(siglas(Object.values(app.datos.carreras)))} (deportes, idiomas…). Para sumar uno, ábrelo y marca <b>Cuenta como CLE</b>.</p>
     ${filas ? `<ul class="lista-limpia">${filas}</ul>` : ''}
   </section>`;
 }
@@ -117,7 +118,9 @@ export function render(app) {
         <div><dt>Materias en curso</dt><dd>${enCurso.length}</dd></div>
       </dl>
       <p class="ayuda">El promedio incluye todos los intentos (también las materias perdidas), ponderados por créditos.
-        Los créditos aprobados cuentan cada materia una sola vez aunque sirva para las dos carreras.</p>
+        Los créditos aprobados cuentan cada materia una sola vez${
+          Object.keys(app.datos.carreras).length > 1 ? ' aunque sirva para las dos carreras' : ''
+        }.</p>
     </section>
 
     ${alertas.length ? `<section class="tarjeta-info alerta"><ul>${alertas.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></section>` : ''}

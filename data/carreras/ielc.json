@@ -2,6 +2,7 @@
   "id": "ielc",
   "nombre": "Ingeniería Electrónica",
   "sigla": "IELC",
+  "nombreCorto": "Electrónica",
   "version": "Programa sugerido con Pre-Cálculo (ielc2026pc52)",
   "rol": "principal",
   "creditosTotales": 134,

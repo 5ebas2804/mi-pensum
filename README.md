@@ -153,6 +153,10 @@ python -m http.server 8080
 
 y abrir http://localhost:8080.
 
+Para probar con otras carreras sin tocar tus datos guardados (temporal, hasta que exista el
+selector de programa): `http://localhost:8080/?carreras=isis` o `?carreras=ielc` o `?carreras=ielc,isis`.
+La primera de la lista es la principal.
+
 ## Publicar
 
 GitHub Pages publica la rama `main` tal cual (sin compilar; `.nojekyll` evita el procesamiento de Jekyll).

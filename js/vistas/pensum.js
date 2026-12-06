@@ -1,10 +1,12 @@
 // Vista PÉNSUM: todas las materias de una carrera por semestre, coloreadas según mi avance.
 
 import * as L from '../logica.js';
-import { esc, barra, ETIQUETA_ESTADO } from '../ui.js';
+import { esc, barra, siglas, ETIQUETA_ESTADO } from '../ui.js';
 import { calcularNotas } from '../notas.js';
 
+// Con una sola carrera no hay nada que escoger: no se muestra
 export function selectorCarrera(app, valorActual, accion, incluirAmbas = false) {
+  if (Object.keys(app.datos.carreras).length < 2) return '';
   const opciones = [
     ...(incluirAmbas ? [['ambas', 'Ambas']] : []),
     ...Object.values(app.datos.carreras).map((c) => [c.id, c.sigla]),
@@ -36,7 +38,8 @@ function tarjetaMateria(app, car, entrada) {
   const ctx = app.ctx(false);
   const cat = app.datos.catalogo[entrada.codigo];
   const { estado, nota, homologada, codigo } = estadoEntrada(ctx, car, entrada);
-  const compartida = L.carrerasConMateria(app.datos, entrada.codigo).length > 1;
+  const conMateria = L.carrerasConMateria(app.datos, entrada.codigo);
+  const compartida = conMateria.length > 1;
   const tambien = L.bolsaDeEntrada(ctx, car, entrada); // además llena una bolsa en esta carrera
 
   let pie;
@@ -58,7 +61,7 @@ function tarjetaMateria(app, car, entrada) {
       data-materia="${esc(entrada.codigo)}" aria-label="${esc(`${entrada.codigo} ${cat?.nombre}: ${ETIQUETA_ESTADO[estado]}`)}">
     <span class="t-fila"><span class="t-codigo">${esc(L.codigosDeEntrada(entrada).join(' / '))}</span><span class="t-cr">${cat?.creditos ?? 0}</span></span>
     <span class="t-nombre">${esc(cat?.nombre ?? entrada.codigo)}</span>
-    <span class="t-fila"><span class="t-pie">${esc(pie)}</span>${compartida ? '<span class="t-ambas" title="Cuenta en las dos carreras">IELC+ISIS</span>' : ''}</span>
+    <span class="t-fila"><span class="t-pie">${esc(pie)}</span>${compartida ? `<span class="t-ambas" title="Cuenta en ${esc(siglas(conMateria))}">${esc(siglas(conMateria, '+'))}</span>` : ''}</span>
   </button>`;
 }
 
@@ -73,7 +76,7 @@ function tarjetaBolsa(car, info, clave) {
 }
 
 export function render(app) {
-  const car = app.datos.carreras[app.ui.carrera] ?? app.datos.carreras.ielc;
+  const car = app.datos.carreras[app.ui.carrera] ?? Object.values(app.datos.carreras)[0];
   const prog = L.progreso(app.ctx(false), car);
   const pct = Math.round((100 * prog.aprobados) / prog.total);
 

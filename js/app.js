@@ -27,7 +27,7 @@ const ACCIONES = Object.assign(
 const app = {
   datos: null,
   avance: almacen.cargar(),
-  ui: { carrera: 'ielc', filtro: 'ambas', contarCurso: true, ...almacen.cargarUI() },
+  ui: { carrera: null, filtro: 'ambas', contarCurso: true, ...almacen.cargarUI() },
   hojaActual: null, // función que vuelve a dibujar la hoja abierta (si hay una)
 
   // Contexto para js/logica.js. contarCurso: tratar "en curso" como aprobada.
@@ -137,8 +137,25 @@ window.addEventListener('storage', (ev) => {
 });
 
 // ---------- Arranque ----------
+// Temporal hasta el selector de programa (fase B): ?carreras=isis o ?carreras=ielc,isis
+// deja probar la app con otras carreras sin tocar mis datos guardados.
+function carrerasPedidas() {
+  const p = new URLSearchParams(location.search).get('carreras');
+  return p ? p.split(',').map((s) => s.trim()).filter(Boolean) : undefined;
+}
+
+// Ajusta lo que depende de qué carreras cargué: carrera elegida, filtro y el subtítulo
+function ajustarACarreras() {
+  const ids = Object.keys(app.datos.carreras);
+  if (!ids.includes(app.ui.carrera)) app.ui.carrera = ids[0];
+  if (app.ui.filtro !== 'ambas' && !ids.includes(app.ui.filtro)) app.ui.filtro = 'ambas';
+  const nombres = Object.values(app.datos.carreras).map((c) => c.nombreCorto ?? c.nombre);
+  document.querySelector('.encabezado .sub').textContent = nombres.join(' + ');
+}
+
 try {
-  app.datos = await cargarDatos();
+  app.datos = await cargarDatos(carrerasPedidas());
+  ajustarACarreras();
   app.render();
 } catch (e) {
   console.error(e);

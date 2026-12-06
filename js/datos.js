@@ -6,17 +6,21 @@ async function leer(ruta) {
   return res.json();
 }
 
-export async function cargarDatos() {
-  const [materias, equivalencias, ielc, isis] = await Promise.all([
+// Mientras no exista el selector de programa (fase B), estas son las carreras de siempre
+export const CARRERAS_POR_DEFECTO = ['ielc', 'isis'];
+
+// Carga solo las carreras pedidas (una o dos). El orden importa: la primera es la principal.
+export async function cargarDatos(ids = CARRERAS_POR_DEFECTO) {
+  if (!ids.length || ids.some((id) => !/^[a-z]+$/.test(id))) throw new Error(`Carreras inválidas: ${ids.join(', ')}`);
+  const [materias, equivalencias, ...lista] = await Promise.all([
     leer('data/materias.json'),
     leer('data/equivalencias.json'),
-    leer('data/carreras/ielc.json'),
-    leer('data/carreras/isis.json'),
+    ...ids.map((id) => leer(`data/carreras/${id}.json`)),
   ]);
   return {
     catalogo: materias.materias,
     equivalencias: equivalencias.equivalencias,
     externos: equivalencias.codigosExternos,
-    carreras: { ielc, isis },
+    carreras: Object.fromEntries(lista.map((car) => [car.id, car])),
   };
 }

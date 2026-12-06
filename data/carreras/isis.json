@@ -2,6 +2,7 @@
   "id": "isis",
   "nombre": "Ingeniería de Sistemas y Computación",
   "sigla": "ISIS",
+  "nombreCorto": "Sistemas",
   "version": "Plan de estudios sugerido a partir de 2026-20 (iniciando en Pre-Cálculo)",
   "rol": "segunda",
   "creditosTotales": 134,

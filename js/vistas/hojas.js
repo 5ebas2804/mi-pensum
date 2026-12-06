@@ -1,7 +1,7 @@
 // Hojas inferiores: detalle de materia (marcar estado y nota), detalle de bolsa y agregar materia.
 
 import * as L from '../logica.js';
-import { esc, abrirHoja, cerrarHoja, aviso, formatoNota, ETIQUETA_ESTADO, ETIQUETA_DISPONIBILIDAD, barra } from '../ui.js';
+import { esc, abrirHoja, cerrarHoja, aviso, formatoNota, ETIQUETA_ESTADO, ETIQUETA_DISPONIBILIDAD, barra, siglas } from '../ui.js';
 
 const CODIGO_VALIDO = /^[A-Z0-9-]{2,20}$/;
 
@@ -31,14 +31,15 @@ export function selectBolsa(carrera, actual, entrada = null) {
 }
 
 // Atajo "Cuenta como CLE": marca CLE en las carreras donde la materia no es un cupo del pénsum.
-// Los créditos de libre elección son los mismos para las dos carreras.
+// En un doble programa los créditos de libre elección son los mismos para las dos carreras.
 function casillaCLE(datos, carreras, registro) {
-  const ids = carreras.filter((car) => car.bolsas.some((b) => b.id === 'CLE')).map((car) => car.id);
+  const conCLE = carreras.filter((car) => car.bolsas.some((b) => b.id === 'CLE'));
+  const ids = conCLE.map((car) => car.id);
   if (!ids.length) return '';
   const marcada = ids.some((id) => registro?.bolsas?.[id] === 'CLE');
   return `<label class="interruptor">
       <input type="checkbox" data-cambio="marcar-cle" data-carreras="${esc(ids.join(','))}" ${marcada ? 'checked' : ''}>
-      <span>${ids.length > 1 ? 'Cuenta como CLE (libre elección) en las dos carreras' : `Cuenta como CLE (libre elección) en ${esc(datos.carreras[ids[0]].sigla)}`}</span>
+      <span>Cuenta como CLE (libre elección)${Object.keys(datos.carreras).length > 1 ? ` en ${esc(siglas(conCLE))}` : ''}</span>
     </label>`;
 }
 
@@ -81,7 +82,7 @@ function htmlMateria(app, codigoClic) {
   // --- Datos básicos ---
   const chips = [`${creditos} créditos`];
   if (cat?.laboratorio) chips.push(`Lab ${cat.laboratorio}`);
-  if (carreras.length > 1) chips.push('Cuenta en ambas carreras');
+  if (carreras.length > 1) chips.push(`Cuenta en ${siglas(carreras)}`);
   const ubicacion = carreras
     .map((car) => {
       const e = L.entradaDe(car, codigoClic);
@@ -277,7 +278,7 @@ function htmlBolsa(app, carreraId, bolsaId) {
   const sems = Object.keys(b.porSemestre).join(', ');
   const v = b.id === 'CLE' ? L.verificadorCLE(ctx) : null;
   const verificador = v
-    ? `<p class="${v.completo ? 'ok' : 'ayuda'}">${v.completo ? '✓ ' : ''}Libre elección (las dos carreras): ${v.aprobados} de ${v.requeridos} créditos${v.curso ? ` · ${v.curso} en curso` : ''}. Revísalo en Avance.</p>`
+    ? `<p class="${v.completo ? 'ok' : 'ayuda'}">${v.completo ? '✓ ' : ''}Libre elección compartida (${esc(siglas(Object.values(app.datos.carreras)))}): ${v.aprobados} de ${v.requeridos} créditos${v.curso ? ` · ${v.curso} en curso` : ''}. Revísalo en Avance.</p>`
     : '';
   const lista = p.asignadas.length
     ? p.asignadas
@@ -368,7 +369,9 @@ function abrirEquivalencia(app, materia, opcion) {
     <p class="ayuda">${esc(eq.nota ?? '')}</p>
     <form class="formulario" data-form="guardar-equivalencia" data-materia="${esc(materia)}" data-opcion="${opcion}">
       ${campos}
-      <p class="ayuda">Se guardan como vistas (con sus créditos reales, para el promedio) y ${esc(materia)} queda cumplida en las dos carreras.</p>
+      <p class="ayuda">Se guardan como vistas (con sus créditos reales, para el promedio) y ${esc(materia)} queda cumplida${
+        L.carrerasConMateria(app.datos, materia).length ? ` en ${esc(siglas(L.carrerasConMateria(app.datos, materia)))}` : ''
+      }.</p>
       <p class="error-form" role="alert"></p>
       <button class="boton primario" type="submit">Guardar</button>
     </form>

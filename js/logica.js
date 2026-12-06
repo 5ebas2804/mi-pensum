@@ -290,15 +290,22 @@ export function progreso(ctx, carrera) {
   };
 }
 
-// Verificador de libre elección (CLE). Según la auditoría oficial son 6 créditos en total y los
-// MISMOS cursos sirven para las dos carreras. Cuenta cada materia una sola vez, con sus créditos
-// reales, si en alguna carrera la marqué como CLE (deportes, idiomas, una IELE que en ISIS es libre…).
+// Bolsas de una materia, solo en las carreras cargadas: si cambio de programa, las asignaciones
+// a carreras que ya no estudio se conservan en mis datos pero no cuentan.
+function bolsasActivas(ctx, codigo) {
+  return Object.entries(ctx.avance.materias[codigo].bolsas ?? {}).filter(([car, id]) => id && ctx.datos.carreras[car]);
+}
+
+// Verificador de libre elección (CLE) compartido en un doble programa. Según la auditoría oficial
+// son 6 créditos en total y los MISMOS cursos sirven para las dos carreras. Cuenta cada materia una
+// sola vez, con sus créditos reales, si en alguna carrera la marqué como CLE.
+// Con una sola carrera (o si solo una tiene CLE) no aplica: devuelve null y basta la bolsa normal.
 export const CLE_CREDITOS = 6;
 
 export function verificadorCLE(ctx) {
-  const materias = Object.keys(ctx.avance.materias).filter((c) =>
-    Object.values(ctx.avance.materias[c].bolsas ?? {}).includes('CLE')
-  );
+  const conCLE = Object.values(ctx.datos.carreras).filter((car) => car.bolsas.some((b) => b.id === 'CLE'));
+  if (conCLE.length < 2) return null;
+  const materias = Object.keys(ctx.avance.materias).filter((c) => bolsasActivas(ctx, c).some(([, id]) => id === 'CLE'));
   let aprobados = 0;
   let curso = 0;
   for (const c of materias) {
@@ -341,8 +348,7 @@ export function sinAsignar(ctx) {
     for (const car of Object.values(ctx.datos.carreras)) {
       if (car.reglas.some((r) => r.tipo === 'bloque' && r.de.includes(c))) return false;
     }
-    const bolsas = ctx.avance.materias[c].bolsas ?? {};
-    return !Object.values(bolsas).some(Boolean);
+    return !bolsasActivas(ctx, c).length;
   });
 }
 

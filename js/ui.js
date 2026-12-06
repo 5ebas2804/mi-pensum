@@ -20,6 +20,9 @@ export const ETIQUETA_DISPONIBILIDAD = {
   bloqueada: 'Bloqueada',
 };
 
+// "IELC y ISIS" / "IELC" a partir de una lista de carreras
+export const siglas = (carreras, union = ' y ') => carreras.map((c) => c.sigla).join(union);
+
 // Barra de progreso: segmentos [{ valor, clase }] sobre un total
 export function barra(total, segmentos, etiqueta = '') {
   const partes = segmentos
