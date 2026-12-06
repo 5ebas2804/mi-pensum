@@ -261,3 +261,16 @@ test('IELC iniciando con Cálculo: sin Pre-Cálculo, CLE de 6 y todo corrido un 
   for (const m of car.materias)
     assert.deepEqual(m.requisitos, pc.materias.find((x) => x.codigo === m.codigo).requisitos, m.codigo);
 });
+
+test('ISIS iniciando con Cálculo: sin Pre-Cálculo, Cálculo sin requisitos y dos Electivas en Ciencias', () => {
+  const car = P.resolverCarrera(leer('data/carreras/isis.json'), 'calculo');
+  const m = (c) => car.materias.find((x) => x.codigo === c);
+  assert.equal(m('MATE-1201'), undefined);
+  assert.equal(m('MATE-1203').semestre, 1);
+  assert.deepEqual(m('MATE-1203').requisitos, []);
+  assert.equal(m('MATE-1214').semestre, 2);
+  assert.deepEqual(car.bolsas.find((b) => b.id === 'ECIENCIAS').porSemestre, { 2: 3, 3: 3 });
+  // Tal cual el PDF: ISIS-1107 sigue pidiendo MATE-1201 (duda anotada en la nota)
+  assert.deepEqual(m('ISIS-1107').requisitos, [[{ c: 'ISIS-1221' }], [{ c: 'MATE-1201' }]]);
+  assert.match(m('ISIS-1107').nota, /por confirmar/);
+});

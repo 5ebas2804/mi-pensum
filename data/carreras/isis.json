@@ -6,7 +6,21 @@
   "variantes": [
     { "id": "precalculo", "nombre": "Iniciando con Pre-Cálculo",
       "version": "Plan de estudios sugerido a partir de 2026-20 (iniciando en Pre-Cálculo)",
-      "fuente": "plan-de-estudios-disc-202620-iniciando-precalculo-color.pdf" }
+      "fuente": "plan-de-estudios-disc-202620-iniciando-precalculo-color.pdf" },
+    { "id": "calculo", "nombre": "Iniciando con Cálculo",
+      "version": "Plan de estudios sugerido a partir de 2026-20 (iniciando en Cálculo Diferencial)",
+      "fuente": "plan-de-estudios-disc-202620-iniciando-calculodif.pdf",
+      "quitar": ["MATE-1201"],
+      "cambiar": {
+        "MATE-1203": { "semestre": 1, "requisitos": [] },
+        "MATE-1214": { "semestre": 2 },
+        "ISIS-1107": { "nota": "En el PDF iniciando con Cálculo esta materia sigue pidiendo MATE-1201 (Pre-Cálculo), que no está en esa versión del plan. Se dejó tal cual dice el PDF; por confirmar con la coordinación cómo se cumple si se entra directo a Cálculo." },
+        "ISIS-1225": { "nota": "En el PDF iniciando con Cálculo esta materia sigue pidiendo MATE-1201 (Pre-Cálculo), que no está en esa versión del plan. Se dejó tal cual dice el PDF; por confirmar con la coordinación cómo se cumple si se entra directo a Cálculo." }
+      },
+      "bolsas": {
+        "ECIENCIAS": { "creditos": 6, "porSemestre": { "2": 3, "3": 3 },
+          "nota": "En esta versión hay dos cupos de Electiva en Ciencias (segundo y tercer semestre)." }
+      } }
   ],
   "creditosTotales": 134,
   "creditosPorSemestre": { "1": 15, "2": 18, "3": 18, "4": 18, "5": 17, "6": 18, "7": 16, "8": 14 },

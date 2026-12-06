@@ -324,6 +324,110 @@ _Plan de estudios sugerido a partir de 2026-20 (iniciando en Pre-Cálculo)_
 - **IDIOMAS**: Requisito de idiomas para grado.
 - **GRADO-OTROS**: La hoja también pide Saber Pro, Internacionalización y Documento de Biblioteca.
 
+## Ingeniería de Sistemas y Computación (ISIS) · Iniciando con Cálculo — 134 créditos
+
+_Plan de estudios sugerido a partir de 2026-20 (iniciando en Cálculo Diferencial)_
+
+### Semestre 1 — PDF: 15 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| ISIS-1001 | Introducción a la Ingeniería de Sistemas | 3 | — | Proyectos |
+| ISIS-1221 | Introducción a la Programación | 3 | — | Programación y Software |
+| CCOM-1000 | Pensar, Comunicar y Colaborar | 3 | — | Fundamentos de Ingeniería y Ciencias - Educación General |
+| MATE-1203 | Cálculo Diferencial | 3 | — | Fundamentos de Ingeniería y Ciencias - Educación General |
+| _CBU_ | Ciclo Básico Uniandino (bolsa) | 3 | — | Fundamentos de Ingeniería y Ciencias - Educación General |
+
+### Semestre 2 — PDF: 18 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| ISIS-1107 | Fundamentos Matemáticos para Computación | 3 | ISIS-1221 y MATE-1201 | Ciencias de la Computación |
+| ISIS-1225 | Estructuras de Datos y Algoritmos | 3 | ISIS-1221 y MATE-1201 | Programación y Software |
+| MATE-1214 | Cálculo Integral con Ecuaciones Diferenciales | 3 | MATE-1203 | Fundamentos de Ingeniería y Ciencias - Educación General |
+| _CBU_ | Ciclo Básico Uniandino (bolsa) | 6 | — | Fundamentos de Ingeniería y Ciencias - Educación General |
+| _ECIENCIAS_ | Electiva en Ciencias (bolsa) | 3 | — | Fundamentos de Ingeniería y Ciencias - Educación General |
+
+### Semestre 3 — PDF: 18 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| ISIS-1226 | Diseño y Programación Orientada a Objetos | 3 | ISIS-1225 | Programación y Software |
+| ISIS-1511 | Fundamentos de Bases de Datos | 3 | ISIS-1225 y ESCR-1102 | Datos |
+| ISIS-1611 | Inteligencia Artificial | 3 | ISIS-1225 y MATE-1203 y CCOM-1000* | Inteligencia Artificial |
+| FISI-1418 | Física A (Electromagnetismo) | 3 | MATE-1203 | Fundamentos de Ingeniería y Ciencias - Educación General |
+| MATE-1105 | Álgebra Lineal | 3 | MATE-1203 | Fundamentos de Ingeniería y Ciencias - Educación General |
+| RLEC | Requisito de Lectura en Inglés | 0 | — | Fundamentos de Ingeniería y Ciencias - Educación General |
+| _ECIENCIAS_ | Electiva en Ciencias (bolsa) | 3 | — | Fundamentos de Ingeniería y Ciencias - Educación General |
+
+### Semestre 4 — PDF: 18 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| ISIS-2111 | Elementos Esenciales de Lenguajes de Programación | 3 | ISIS-1107 y ISIS-1226 | Ciencias de la Computación |
+| ISIS-2211 | Ingeniería de Software Moderna | 3 | ISIS-1226 y (ISIS-1511 o ISIS-2304) | Programación y Software |
+| ISIS-1311 | Tecnologías e Infraestructura de Cómputo | 3 | ISIS-1226 | Infraestructura |
+| IIND-2401 | Análisis de Decisión de Inversión | 3 | MATE-1203 y ISIS-1001 | Complemento de Ingeniería |
+| MATE-1207 | Cálculo Vectorial | 3 | MATE-1214 y MATE-1105 | Fundamentos de Ingeniería y Ciencias - Educación General |
+| IIND-2106 | Probabilidad y Estadística | 3 | MATE-1214 y MATE-1105 | Fundamentos de Ingeniería y Ciencias - Educación General |
+
+### Semestre 5 — PDF: 17 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| ISIS-2212 | Arquitecturas de Software Robustas | 3 | (ISIS-2211 o ISIS-2603) y (ISIS-1511 o ISIS-2304) | Programación y Software |
+| ISIS-2311 | Redes y Servicios de Comunicaciones | 3 | (ISIS-1311 o ISIS-1304) y ISIS-1225 | Infraestructura |
+| ISIS-2411 | Ingeniería de Negocios Digitales | 3 | ISIS-1221 y IIND-2401 | Negocios Digitales |
+| ISIS-2611 | Aprendizaje de Máquina | 3 | (ISIS-1511 o ISIS-2304) y IIND-2106 y RLEC* | Inteligencia Artificial |
+| FISI-B ⚠️ | Física B (Física para Computación Cuántica) | 3 | FISI-1418 y MATE-1105 | Fundamentos de Ingeniería y Ciencias - Educación General |
+| _EING_ | Electiva de Ingeniería (bolsa) | 2 | — | Complemento de Ingeniería |
+
+### Semestre 6 — PDF: 18 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| ISIS-2011 | Productos Digitales Innovadores | 3 | (ISIS-2211 o ISIS-2603) y (ISIS-2411 o ISIS-2403) | Proyectos |
+| ISIS-2112 | Diseño de Algoritmos | 3 | ISIS-1107 y ISIS-1226 y IIND-2106 | Ciencias de la Computación |
+| ISIS-2213 | Diseño de Aplicaciones Complejas | 3 | (ISIS-2212 o ISIS-2503) y (ISIS-2311 o ISIS-3204) | Programación y Software |
+| ISIS-2214 | Tecnologías Emergentes | 3 | ISIS-2212 y CCOM-1000 y RLEC | Programación y Software |
+| ISIS-3311 | Ciberseguridad | 3 | (ISIS-2311 o ISIS-3204) y (ISIS-1511 o ISIS-2304) y (ISIS-2212 o ISIS-2503) y ESCR-1102 y RLEC | Infraestructura |
+| DERE-1300 | Constitución y Democracia | 3 | — | Fundamentos de Ingeniería y Ciencias - Educación General |
+
+### Semestre 7 — PDF: 16 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| ISIS-3211 | Fábricas de Software Globales | 3 | ISIS-2213 y ISIS-3311 y ESCR-1102 y RLEC | Programación y Software |
+| _CBU_ | Ciclo Básico Uniandino (bolsa) | 6 | — | Fundamentos de Ingeniería y Ciencias - Educación General |
+| _EP_ | Electivas Profesionales (bolsa) | 4 | — | Electivas Profesionales |
+| _CLE_ | Créditos de Libre Elección (bolsa) | 3 | — | Fundamentos de Ingeniería y Ciencias - Educación General |
+
+### Semestre 8 — PDF: 14 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| ISIS-3007 | Proyecto de Grado | 3 | ISIS-2611 y (ISIS-2213 o ISIS-2503) y (ISIS-2011 o ISIS-2007) y (FISI-B o FISI-1528) y @NIVEL-1-2 | Proyectos |
+| REQ-IDIOMAS ⚠️ | Requisito de Idiomas (segundo idioma para grado) | 0 | — | Fundamentos de Ingeniería y Ciencias - Educación General |
+| _EP_ | Electivas Profesionales (bolsa) | 8 | — | Electivas Profesionales |
+| _CLE_ | Créditos de Libre Elección (bolsa) | 3 | — | Fundamentos de Ingeniería y Ciencias - Educación General |
+
+### Bolsas de créditos
+
+- **Ciclo Básico Uniandino** (CBU): 15 cr — Uno de los CBU debe ser CBU Colombia: es obligatorio para todos los estudiantes de la Universidad.
+- **Electiva en Ciencias** (ECIENCIAS): 6 cr — En esta versión hay dos cupos de Electiva en Ciencias (segundo y tercer semestre).
+- **Electiva de Ingeniería** (EING): 2 cr
+- **Electivas Profesionales** (EP): 12 cr — Seis cupos de 2 créditos en el PDF (2 en séptimo, 4 en octavo). Las materias de nivel 4 tienen como prerrequisito ISIS-2011 o ISIS-2007; revisar la oferta de cursos.
+- **Créditos de Libre Elección** (CLE): 6 cr
+
+### Reglas especiales
+
+- **NIVEL-1-2**: Para inscribir Proyecto de Grado hay que haber aprobado todas las materias obligatorias de nivel 1 y 2 (XXXX-1YYY y XXXX-2YYY) de este pénsum.
+- **SEMESTRES-6-8**: Todas las materias ISIS de los semestres 6, 7 y 8 tienen como prerrequisito Lectura en Inglés y Pensar, Comunicar y Colaborar.
+- **FISICA**: Bloque de física (6 créditos): se cumple con dos materias distintas entre Física A, Física B, Física I y Física II. Por ejemplo A+B, I+II, I+A o I+B. Esta homologación solo existe en Sistemas.
+- **NIVEL-4**: Materias de nivel 4: tienen como prerrequisito ISIS-2011 o ISIS-2007. Los requisitos adicionales se revisan en la oferta de cursos.
+- **IDIOMAS**: Requisito de idiomas para grado.
+- **GRADO-OTROS**: La hoja también pide Saber Pro, Internacionalización y Documento de Biblioteca.
+
 ## IELC + ISIS: materias en los dos pénsum (10)
 
 - **MATE-1201** Pre-Cálculo — IELC sem 1, ISIS sem 1
