@@ -1,6 +1,6 @@
 // Carga los JSON del pénsum (data/). Rutas relativas: en GitHub Pages la app vive en /<repo>/.
 
-import { PROGRAMA_POR_DEFECTO, normalizar, resolverCarrera } from './programa.js';
+import { PROGRAMA_POR_DEFECTO, normalizar, resolverCarrera, parejaEnIndice, aplicarPareja } from './programa.js';
 
 async function leer(ruta) {
   const res = await fetch(ruta);
@@ -8,12 +8,14 @@ async function leer(ruta) {
   return res.json();
 }
 
-// Lista de carreras disponibles (data/carreras/index.json)
+// Índice (data/carreras/index.json): { carreras: [...], dobles: [...] }
 export async function cargarIndice() {
-  return (await leer('data/carreras/index.json')).carreras;
+  const indice = await leer('data/carreras/index.json');
+  return { carreras: indice.carreras, dobles: indice.dobles ?? [] };
 }
 
 // Versiones (variantes) de una carrera, para ofrecerlas al escoger el programa: [{ id, nombre }]
+// indice: la lista de carreras (cargarIndice().carreras)
 export async function cargarVariantes(indice, id) {
   const info = indice.find((x) => x.id === id);
   if (!info) throw new Error(`La carrera "${id}" no está en data/carreras/index.json`);
@@ -22,13 +24,14 @@ export async function cargarVariantes(indice, id) {
 
 // Carga solo las carreras del programa, cada una en su versión (variante).
 // programa: [{ id, variante }] o ['isis']. El orden importa: la primera es la principal.
-// indice: opcional, si ya lo tengo cargado (así no lo pido dos veces).
+// indiceYa: opcional, lo que devolvió cargarIndice() (así no lo pido dos veces).
+// Si son dos carreras y la pareja tiene archivo en data/dobles/, también lo carga y aplica.
 export async function cargarDatos(programa = PROGRAMA_POR_DEFECTO.carreras, indiceYa = null) {
   const pedidas = programa.map(normalizar);
   if (!pedidas.length || pedidas.some((c) => !/^[a-z]+$/.test(c.id)))
     throw new Error(`Carreras inválidas: ${pedidas.map((c) => c.id).join(', ')}`);
 
-  const [materias, equivalencias, indice] = await Promise.all([
+  const [materias, equivalencias, { carreras: indice, dobles }] = await Promise.all([
     leer('data/materias.json'),
     leer('data/equivalencias.json'),
     indiceYa ?? cargarIndice(),
@@ -38,14 +41,20 @@ export async function cargarDatos(programa = PROGRAMA_POR_DEFECTO.carreras, indi
     if (!info) throw new Error(`La carrera "${c.id}" no está en data/carreras/index.json`);
     return info.archivo;
   });
-  const bases = await Promise.all(archivos.map(leer));
-  const carreras = bases.map((base, i) => resolverCarrera(base, pedidas[i].variante));
+  // La pareja solo se busca en el índice (nunca "a ver si existe"): sin internet, pedir un
+  // archivo que no existe haría fallar toda la carga.
+  const infoPareja = pedidas.length === 2 ? parejaEnIndice(dobles, pedidas[0].id, pedidas[1].id) : null;
+  const [pareja, ...bases] = await Promise.all([infoPareja ? leer(infoPareja.archivo) : null, ...archivos.map(leer)]);
+  const resueltas = Object.fromEntries(bases.map((base, i) => [base.id, resolverCarrera(base, pedidas[i].variante)]));
+  // Object.fromEntries conserva el orden: la primera sigue siendo la principal
+  const carreras = aplicarPareja(resueltas, pareja);
 
   return {
     catalogo: materias.materias,
     equivalencias: equivalencias.equivalencias,
     externos: equivalencias.codigosExternos,
     indice,
-    carreras: Object.fromEntries(carreras.map((car) => [car.id, car])),
+    pareja, // excepciones del doble programa (null si no hay o si es una sola carrera)
+    carreras,
   };
 }

@@ -13,6 +13,7 @@ const datos = {
   equivalencias: eq.equivalencias,
   externos: eq.codigosExternos,
   carreras: { ielc: leer('data/carreras/ielc.json'), isis: leer('data/carreras/isis.json') },
+  pareja: leer('data/dobles/ielc+isis.json'), // los 6 créditos de CLE compartidos
 };
 const { ielc, isis } = datos.carreras;
 

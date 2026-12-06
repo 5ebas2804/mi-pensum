@@ -60,37 +60,61 @@ function mezclarPorId(lista, cambios = {}) {
   return salida;
 }
 
-// Arma la carrera de una variante. Si la variante no existe, usa la primera (la de por defecto),
-// para que un dato viejo o mal escrito nunca deje la app sin abrir.
-//
-// Cambios que puede traer una variante (todos opcionales):
+// Cambios que puede traer una variante o un archivo de pareja (todos opcionales):
 //   version, fuente, creditosTotales, creditosPorSemestre (reemplazan)
 //   quitar:  ["MATE-1201"]                        materias que no están en esta versión
 //   cambiar: { "MATE-1203": { "semestre": 1 } }   campos de una materia que cambian
 //   agregar: [ { codigo, semestre, area, ... } ]  materias que solo están en esta versión
 //   bolsas, reglas: { ID: cambios | null }        ver mezclarPorId
+export const CAMPOS_DE_CAMBIO = ['version', 'fuente', 'creditosTotales', 'creditosPorSemestre', 'quitar', 'cambiar', 'agregar', 'bolsas', 'reglas'];
+
+// Devuelve una copia de la carrera con los cambios aplicados (la original no se toca).
+// "donde" solo sirve para el mensaje de error.
+export function aplicarCambios(carrera, cambios, donde) {
+  const car = structuredClone(carrera);
+  for (const campo of ['version', 'fuente', 'creditosTotales', 'creditosPorSemestre'])
+    if (cambios[campo] !== undefined) car[campo] = structuredClone(cambios[campo]);
+
+  const quitar = new Set(cambios.quitar ?? []);
+  car.materias = car.materias.filter((m) => !quitar.has(m.codigo));
+  for (const [codigo, cambio] of Object.entries(cambios.cambiar ?? {})) {
+    const m = car.materias.find((x) => x.codigo === codigo);
+    if (!m) throw new Error(`${donde}: no puedo cambiar ${codigo}, no está en la carrera.`);
+    Object.assign(m, structuredClone(cambio));
+  }
+  car.materias.push(...structuredClone(cambios.agregar ?? []));
+  car.bolsas = mezclarPorId(car.bolsas, cambios.bolsas);
+  car.reglas = mezclarPorId(car.reglas, cambios.reglas);
+  return car;
+}
+
+// Arma la carrera de una variante. Si la variante no existe, usa la primera (la de por defecto),
+// para que un dato viejo o mal escrito nunca deje la app sin abrir.
 export function resolverCarrera(base, varianteId) {
   const variantes = base.variantes ?? [];
   const v = variantes.find((x) => x.id === varianteId) ?? variantes[0] ?? null;
-  const car = structuredClone(base);
+  const car = v ? aplicarCambios(base, v, `${base.sigla} (${v.id})`) : structuredClone(base);
   car.variantes = variantes.map((x) => ({ id: x.id, nombre: x.nombre }));
   car.variante = v ? { id: v.id, nombre: v.nombre } : null;
-  if (!v) return car;
-
-  for (const campo of ['version', 'fuente', 'creditosTotales', 'creditosPorSemestre'])
-    if (v[campo] !== undefined) car[campo] = structuredClone(v[campo]);
-
-  const quitar = new Set(v.quitar ?? []);
-  car.materias = car.materias.filter((m) => !quitar.has(m.codigo));
-  for (const [codigo, cambios] of Object.entries(v.cambiar ?? {})) {
-    const m = car.materias.find((x) => x.codigo === codigo);
-    if (!m) throw new Error(`${base.sigla} (${v.id}): no puedo cambiar ${codigo}, no está en la carrera.`);
-    Object.assign(m, structuredClone(cambios));
-  }
-  car.materias.push(...structuredClone(v.agregar ?? []));
-  car.bolsas = mezclarPorId(car.bolsas, v.bolsas);
-  car.reglas = mezclarPorId(car.reglas, v.reglas);
   return car;
+}
+
+// ---------- Excepciones por pareja (data/dobles/<a>+<b>.json) ----------
+// Un doble programa puede tener reglas propias: créditos compartidos entre las dos carreras
+// ("compartidas", como los 6 de CLE de IELC + ISIS) y cambios a cada carrera ("cambios", mismo
+// formato que una variante), que se aplican DESPUÉS de la variante. Sin archivo, nada cambia.
+
+// Archivo de la pareja, si existe en el índice ({ id, archivo }) o null
+export const parejaEnIndice = (dobles, a, b) => (dobles ?? []).find((d) => d.id === clavePareja(a, b)) ?? null;
+
+// Aplica los cambios de la pareja a cada carrera: { ielc: car, isis: car } → copia con los cambios
+export function aplicarPareja(carreras, pareja) {
+  const salida = { ...carreras };
+  for (const [id, cambios] of Object.entries(pareja?.cambios ?? {})) {
+    if (!salida[id]) throw new Error(`Pareja ${pareja.id}: trae cambios para "${id}", que no está en la pareja.`);
+    salida[id] = aplicarCambios(salida[id], cambios, `Pareja ${pareja.id} → ${salida[id].sigla}`);
+  }
+  return salida;
 }
 
 // ---------- Elegir el programa (pantalla de primera vez y "Cambiar programa") ----------

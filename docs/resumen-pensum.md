@@ -237,6 +237,13 @@ _Plan de estudios sugerido a partir de 2026-20 (iniciando en Pre-Cálculo)_
 | IIND-2401 Análisis de Decisión de Inversión | MATE-1203 | MATE-1203 y ISIS-1001 |
 
 
+## Excepciones por pareja (data/dobles/)
+
+### Doble programa Electrónica + Sistemas (ielc+isis)
+
+- **Libre elección (CLE)** compartida: 6 cr en total, los mismos cursos para las dos — Según la auditoría del doble programa: 6 créditos de libre elección en total, y los mismos cursos sirven para las dos carreras.
+
+
 ## Equivalencias
 
 - **CCOM-1000** se cumple con: ESCR-1101 + ESCR-1102

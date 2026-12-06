@@ -3,5 +3,9 @@
   "carreras": [
     { "id": "ielc", "nombre": "Ingeniería Electrónica", "nombreCorto": "Electrónica", "sigla": "IELC", "archivo": "data/carreras/ielc.json" },
     { "id": "isis", "nombre": "Ingeniería de Sistemas y Computación", "nombreCorto": "Sistemas", "sigla": "ISIS", "archivo": "data/carreras/isis.json" }
+  ],
+  "_dobles": "Parejas con excepciones propias (data/dobles/<a>+<b>.json, ids en orden alfabético). Una pareja que no esté aquí usa las reglas normales de cada carrera.",
+  "dobles": [
+    { "id": "ielc+isis", "archivo": "data/dobles/ielc+isis.json" }
   ]
 }

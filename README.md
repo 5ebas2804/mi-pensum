@@ -26,8 +26,11 @@ data/
   equivalencias.json   qué materias se pueden cumplir con otras (códigos viejos, alternos)
   carreras/
     index.json         lista de carreras disponibles (id, nombre, nombreCorto, sigla, archivo)
+                       y de parejas con excepciones ("dobles")
     ielc.json          pénsum de Electrónica: semestre, área, requisitos, bolsas, reglas y variantes
     isis.json          pénsum de Sistemas
+  dobles/
+    ielc+isis.json     excepciones del doble programa Electrónica + Sistemas (CLE compartido)
 tools/
   validar.mjs          revisa que los datos sean coherentes y genera docs/resumen-pensum.md
   iconos.py            dibuja los íconos de icons/ (python tools/iconos.py, necesita Pillow)
@@ -56,8 +59,9 @@ bolsas con los créditos que exige y cómo se reparten por semestre (`porSemestr
 - **Cuenta como**: una materia del pénsum se puede asignar además a una bolsa en una carrera (por
   ejemplo Pre-Cálculo, que en ISIS también es la Electiva en Ciencias). Cumple las dos cosas: su
   casilla del pénsum y la bolsa, que sigue exigiendo lo del PDF (Electiva en Ciencias: 3).
-- **Libre elección (CLE)**: la auditoría pide 6 créditos y los mismos cursos sirven para las dos
-  carreras. La pestaña Avance tiene un verificador que suma cada curso marcado como CLE una sola vez.
+- **Libre elección (CLE)** en IELC + ISIS: la auditoría pide 6 créditos y los mismos cursos sirven para
+  las dos carreras (regla en `data/dobles/ielc+isis.json`). La pestaña Avance tiene un verificador que
+  suma cada curso marcado como CLE una sola vez.
   En cada carrera los CLE suman al total hasta lo que dice su PDF (IELC 3, ISIS 6).
 - **Equivalencias**: CCOM-1000 se puede cumplir con ESCR-1101 + ESCR-1102 desde su hoja
   ("La cumplí con…"); `detalle` en `equivalencias.json` da el nombre y los créditos de cada curso.
@@ -83,6 +87,36 @@ una. La primera variante es la de por defecto.
 `js/programa.js` → `resolverCarrera(archivo, variante)` arma la carrera "plana" de siempre, así
 `js/logica.js` no sabe que existen variantes. En `bolsas` y `reglas`, `null` quita una y un id
 nuevo la agrega. El validador revisa cada variante por separado (`IELC·precalculo`, …).
+
+### Homologaciones: tres capas
+
+1. **Catálogo único** (`materias.json`): el mismo código es la misma materia en todas las carreras
+   y cuenta para todas sin hacer nada.
+2. **Equivalencias generales** (`equivalencias.json`): valen para cualquier carrera.
+3. **Excepciones por pareja** (`data/dobles/<a>+<b>.json`, ids en orden alfabético): solo lo que cambia
+   al estudiar esas dos carreras juntas. **Una pareja sin archivo usa las reglas normales de cada
+   carrera.** El archivo debe estar en la lista `dobles` de `index.json`: la app nunca pide un archivo
+   "a ver si existe" (sin internet, eso haría fallar la carga).
+
+```json
+{
+  "id": "ielc+isis",
+  "carreras": ["ielc", "isis"],
+  "nombre": "Doble programa Electrónica + Sistemas",
+  "compartidas": [
+    { "bolsa": "CLE", "nombre": "Libre elección (CLE)", "creditos": 6, "ejemplos": "deportes, idiomas…",
+      "nota": "6 créditos en total; los mismos cursos sirven para las dos carreras." }
+  ],
+  "cambios": {
+    "ielc": { "cambiar": { "XXXX-1000": { "area": "..." } }, "creditosTotales": 140 }
+  }
+}
+```
+
+- `compartidas`: una bolsa que las dos carreras llenan con los **mismos** cursos. Cada curso cuenta
+  una sola vez para el total compartido (la tarjeta de Avance), y además en la bolsa de cada carrera.
+- `cambios` (opcional): mismo formato que una variante, por carrera; se aplica **después** de la
+  variante. El validador vuelve a revisar cada carrera cambiada, en todas las combinaciones de variantes.
 
 ## Código de la app
 

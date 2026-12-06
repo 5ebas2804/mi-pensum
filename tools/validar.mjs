@@ -8,12 +8,14 @@
 //  3. Que los créditos por semestre y el total coincidan con lo que dice el PDF.
 //  4. Que los prerrequisitos estén en un semestre anterior (solo advierte).
 //  5. Que data/carreras/index.json coincida con los archivos de cada carrera.
+//  6. Los archivos de pareja (data/dobles/): que estén en el índice, nombren carreras que existen,
+//     su bolsa compartida exista en las dos y sus cambios se puedan aplicar.
 //  Todo lo de arriba se revisa en CADA variante (con Pre-Cálculo, con Cálculo…) ya armada.
 
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { resolverCarrera, combinaciones } from '../js/programa.js';
+import { resolverCarrera, combinaciones, clavePareja, aplicarPareja, CAMPOS_DE_CAMBIO } from '../js/programa.js';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const leer = (ruta) => JSON.parse(readFileSync(join(raiz, ruta), 'utf8'));
@@ -59,6 +61,79 @@ for (const base of bases) {
       errores.push(`[${base.sigla}·${v.id}] ${e.message}`);
     }
   }
+}
+
+// ---------- excepciones por pareja (data/dobles/) ----------
+// Cada archivo de pareja debe estar en el índice y viceversa; sus carreras deben existir; la
+// bolsa compartida debe existir en las dos carreras en TODAS sus variantes; y si trae cambios,
+// cada combinación de variantes ya cambiada se valida como una carrera más (créditos, códigos…).
+const dobles = leer('data/carreras/index.json').dobles ?? [];
+const parejasLeidas = [];
+const CAMPOS_PAREJA = ['_descripcion', 'id', 'carreras', 'nombre', 'fuente', 'nota', 'compartidas', 'cambios'];
+const CAMPOS_COMPARTIDA = ['bolsa', 'nombre', 'creditos', 'ejemplos', 'nota', 'fuente'];
+const enCarpeta = existsSync(join(raiz, 'data/dobles'))
+  ? readdirSync(join(raiz, 'data/dobles')).filter((f) => f.endsWith('.json'))
+  : [];
+for (const f of enCarpeta)
+  if (!dobles.some((d) => d.archivo === `data/dobles/${f}`)) errores.push(`[dobles] data/dobles/${f} no está en el índice ("dobles")`);
+if (new Set(dobles.map((d) => d.id)).size !== dobles.length) errores.push('[dobles] hay parejas repetidas en el índice');
+
+for (const d of dobles) {
+  const pre = `[pareja ${d.id}]`;
+  const [a, b] = String(d.id).split('+');
+  if (!a || !b || a === b || clavePareja(a, b) !== d.id) {
+    errores.push(`${pre} el id debe ser "a+b" con dos carreras distintas en orden alfabético`);
+    continue;
+  }
+  if (d.archivo !== `data/dobles/${d.id}.json`) errores.push(`${pre} el archivo debe llamarse data/dobles/${d.id}.json`);
+  const basesPar = [a, b].map((id) => bases.find((x) => x.id === id));
+  if (basesPar.some((x) => !x)) {
+    errores.push(`${pre} nombra una carrera que no está en el índice`);
+    continue;
+  }
+  let par;
+  try {
+    par = leer(d.archivo);
+  } catch {
+    errores.push(`${pre} no se pudo leer ${d.archivo}`);
+    continue;
+  }
+  if (par.id !== d.id) errores.push(`${pre} el archivo dice id "${par.id}"`);
+  if (JSON.stringify(par.carreras) !== JSON.stringify([a, b])) errores.push(`${pre} "carreras" debe ser ["${a}", "${b}"]`);
+  if (typeof par.nombre !== 'string' || !par.nombre) errores.push(`${pre} falta "nombre"`);
+  for (const k of Object.keys(par)) if (!CAMPOS_PAREJA.includes(k)) errores.push(`${pre} campo desconocido "${k}"`);
+  for (const [id, cambios] of Object.entries(par.cambios ?? {})) {
+    if (![a, b].includes(id)) errores.push(`${pre} trae cambios para "${id}", que no está en la pareja`);
+    for (const k of Object.keys(cambios)) if (!CAMPOS_DE_CAMBIO.includes(k)) errores.push(`${pre} cambios de ${id}: campo desconocido "${k}"`);
+  }
+  for (const comp of par.compartidas ?? []) {
+    for (const k of Object.keys(comp)) if (!CAMPOS_COMPARTIDA.includes(k)) errores.push(`${pre} compartida ${comp.bolsa}: campo desconocido "${k}"`);
+    if (!(Number.isInteger(comp.creditos) && comp.creditos > 0)) errores.push(`${pre} compartida ${comp.bolsa}: créditos inválidos`);
+  }
+
+  // Todas las combinaciones de variantes de las dos carreras, con los cambios de la pareja
+  for (const va of basesPar[0].variantes ?? [])
+    for (const vb of basesPar[1].variantes ?? []) {
+      const etiqueta = `${basesPar[0].sigla}·${va.id} + ${basesPar[1].sigla}·${vb.id}`;
+      let resultado;
+      try {
+        resultado = aplicarPareja({ [a]: resolverCarrera(basesPar[0], va.id), [b]: resolverCarrera(basesPar[1], vb.id) }, par);
+      } catch (e) {
+        errores.push(`${pre} ${etiqueta}: ${e.message}`);
+        continue;
+      }
+      for (const comp of par.compartidas ?? [])
+        for (const car of Object.values(resultado))
+          if (!car.bolsas.some((x) => x.id === comp.bolsa))
+            errores.push(`${pre} ${etiqueta}: la bolsa compartida ${comp.bolsa} no existe en ${car.sigla}`);
+      // Solo las carreras que la pareja cambia se validan otra vez como carreras completas
+      for (const id of Object.keys(par.cambios ?? {})) {
+        if (!resultado[id]) continue;
+        resultado[id]._etiqueta = `${resultado[id].sigla}·${resultado[id].variante.id} (en ${etiqueta})`;
+        carreras.push(resultado[id]);
+      }
+    }
+  parejasLeidas.push(par);
 }
 
 // ---------- utilidades ----------
@@ -243,6 +318,17 @@ for (const { A, B, compartidas, discrepancias } of parejas) {
   md += `\n`;
 }
 
+md += `\n## Excepciones por pareja (data/dobles/)\n\n`;
+if (!parejasLeidas.length) md += `Ninguna: cada doble programa usa las reglas normales de cada carrera.\n`;
+for (const par of parejasLeidas) {
+  md += `### ${par.nombre} (${par.id})\n\n`;
+  for (const comp of par.compartidas ?? [])
+    md += `- **${comp.nombre ?? comp.bolsa}** compartida: ${comp.creditos} cr en total, los mismos cursos para las dos${comp.nota ? ` — ${comp.nota}` : ''}\n`;
+  for (const [id, cambios] of Object.entries(par.cambios ?? {}))
+    md += `- Cambios en ${id}: ${Object.keys(cambios).join(', ')}\n`;
+  md += `\n`;
+}
+
 md += `\n## Equivalencias\n\n`;
 for (const e of equiv.equivalencias)
   md += `- **${e.materia}** se cumple con: ${e.seCumpleCon.map((o) => o.join(' + ')).join(' o ')}${e.pendiente ? ' ⚠️ pendiente' : ''}\n`;
@@ -260,6 +346,8 @@ for (const car of carreras)
   console.log(`${car._etiqueta}: ${car.materias.length} materias + ${car.bolsas.length} bolsas = ${car._total} créditos`);
 for (const { A, B, compartidas, discrepancias } of parejas)
   console.log(`${A.sigla} + ${B.sigla}: ${compartidas.length} compartidas · ${discrepancias.length} con requisitos distintos`);
+for (const par of parejasLeidas)
+  console.log(`Pareja ${par.id}: ${(par.compartidas ?? []).map((c) => `${c.bolsa} compartida ${c.creditos} cr`).join(', ') || 'sin compartidas'}${par.cambios ? ` · cambios en ${Object.keys(par.cambios).join(', ')}` : ''}`);
 if (avisos.length) console.log(`\nAvisos (${avisos.length}):\n  ` + avisos.join('\n  '));
 if (errores.length) {
   console.error(`\nERRORES (${errores.length}):\n  ` + errores.join('\n  '));

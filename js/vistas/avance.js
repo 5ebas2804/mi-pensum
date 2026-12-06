@@ -37,32 +37,30 @@ function tarjetaCarrera(app, car) {
   </section>`;
 }
 
-// Verificador de libre elección compartido (solo en doble programa): los mismos cursos para las dos
-function tarjetaCLE(app, ctx) {
-  const v = L.verificadorCLE(ctx);
-  if (!v) return '';
+// Créditos compartidos del doble programa (por ejemplo, CLE en IELC + ISIS): los mismos cursos para las dos
+function tarjetaCompartida(app, ctx, v) {
   const filas = v.materias
     .map((c) => {
       const e = L.estadoDe(ctx, c);
       const en = Object.entries(app.avance.materias[c].bolsas ?? {})
-        .filter(([, b]) => b === 'CLE')
-        .map(([id]) => app.datos.carreras[id]?.sigla ?? id);
+        .filter(([car, b]) => b === v.bolsa && app.datos.carreras[car])
+        .map(([id]) => app.datos.carreras[id].sigla);
       return `<li><button class="fila-materia" data-materia="${esc(c)}">
-        <span><b>${esc(c)}</b> ${esc(L.nombreDe(ctx, c))} <small>· CLE en ${esc(en.join(' y '))}</small></span>
+        <span><b>${esc(c)}</b> ${esc(L.nombreDe(ctx, c))} <small>· ${esc(v.bolsa)} en ${esc(en.join(' y '))}</small></span>
         <span class="pastilla est-${e}">${L.creditosDe(ctx, c)} cr · ${ETIQUETA_ESTADO[e]}</span>
       </button></li>`;
     })
     .join('');
   const faltan = Math.max(0, v.requeridos - v.aprobados - v.curso);
   return `<section class="tarjeta-info">
-    <h2>Libre elección (CLE) ${v.completo ? '<span class="pastilla est-vista">Cumplido ✓</span>' : ''}</h2>
+    <h2>${esc(v.nombre ?? v.bolsa)} ${v.completo ? '<span class="pastilla est-vista">Cumplido ✓</span>' : ''}</h2>
     ${barra(v.requeridos, [
       { valor: Math.min(v.aprobados, v.requeridos), clase: 'seg-vista' },
       { valor: Math.min(v.curso, Math.max(0, v.requeridos - v.aprobados)), clase: 'seg-curso' },
-    ], `${v.aprobados} de ${v.requeridos} créditos de libre elección`)}
+    ], `${v.aprobados} de ${v.requeridos} créditos de ${v.nombre ?? v.bolsa}`)}
     <p class="ayuda">${v.aprobados} de ${v.requeridos} créditos aprobados${v.curso ? ` · ${v.curso} en curso` : ''}${
       !v.completo && faltan ? ` · faltan ${faltan}` : ''
-    }. Son los mismos cursos para ${esc(siglas(Object.values(app.datos.carreras)))} (deportes, idiomas…). Para sumar uno, ábrelo y marca <b>Cuenta como CLE</b>.</p>
+    }. Son los mismos cursos para ${esc(siglas(Object.values(app.datos.carreras)))}${v.ejemplos ? ` (${esc(v.ejemplos)})` : ''}. Para sumar uno, ábrelo y marca <b>Cuenta como ${esc(v.bolsa)}</b>.</p>
     ${filas ? `<ul class="lista-limpia">${filas}</ul>` : ''}
   </section>`;
 }
@@ -149,7 +147,7 @@ export function render(app) {
 
     ${Object.values(app.datos.carreras).map((car) => tarjetaCarrera(app, car)).join('')}
 
-    ${tarjetaCLE(app, ctx)}
+    ${L.verificadoresCompartidos(ctx).map((v) => tarjetaCompartida(app, ctx, v)).join('')}
 
     <section class="tarjeta-info">
       <h2>Requisitos sin créditos</h2>

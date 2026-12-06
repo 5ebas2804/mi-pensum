@@ -1,0 +1,15 @@
+{
+  "_descripcion": "Excepciones del doble programa Electrónica + Sistemas: SOLO lo que cambia por estudiar las dos a la vez. Lo demás sale de cada carrera.",
+  "id": "ielc+isis",
+  "carreras": ["ielc", "isis"],
+  "nombre": "Doble programa Electrónica + Sistemas",
+  "compartidas": [
+    {
+      "bolsa": "CLE",
+      "nombre": "Libre elección (CLE)",
+      "creditos": 6,
+      "ejemplos": "deportes, idiomas…",
+      "nota": "Según la auditoría del doble programa: 6 créditos de libre elección en total, y los mismos cursos sirven para las dos carreras."
+    }
+  ]
+}

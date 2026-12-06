@@ -215,3 +215,30 @@ test('cambiar de programa y volver deja el avance EXACTAMENTE igual (no se borra
   assert.doesNotThrow(() => almacen.validarAvance(structuredClone(soloIsis)));
   assert.throws(() => P.conPrograma(original, { carreras: [] }), /1 o 2/);
 });
+
+// ---------- excepciones por pareja ----------
+
+test('aplicarPareja: cambia solo lo que dice el archivo de la pareja, después de la variante', () => {
+  const otra = { ...structuredClone(base), id: 'otra', sigla: 'OTR', variantes: [{ id: 'normal', nombre: 'Normal' }] };
+  const carreras = { prueba: P.resolverCarrera(base, 'normal'), otra: P.resolverCarrera(otra, 'normal') };
+  const pareja = {
+    id: 'otra+prueba',
+    cambios: { prueba: { cambiar: { 'BBBB-1000': { area: 'y' } }, bolsas: { CLE: { creditos: 1 } } } },
+  };
+  const r = P.aplicarPareja(carreras, pareja);
+  assert.equal(r.prueba.materias.find((m) => m.codigo === 'BBBB-1000').area, 'y');
+  assert.equal(r.prueba.bolsas.find((b) => b.id === 'CLE').creditos, 1);
+  assert.equal(r.otra, carreras.otra); // la otra carrera no se toca
+  assert.equal(carreras.prueba.bolsas.find((b) => b.id === 'CLE').creditos, 3); // ni la original
+  assert.deepEqual(Object.keys(r), ['prueba', 'otra']); // la principal sigue de primera
+  assert.deepEqual(P.aplicarPareja(carreras, null), carreras); // sin pareja: igual
+  assert.throws(() => P.aplicarPareja(carreras, { id: 'x', cambios: { nadie: {} } }), /nadie/);
+});
+
+test('parejaEnIndice: no importa el orden en que escojo las carreras', () => {
+  const dobles = [{ id: 'ielc+isis', archivo: 'data/dobles/ielc+isis.json' }];
+  assert.equal(P.parejaEnIndice(dobles, 'isis', 'ielc'), dobles[0]);
+  assert.equal(P.parejaEnIndice(dobles, 'ielc', 'isis'), dobles[0]);
+  assert.equal(P.parejaEnIndice(dobles, 'ielc', 'iele'), null); // sin archivo: reglas normales
+  assert.equal(P.parejaEnIndice(undefined, 'ielc', 'isis'), null);
+});

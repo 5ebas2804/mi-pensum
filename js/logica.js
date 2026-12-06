@@ -296,25 +296,34 @@ function bolsasActivas(ctx, codigo) {
   return Object.entries(ctx.avance.materias[codigo].bolsas ?? {}).filter(([car, id]) => id && ctx.datos.carreras[car]);
 }
 
-// Verificador de libre elección (CLE) compartido en un doble programa. Según la auditoría oficial
-// son 6 créditos en total y los MISMOS cursos sirven para las dos carreras. Cuenta cada materia una
-// sola vez, con sus créditos reales, si en alguna carrera la marqué como CLE.
-// Con una sola carrera (o si solo una tiene CLE) no aplica: devuelve null y basta la bolsa normal.
-export const CLE_CREDITOS = 6;
-
-export function verificadorCLE(ctx) {
-  const conCLE = Object.values(ctx.datos.carreras).filter((car) => car.bolsas.some((b) => b.id === 'CLE'));
-  if (conCLE.length < 2) return null;
-  const materias = Object.keys(ctx.avance.materias).filter((c) => bolsasActivas(ctx, c).some(([, id]) => id === 'CLE'));
-  let aprobados = 0;
-  let curso = 0;
-  for (const c of materias) {
-    const e = estadoDe(ctx, c);
-    if (e === 'vista') aprobados += creditosDe(ctx, c);
-    else if (e === 'curso') curso += creditosDe(ctx, c);
-  }
-  return { requeridos: CLE_CREDITOS, materias, aprobados, curso, completo: aprobados >= CLE_CREDITOS };
+// Créditos COMPARTIDOS de un doble programa (data/dobles/<a>+<b>.json → "compartidas").
+// Ejemplo: en IELC + ISIS la auditoría pide 6 créditos de libre elección EN TOTAL y los mismos
+// cursos sirven para las dos carreras. Cuenta cada materia una sola vez, con sus créditos reales,
+// si en alguna de las dos carreras la marqué en esa bolsa.
+// Sin archivo de pareja (o con una sola carrera) no hay compartidas: cada bolsa va por su lado.
+export function verificadoresCompartidos(ctx) {
+  const cargadas = Object.values(ctx.datos.carreras);
+  if (cargadas.length < 2) return [];
+  return (ctx.datos.pareja?.compartidas ?? [])
+    .filter((comp) => cargadas.every((car) => car.bolsas.some((b) => b.id === comp.bolsa)))
+    .map((comp) => {
+      const materias = Object.keys(ctx.avance.materias).filter((c) => bolsasActivas(ctx, c).some(([, id]) => id === comp.bolsa));
+      let aprobados = 0;
+      let curso = 0;
+      for (const c of materias) {
+        const e = estadoDe(ctx, c);
+        if (e === 'vista') aprobados += creditosDe(ctx, c);
+        else if (e === 'curso') curso += creditosDe(ctx, c);
+      }
+      return { ...comp, requeridos: comp.creditos, materias, aprobados, curso, completo: aprobados >= comp.creditos };
+    });
 }
+
+// El verificador compartido de una bolsa (o null si esa bolsa no se comparte en este programa)
+export const verificadorCompartido = (ctx, bolsaId) => verificadoresCompartidos(ctx).find((v) => v.bolsa === bolsaId) ?? null;
+
+// El de libre elección, el caso de IELC + ISIS
+export const verificadorCLE = (ctx) => verificadorCompartido(ctx, 'CLE');
 
 // Promedio acumulado: TODOS los intentos con nota numérica, ponderados por créditos.
 // (En Los Andes una materia perdida y luego repetida aporta las dos notas.)

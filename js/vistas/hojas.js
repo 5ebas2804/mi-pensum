@@ -276,9 +276,9 @@ function htmlBolsa(app, carreraId, bolsaId) {
   const b = p.bolsa;
   const req = p.requeridos;
   const sems = Object.keys(b.porSemestre).join(', ');
-  const v = b.id === 'CLE' ? L.verificadorCLE(ctx) : null;
+  const v = L.verificadorCompartido(ctx, b.id);
   const verificador = v
-    ? `<p class="${v.completo ? 'ok' : 'ayuda'}">${v.completo ? '✓ ' : ''}Libre elección compartida (${esc(siglas(Object.values(app.datos.carreras)))}): ${v.aprobados} de ${v.requeridos} créditos${v.curso ? ` · ${v.curso} en curso` : ''}. Revísalo en Avance.</p>`
+    ? `<p class="${v.completo ? 'ok' : 'ayuda'}">${v.completo ? '✓ ' : ''}${esc(v.nombre ?? v.bolsa)} compartida (${esc(siglas(Object.values(app.datos.carreras)))}): ${v.aprobados} de ${v.requeridos} créditos${v.curso ? ` · ${v.curso} en curso` : ''}. Revísalo en Avance.</p>`
     : '';
   const lista = p.asignadas.length
     ? p.asignadas

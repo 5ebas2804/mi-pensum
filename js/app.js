@@ -29,7 +29,7 @@ const ACCIONES = Object.assign(
 
 const app = {
   datos: null,
-  indice: null, // carreras disponibles (data/carreras/index.json)
+  indice: null, // lista de carreras disponibles (data/carreras/index.json)
   eligiendo: false, // true mientras se muestra la pantalla de escoger programa
   avance: almacen.cargar(),
   ui: { carrera: null, filtro: 'ambas', contarCurso: true, ...almacen.cargarUI() },
@@ -179,8 +179,10 @@ function errorDeCarga(e) {
 }
 
 async function arrancar() {
+  let indice;
   try {
-    app.indice = await cargarIndice();
+    indice = await cargarIndice();
+    app.indice = indice.carreras;
   } catch (e) {
     return errorDeCarga(e);
   }
@@ -192,7 +194,7 @@ async function arrancar() {
   if (perdidas.length && !carrerasPedidas())
     return elegir.mostrarPantalla(app, `Tu programa tenía una carrera que ya no está en la app (${perdidas.join(', ')}). Escógelo de nuevo: tus materias y notas siguen guardadas.`);
   try {
-    app.datos = await cargarDatos(programaACargar(), app.indice);
+    app.datos = await cargarDatos(programaACargar(), indice);
     ajustarACarreras();
     app.render();
   } catch (e) {

@@ -79,7 +79,7 @@ test('una carrera: el verificador CLE compartido no aplica y las bolsas de otra 
 });
 
 test('cargarVariantes: las versiones de una carrera para el formulario de escoger programa', async () => {
-  const indice = await cargarIndice();
+  const { carreras: indice } = await cargarIndice();
   assert.deepEqual(await cargarVariantes(indice, 'isis'), [{ id: 'precalculo', nombre: 'Iniciando con Pre-Cálculo' }]);
   await assert.rejects(cargarVariantes(indice, 'noexiste'), /no está en data\/carreras\/index.json/);
 });
@@ -89,4 +89,32 @@ test('cargarDatos: con el índice ya cargado no lo vuelve a pedir', async () => 
   pedidos.length = 0;
   await cargarDatos(['isis'], indice);
   assert.ok(!pedidos.some((r) => r.includes('index.json')));
+});
+
+test('pareja: IELC + ISIS carga data/dobles/ielc+isis.json, en cualquier orden; una sola carrera no lo pide', async () => {
+  pedidos.length = 0;
+  const datos = await cargarDatos(['isis', 'ielc']);
+  assert.equal(datos.pareja.id, 'ielc+isis');
+  assert.deepEqual(Object.keys(datos.carreras), ['isis', 'ielc']); // ISIS sigue siendo la principal
+  assert.ok(pedidos.includes('data/dobles/ielc+isis.json'));
+
+  pedidos.length = 0;
+  const sola = await cargarDatos(['ielc']);
+  assert.equal(sola.pareja, null);
+  assert.ok(!pedidos.some((r) => r.includes('dobles')));
+});
+
+test('pareja sin archivo: las dos tienen CLE, pero no hay verificador compartido (reglas normales)', async () => {
+  // Índice de mentira: las mismas dos carreras, sin la lista de dobles
+  const { carreras } = await cargarIndice();
+  pedidos.length = 0;
+  const datos = await cargarDatos(['ielc', 'isis'], { carreras, dobles: [] });
+  assert.equal(datos.pareja, null);
+  assert.ok(!pedidos.some((r) => r.includes('dobles'))); // nunca "a ver si existe"
+  const cle = { estado: 'vista', intentos: [{ nota: null }], nombre: 'Inventada', creditos: 2, bolsas: { ielc: 'CLE', isis: 'CLE' } };
+  const ctx = { datos, avance: { version: 1, materias: { 'XDEP-1000': cle } }, contarCurso: false };
+  assert.equal(L.verificadorCLE(ctx), null);
+  assert.deepEqual(L.verificadoresCompartidos(ctx), []);
+  // Cada carrera cuenta su bolsa por su lado
+  assert.equal(L.progreso(ctx, datos.carreras.isis).bolsas.find((b) => b.bolsa.id === 'CLE').aprobados, 2);
 });
