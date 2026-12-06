@@ -60,7 +60,9 @@ function tarjetaCompartida(app, ctx, v) {
     ], `${v.aprobados} de ${v.requeridos} créditos de ${v.nombre ?? v.bolsa}`)}
     <p class="ayuda">${v.aprobados} de ${v.requeridos} créditos aprobados${v.curso ? ` · ${v.curso} en curso` : ''}${
       !v.completo && faltan ? ` · faltan ${faltan}` : ''
-    }. Son los mismos cursos para ${esc(siglas(Object.values(app.datos.carreras)))}${v.ejemplos ? ` (${esc(v.ejemplos)})` : ''}. Para sumar uno, ábrelo y marca <b>Cuenta como ${esc(v.bolsa)}</b>.</p>
+    }. ${v.modo === 'suma'
+      ? `Es el total entre ${esc(siglas(Object.values(app.datos.carreras)))}: cada carrera pide su parte y un curso que pusiste en las dos cuenta una vez`
+      : `Son los mismos cursos para ${esc(siglas(Object.values(app.datos.carreras)))}`}${v.ejemplos ? ` (${esc(v.ejemplos)})` : ''}. Para sumar uno, ábrelo y marca <b>Cuenta como ${esc(v.bolsa)}</b>.</p>
     ${filas ? `<ul class="lista-limpia">${filas}</ul>` : ''}
   </section>`;
 }
@@ -75,11 +77,15 @@ function tarjetaPrograma(app) {
   };
   const guardado = app.avance.programa?.carreras ?? [];
   const cargadas = Object.keys(app.datos.carreras);
+  const planIntegrado = Object.values(app.datos.carreras)[0]?.planIntegrado;
+  const sinAplicar = app.datos.parejaSinAplicar;
   const porDireccion = guardado.map((c) => c.id).join(',') !== cargadas.join(',');
   return `<section class="tarjeta-info">
     <h2>Mi programa</h2>
     <ul class="lista-programa">${guardado.map(nombre).join('')}</ul>
     ${guardado.length > 1 ? '<p class="ayuda">Doble programa: la primera es tu carrera principal.</p>' : ''}
+    ${planIntegrado ? `<p class="ayuda">Sigues el plan integrado de las dos carreras: ${planIntegrado.creditosTotales} créditos en total.</p>` : ''}
+    ${sinAplicar ? `<p class="ayuda">${esc(sinAplicar.notaVariantes ?? '')}</p>` : ''}
     ${porDireccion ? `<p class="ayuda">Ahora estás viendo ${esc(siglas(Object.values(app.datos.carreras)))} porque la dirección tiene <code>?carreras=</code> (modo prueba); tu programa guardado no cambió.</p>` : ''}
     <button class="boton" data-accion="cambiar-programa">Cambiar programa</button>
   </section>`;

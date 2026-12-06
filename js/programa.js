@@ -118,13 +118,27 @@ export function resolverCarrera(base, varianteId) {
 // Archivo de la pareja, si existe en el índice ({ id, archivo }) o null
 export const parejaEnIndice = (dobles, a, b) => (dobles ?? []).find((d) => d.id === clavePareja(a, b)) ?? null;
 
-// Aplica los cambios de la pareja a cada carrera: { ielc: car, isis: car } → copia con los cambios
+// Algunas parejas solo valen para ciertas versiones de cada carrera ("soloConVariantes"):
+// el plan integrado Eléctrica + Electrónica es para quienes empiezan con Cálculo. Con otra
+// versión no se aplica nada y cada carrera sigue sus reglas normales.
+export const parejaAplica = (pareja, carreras) =>
+  Object.entries(pareja?.soloConVariantes ?? {}).every(([id, v]) => carreras[id]?.variante?.id === v);
+
+// Aplica los cambios de la pareja a cada carrera: { ielc: car, isis: car } → copia con los cambios.
+// Con "planIntegrado" (un solo PDF con las materias de las dos en N semestres), cada carrera toma
+// los créditos por semestre de ese plan: son de las dos juntas, no de cada una (car.planIntegrado lo dice).
 export function aplicarPareja(carreras, pareja) {
   const salida = { ...carreras };
   for (const [id, cambios] of Object.entries(pareja?.cambios ?? {})) {
     if (!salida[id]) throw new Error(`Pareja ${pareja.id}: trae cambios para "${id}", que no está en la pareja.`);
     salida[id] = aplicarCambios(salida[id], cambios, `Pareja ${pareja.id} → ${salida[id].sigla}`);
   }
+  const plan = pareja?.planIntegrado;
+  if (plan)
+    for (const id of Object.keys(salida)) {
+      salida[id] = { ...salida[id], creditosPorSemestre: structuredClone(plan.creditosPorSemestre) };
+      salida[id].planIntegrado = { nombre: pareja.nombre, creditosTotales: plan.creditosTotales, fuente: plan.fuente };
+    }
   return salida;
 }
 

@@ -15,10 +15,11 @@ function reunir(app) {
   const porCodigo = new Map();
   for (const car of carreras) {
     for (const p of L.pendientesConEvaluacion(ctx, car)) {
-      const item = porCodigo.get(p.entrada.codigo) ?? { entrada: p.entrada, semestre: 99, porCarrera: [] };
+      const clave = L.claveDeEntrada(p.entrada);
+      const item = porCodigo.get(clave) ?? { entrada: p.entrada, semestre: 99, porCarrera: [] };
       item.semestre = Math.min(item.semestre, p.entrada.semestre);
       item.porCarrera.push({ car, ev: p });
-      porCodigo.set(p.entrada.codigo, item);
+      porCodigo.set(clave, item);
     }
   }
   const items = [...porCodigo.values()].map((it) => ({

@@ -107,6 +107,9 @@ export function codigosDeEntrada(entrada) {
   return [entrada.codigo, ...(entrada.alternativas ?? [])];
 }
 
+// La misma casilla aunque cada carrera la escriba al revés (IELE-1118 / 1218 en IELE, 1218 / 1118 en IELC)
+export const claveDeEntrada = (entrada) => [...codigosDeEntrada(entrada)].sort().join('|');
+
 export function carrerasConMateria(datos, codigo) {
   return Object.values(datos.carreras).filter((car) => entradaDe(car, codigo));
 }

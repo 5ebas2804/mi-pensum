@@ -9,13 +9,14 @@
 //  4. Que los prerrequisitos estén en un semestre anterior (solo advierte).
 //  5. Que data/carreras/index.json coincida con los archivos de cada carrera.
 //  6. Los archivos de pareja (data/dobles/): que estén en el índice, nombren carreras que existen,
-//     su bolsa compartida exista en las dos y sus cambios se puedan aplicar.
+//     su bolsa compartida exista en las dos y sus cambios se puedan aplicar. Con plan integrado
+//     (un solo PDF para las dos), que la unión de las dos carreras dé sus créditos por semestre.
 //  Todo lo de arriba se revisa en CADA variante (con Pre-Cálculo, con Cálculo…) ya armada.
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { resolverCarrera, combinaciones, clavePareja, aplicarPareja, CAMPOS_DE_CAMBIO, numeroDeSemestres } from '../js/programa.js';
+import { resolverCarrera, combinaciones, clavePareja, aplicarPareja, parejaAplica, CAMPOS_DE_CAMBIO, numeroDeSemestres } from '../js/programa.js';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const leer = (ruta) => JSON.parse(readFileSync(join(raiz, ruta), 'utf8'));
@@ -72,8 +73,10 @@ for (const base of bases) {
 // cada combinación de variantes ya cambiada se valida como una carrera más (créditos, códigos…).
 const dobles = leer('data/carreras/index.json').dobles ?? [];
 const parejasLeidas = [];
-const CAMPOS_PAREJA = ['_descripcion', 'id', 'carreras', 'nombre', 'fuente', 'nota', 'compartidas', 'cambios'];
-const CAMPOS_COMPARTIDA = ['bolsa', 'nombre', 'creditos', 'ejemplos', 'nota', 'fuente'];
+const CAMPOS_PAREJA = ['_descripcion', 'id', 'carreras', 'nombre', 'fuente', 'nota', 'compartidas', 'cambios', 'soloConVariantes', 'notaVariantes', 'planIntegrado'];
+const CAMPOS_COMPARTIDA = ['bolsa', 'nombre', 'creditos', 'ejemplos', 'nota', 'fuente', 'modo'];
+const CAMPOS_PLAN = ['fuente', 'creditosTotales', 'creditosPorSemestre'];
+const integrados = []; // combinaciones con plan integrado: se revisan después (necesitan los créditos)
 const enCarpeta = existsSync(join(raiz, 'data/dobles'))
   ? readdirSync(join(raiz, 'data/dobles')).filter((f) => f.endsWith('.json'))
   : [];
@@ -112,6 +115,19 @@ for (const d of dobles) {
   for (const comp of par.compartidas ?? []) {
     for (const k of Object.keys(comp)) if (!CAMPOS_COMPARTIDA.includes(k)) errores.push(`${pre} compartida ${comp.bolsa}: campo desconocido "${k}"`);
     if (!(Number.isInteger(comp.creditos) && comp.creditos > 0)) errores.push(`${pre} compartida ${comp.bolsa}: créditos inválidos`);
+    if (comp.modo !== undefined && !['mismos', 'suma'].includes(comp.modo)) errores.push(`${pre} compartida ${comp.bolsa}: modo "${comp.modo}" (mismos o suma)`);
+  }
+  for (const [id, v] of Object.entries(par.soloConVariantes ?? {})) {
+    const base = basesPar[[a, b].indexOf(id)];
+    if (!base) errores.push(`${pre} soloConVariantes nombra "${id}", que no está en la pareja`);
+    else if (!(base.variantes ?? []).some((x) => x.id === v)) errores.push(`${pre} soloConVariantes: ${base.sigla} no tiene la variante "${v}"`);
+  }
+  if (par.soloConVariantes && !par.notaVariantes) errores.push(`${pre} con soloConVariantes falta "notaVariantes" (qué ve quien tiene otra versión)`);
+  if (par.planIntegrado) {
+    const plan = par.planIntegrado;
+    for (const k of Object.keys(plan)) if (!CAMPOS_PLAN.includes(k)) errores.push(`${pre} planIntegrado: campo desconocido "${k}"`);
+    const suma = Object.values(plan.creditosPorSemestre ?? {}).reduce((s, x) => s + x, 0);
+    if (suma !== plan.creditosTotales) errores.push(`${pre} planIntegrado: los semestres suman ${suma}, el total dice ${plan.creditosTotales}`);
   }
 
   // Todas las combinaciones de variantes de las dos carreras, con los cambios de la pareja
@@ -120,7 +136,10 @@ for (const d of dobles) {
       const etiqueta = `${basesPar[0].sigla}·${va.id} + ${basesPar[1].sigla}·${vb.id}`;
       let resultado;
       try {
-        resultado = aplicarPareja({ [a]: resolverCarrera(basesPar[0], va.id), [b]: resolverCarrera(basesPar[1], vb.id) }, par);
+        const resueltas = { [a]: resolverCarrera(basesPar[0], va.id), [b]: resolverCarrera(basesPar[1], vb.id) };
+        // Con otra versión la pareja no se aplica: esas carreras ya se validaron solas
+        if (!parejaAplica(par, resueltas)) continue;
+        resultado = aplicarPareja(resueltas, par);
       } catch (e) {
         errores.push(`${pre} ${etiqueta}: ${e.message}`);
         continue;
@@ -129,6 +148,7 @@ for (const d of dobles) {
         for (const car of Object.values(resultado))
           if (!car.bolsas.some((x) => x.id === comp.bolsa))
             errores.push(`${pre} ${etiqueta}: la bolsa compartida ${comp.bolsa} no existe en ${car.sigla}`);
+      if (par.planIntegrado) integrados.push({ par, resultado, pre: `${pre} ${etiqueta}` });
       // Solo las carreras que la pareja cambia se validan otra vez como carreras completas
       for (const id of Object.keys(par.cambios ?? {})) {
         if (!resultado[id]) continue;
@@ -164,6 +184,64 @@ function codigoValido(c, carrera) {
     return carrera.reglas.some((r) => r.tipo === 'token' && r.id === c.slice(1));
   }
   return c in catalogo || c in externos;
+}
+
+// Compara los créditos sumados por semestre con los del PDF. Las claves "7-8" (bolsas repartidas
+// entre varios semestres) agrupan esos semestres: se compara la suma del grupo.
+function revisarSemestres(sumaSem, porSemestrePdf, pre) {
+  const enGrupo = new Set();
+  for (const g of Object.keys(sumaSem).filter((k) => k.includes('-'))) {
+    const [a, b] = g.split('-').map(Number);
+    const sems = Array.from({ length: b - a + 1 }, (_, i) => String(a + i));
+    sems.forEach((s) => enGrupo.add(s));
+    const real = sems.reduce((t, s) => t + (sumaSem[s] ?? 0), sumaSem[g]);
+    const pdf = sems.reduce((t, s) => t + porSemestrePdf[s], 0);
+    if (real !== pdf) errores.push(`${pre} semestres ${g}: suman ${real}, el PDF dice ${pdf}`);
+  }
+  for (const [s, pdf] of Object.entries(porSemestrePdf)) {
+    if (enGrupo.has(s)) continue;
+    if ((sumaSem[s] ?? 0) !== pdf) errores.push(`${pre} semestre ${s}: suma ${sumaSem[s] ?? 0}, el PDF dice ${pdf}`);
+  }
+}
+
+// Plan integrado de una pareja: las dos carreras juntas, contando cada materia UNA vez (las que tienen
+// alternativas, como IELE-1118/1218, son una sola casilla) y cada bolsa una vez. Una bolsa compartida
+// en modo "suma" (Electivas IELE: 8 de cada carrera = 16) cuenta con los créditos de la pareja.
+// Debe dar los créditos por semestre y el total del PDF integrado.
+function revisarPlanIntegrado(par, resultado, pre) {
+  const plan = par.planIntegrado;
+  const suma = {};
+  const sumar = (k, cr) => (suma[k] = (suma[k] ?? 0) + cr);
+  const materias = new Map(); // "IELE-1118|IELE-1218" -> semestre
+  const bolsas = new Map(); // id -> porSemestre
+  const orden = (o) => JSON.stringify(Object.entries(o).sort());
+  for (const car of Object.values(resultado)) {
+    for (const m of car.materias) {
+      const clave = [m.codigo, ...(m.alternativas ?? [])].sort().join('|');
+      if (!materias.has(clave)) {
+        materias.set(clave, m.semestre);
+        sumar(String(m.semestre), creditos(m.codigo));
+      } else if (materias.get(clave) !== m.semestre) errores.push(`${pre} ${m.codigo} va en semestres distintos en cada carrera`);
+    }
+    for (const b of car.bolsas) {
+      if (!bolsas.has(b.id)) bolsas.set(b.id, b.porSemestre);
+      else if (orden(bolsas.get(b.id)) !== orden(b.porSemestre)) errores.push(`${pre} la bolsa ${b.id} va en semestres distintos en cada carrera`);
+    }
+  }
+  for (const [id, porSem] of bolsas) {
+    const comp = (par.compartidas ?? []).find((c) => c.bolsa === id);
+    if (comp?.modo !== 'suma') {
+      for (const [k, cr] of Object.entries(porSem)) sumar(k, cr);
+      continue;
+    }
+    const claves = Object.keys(porSem);
+    if (claves.length === 1) sumar(claves[0], comp.creditos);
+    else errores.push(`${pre} la bolsa compartida ${id} debe ir en una sola casilla (por ejemplo "7-9") para sumarla`);
+  }
+  revisarSemestres(suma, plan.creditosPorSemestre, `${pre} plan integrado`);
+  const total = Object.values(suma).reduce((a, b) => a + b, 0);
+  if (total !== plan.creditosTotales) errores.push(`${pre} plan integrado: total ${total}, el PDF dice ${plan.creditosTotales}`);
+  return total;
 }
 
 // ---------- validación por carrera ----------
@@ -203,21 +281,9 @@ for (const car of carreras) {
     for (const op of codigosDe(r.requisitos))
       if (!codigoValido(op.c, car)) errores.push(`${pre} regla ${r.id}: requisito desconocido "${op.c}"`);
 
-  // Créditos por semestre. Las claves "7-8" agrupan varios semestres.
-  const grupos = Object.keys(sumaSem).filter((k) => k.includes('-'));
-  const enGrupo = new Set();
-  for (const g of grupos) {
-    const [a, b] = g.split('-').map(Number);
-    const sems = Array.from({ length: b - a + 1 }, (_, i) => String(a + i));
-    sems.forEach((s) => enGrupo.add(s));
-    const real = sems.reduce((t, s) => t + (sumaSem[s] ?? 0), sumaSem[g]);
-    const pdf = sems.reduce((t, s) => t + car.creditosPorSemestre[s], 0);
-    if (real !== pdf) errores.push(`${pre} semestres ${g}: suman ${real}, el PDF dice ${pdf}`);
-  }
-  for (const [s, pdf] of Object.entries(car.creditosPorSemestre)) {
-    if (enGrupo.has(s)) continue;
-    if ((sumaSem[s] ?? 0) !== pdf) errores.push(`${pre} semestre ${s}: suma ${sumaSem[s] ?? 0}, el PDF dice ${pdf}`);
-  }
+  // Créditos por semestre. En un plan integrado son los de las dos carreras juntas: se revisan
+  // con la unión de las dos (revisarPlanIntegrado), no aquí.
+  if (!car.planIntegrado) revisarSemestres(sumaSem, car.creditosPorSemestre, pre);
   // Cada semestre que aparece debe tener sus créditos (si no, la vista mostraría "undefined cr")
   for (let s = 1; s <= numeroDeSemestres(car); s++)
     if (!Number.isInteger(car.creditosPorSemestre[s])) errores.push(`${pre} semestre ${s}: falta en creditosPorSemestre`);
@@ -242,6 +308,9 @@ for (const car of carreras) {
   }
   car._enPlan = enPlan;
 }
+
+// ---------- planes integrados de parejas ----------
+for (const it of integrados) it.total = revisarPlanIntegrado(it.par, it.resultado, it.pre);
 
 // ---------- equivalencias ----------
 for (const e of equiv.equivalencias) {
@@ -290,7 +359,7 @@ for (const car of carreras) {
   for (let s = 1; s <= numeroDeSemestres(car); s++) {
     const mats = car.materias.filter((m) => m.semestre === s);
     const bols = car.bolsas.filter((b) => String(s) in b.porSemestre);
-    md += `### Semestre ${s} — PDF: ${car.creditosPorSemestre[s]} cr\n\n`;
+    md += `### Semestre ${s} — ${car.planIntegrado ? 'plan integrado (las dos carreras)' : 'PDF'}: ${car.creditosPorSemestre[s]} cr\n\n`;
     md += `| Código | Materia | Cr | Requisitos | Área |\n|---|---|---|---|---|\n`;
     for (const m of mats) {
       const cod = [m.codigo, ...(m.alternativas ?? [])].join(' / ');
@@ -333,8 +402,12 @@ md += `\n## Excepciones por pareja (data/dobles/)\n\n`;
 if (!parejasLeidas.length) md += `Ninguna: cada doble programa usa las reglas normales de cada carrera.\n`;
 for (const par of parejasLeidas) {
   md += `### ${par.nombre} (${par.id})\n\n`;
+  if (par.soloConVariantes)
+    md += `- Solo con: ${Object.entries(par.soloConVariantes).map(([id, v]) => `${id}·${v}`).join(' + ')}. ${par.notaVariantes}\n`;
+  if (par.planIntegrado)
+    md += `- Plan integrado: ${Object.keys(par.planIntegrado.creditosPorSemestre).length} semestres, ${par.planIntegrado.creditosTotales} cr (${Object.values(par.planIntegrado.creditosPorSemestre).join(', ')}) — ${par.planIntegrado.fuente}\n`;
   for (const comp of par.compartidas ?? [])
-    md += `- **${comp.nombre ?? comp.bolsa}** compartida: ${comp.creditos} cr en total, los mismos cursos para las dos${comp.nota ? ` — ${comp.nota}` : ''}\n`;
+    md += `- **${comp.nombre ?? comp.bolsa}** compartida: ${comp.creditos} cr en total, ${comp.modo === 'suma' ? 'sumando las dos carreras' : 'los mismos cursos para las dos'}${comp.nota ? ` — ${comp.nota}` : ''}\n`;
   for (const [id, cambios] of Object.entries(par.cambios ?? {}))
     md += `- Cambios en ${id}: ${Object.keys(cambios).join(', ')}\n`;
   md += `\n`;
@@ -358,6 +431,10 @@ for (const car of carreras)
       dudas.add(linea);
     }
 
+for (const par of parejasLeidas)
+  for (const comp of par.compartidas ?? [])
+    if (/por confirmar/i.test(comp.nota ?? '')) md += `- [pareja ${par.id}] ${comp.bolsa}: ${comp.nota}\n`;
+
 mkdirSync(join(raiz, 'docs'), { recursive: true });
 writeFileSync(join(raiz, 'docs/resumen-pensum.md'), md);
 
@@ -368,6 +445,7 @@ for (const { A, B, compartidas, discrepancias } of parejas)
   console.log(`${A.sigla} + ${B.sigla}: ${compartidas.length} compartidas · ${discrepancias.length} con requisitos distintos`);
 for (const par of parejasLeidas)
   console.log(`Pareja ${par.id}: ${(par.compartidas ?? []).map((c) => `${c.bolsa} compartida ${c.creditos} cr`).join(', ') || 'sin compartidas'}${par.cambios ? ` · cambios en ${Object.keys(par.cambios).join(', ')}` : ''}`);
+for (const it of integrados) console.log(`${it.pre}: plan integrado = ${it.total} créditos`);
 if (avisos.length) console.log(`\nAvisos (${avisos.length}):\n  ` + avisos.join('\n  '));
 if (errores.length) {
   console.error(`\nERRORES (${errores.length}):\n  ` + errores.join('\n  '));

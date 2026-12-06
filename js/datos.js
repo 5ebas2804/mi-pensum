@@ -1,6 +1,6 @@
 // Carga los JSON del pénsum (data/). Rutas relativas: en GitHub Pages la app vive en /<repo>/.
 
-import { PROGRAMA_POR_DEFECTO, normalizar, resolverCarrera, parejaEnIndice, aplicarPareja } from './programa.js';
+import { PROGRAMA_POR_DEFECTO, normalizar, resolverCarrera, parejaEnIndice, aplicarPareja, parejaAplica } from './programa.js';
 
 async function leer(ruta) {
   const res = await fetch(ruta);
@@ -47,14 +47,17 @@ export async function cargarDatos(programa = PROGRAMA_POR_DEFECTO.carreras, indi
   const [pareja, ...bases] = await Promise.all([infoPareja ? leer(infoPareja.archivo) : null, ...archivos.map(leer)]);
   const resueltas = Object.fromEntries(bases.map((base, i) => [base.id, resolverCarrera(base, pedidas[i].variante)]));
   // Object.fromEntries conserva el orden: la primera sigue siendo la principal
-  const carreras = aplicarPareja(resueltas, pareja);
+  // Una pareja que no vale para estas versiones no se aplica (se guarda aparte para avisarlo)
+  const aplica = parejaAplica(pareja, resueltas);
+  const carreras = aplica ? aplicarPareja(resueltas, pareja) : resueltas;
 
   return {
     catalogo: materias.materias,
     equivalencias: equivalencias.equivalencias,
     externos: equivalencias.codigosExternos,
     indice,
-    pareja, // excepciones del doble programa (null si no hay o si es una sola carrera)
+    pareja: aplica ? pareja : null, // excepciones del doble programa (null si no hay o si es una sola carrera)
+    parejaSinAplicar: aplica ? null : pareja, // la pareja tiene archivo, pero no para estas versiones
     carreras,
   };
 }

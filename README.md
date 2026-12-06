@@ -32,6 +32,7 @@ data/
     isis.json          Sistemas (Pre-Cálculo y Cálculo)
     iqui.json          Química (semestres con ciclos 8A/8B)
   dobles/
+    ielc+iele.json     doble programa Eléctrica + Electrónica: plan integrado de 9 semestres (solo con Cálculo)
     ielc+isis.json     excepciones del doble programa Electrónica + Sistemas (CLE compartido)
 tools/
   validar.mjs          revisa que los datos sean coherentes y genera docs/resumen-pensum.md
@@ -115,10 +116,22 @@ nuevo la agrega. El validador revisa cada variante por separado (`IELC·precalcu
 }
 ```
 
-- `compartidas`: una bolsa que las dos carreras llenan con los **mismos** cursos. Cada curso cuenta
-  una sola vez para el total compartido (la tarjeta de Avance), y además en la bolsa de cada carrera.
+- `compartidas`: una bolsa con un total para las dos carreras (la tarjeta de Avance suma cada curso
+  una sola vez). Con `"modo": "mismos"` (o sin modo) las dos la llenan con los **mismos** cursos (CLE de
+  IELC + ISIS). Con `"modo": "suma"` el total es la suma de las dos (Electivas IELE de Eléctrica +
+  Electrónica: 8 + 8 = 16).
 - `cambios` (opcional): mismo formato que una variante, por carrera; se aplica **después** de la
   variante. El validador vuelve a revisar cada carrera cambiada, en todas las combinaciones de variantes.
+- `soloConVariantes` (opcional), con `notaVariantes`: la pareja solo vale si cada carrera está en esa
+  versión, por ejemplo `{ "ielc": "calculo", "iele": "calculo" }`. Con otra versión no se aplica nada
+  y la pestaña Avance muestra `notaVariantes`.
+- `planIntegrado` (opcional): cuando el PDF es un solo plan con las materias de las dos carreras
+  (Eléctrica + Electrónica: 9 semestres, 149 créditos). Trae `fuente`, `creditosTotales` y
+  `creditosPorSemestre`, que son los de **las dos juntas**. Cada carrera sigue mostrando solo sus
+  materias, con su semestre en el plan integrado (`cambios` → `cambiar`), y sus créditos de grado
+  (`creditosTotales`). El validador revisa la unión: cada materia una vez (las alternativas como
+  IELE-1118 / IELE-1218 son una casilla), cada bolsa una vez y las compartidas en modo `suma` con su total.
+  El número de semestres sale de los datos: no hay un "8" fijo en la app.
 
 ### Cómo agregar una carrera
 

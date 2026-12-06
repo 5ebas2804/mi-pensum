@@ -81,6 +81,11 @@ export function render(app) {
   const prog = L.progreso(app.ctx(false), car);
   const pct = Math.round((100 * prog.aprobados) / prog.total);
 
+  // Doble programa con plan integrado: los créditos de cada semestre son los de las dos carreras
+  const pi = car.planIntegrado;
+  const integrado = pi
+    ? `<p class="ayuda">Plan integrado del ${esc(pi.nombre.replace(/^Doble programa/, 'doble programa'))}: ${numeroDeSemestres(car)} semestres y ${pi.creditosTotales} créditos entre las dos. Aquí ves solo las materias de ${esc(car.sigla)}; los créditos de cada semestre son los del plan integrado.</p>`
+    : '';
   let semestres = '';
   for (let s = 1, n = numeroDeSemestres(car); s <= n; s++) {
     const materias = car.materias.filter((m) => m.semestre === s).map((m) => tarjetaMateria(app, car, m));
@@ -90,12 +95,21 @@ export function render(app) {
         .filter((k) => Number(k.split('-')[0]) === s)
         .map((k) => tarjetaBolsa(car, info, k))
     );
+    // Semestre sin nada propio (IELC en el 9.º del plan integrado): digo dónde quedó lo que va aquí
+    if (!materias.length && !bolsas.length) {
+      const rango = prog.bolsas
+        .flatMap((info) => Object.keys(info.bolsa.porSemestre).map((k) => [info.bolsa, k.split('-').map(Number)]))
+        .find(([, [a, z]]) => z && a < s && s <= z);
+      materias.push(`<p class="ayuda">Ninguna materia de ${esc(car.sigla)} en este semestre${
+        rango ? `. ${esc(rango[0].nombre)} (semestres ${rango[1].join('–')}) está en el semestre ${rango[1][0]}` : ''
+      }.</p>`);
+    }
     const aprobadosSem = car.materias
       .filter((m) => m.semestre === s && L.cumple(app.ctx(false), car, m.codigo))
       .reduce((t, m) => t + (app.datos.catalogo[m.codigo]?.creditos ?? 0), 0);
     semestres += `
       <section class="semestre">
-        <h2>Semestre ${s} <small>${car.creditosPorSemestre[s]} cr${aprobadosSem ? ` · ${aprobadosSem} aprobados` : ''}</small></h2>
+        <h2>Semestre ${s} <small>${car.creditosPorSemestre[s]} cr${car.planIntegrado ? ' entre las dos' : ''}${aprobadosSem ? ` · ${aprobadosSem} aprobados` : ''}</small></h2>
         <div class="rejilla">${materias.join('')}${bolsas.join('')}</div>
       </section>`;
   }
@@ -106,6 +120,7 @@ export function render(app) {
     </div>
     <div class="resumen-carrera">
       <p><strong>${esc(car.nombre)}</strong></p>
+      ${integrado}
       ${barra(prog.total, [
         { valor: prog.aprobados, clase: 'seg-vista' },
         { valor: prog.curso, clase: 'seg-curso' },

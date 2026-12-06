@@ -262,7 +262,8 @@ export function candidatas(datos, avance, k) {
     for (const m of car.materias) {
       if (L.cumple(todo, car, m.codigo)) continue;
       const ev = L.evaluar(enK, car, m.codigo);
-      const x = porCodigo.get(m.codigo) ?? {
+      const clave = L.claveDeEntrada(m);
+      const x = porCodigo.get(clave) ?? {
         codigo: m.codigo,
         codigos: L.codigosDeEntrada(m),
         nombre: L.nombreDe(enK, m.codigo),
@@ -274,7 +275,7 @@ export function candidatas(datos, avance, k) {
       x.carreras.push(car.sigla);
       x.semestre = Math.min(x.semestre, m.semestre);
       if (ORDEN[ev.estado] < ORDEN[x.estado]) x.estado = ev.estado;
-      porCodigo.set(m.codigo, x);
+      porCodigo.set(clave, x);
     }
   }
   return [...porCodigo.values()].sort(
