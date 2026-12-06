@@ -402,6 +402,7 @@ md += `\n## Excepciones por pareja (data/dobles/)\n\n`;
 if (!parejasLeidas.length) md += `Ninguna: cada doble programa usa las reglas normales de cada carrera.\n`;
 for (const par of parejasLeidas) {
   md += `### ${par.nombre} (${par.id})\n\n`;
+  if (par.nota) md += `- ${par.nota}\n`;
   if (par.soloConVariantes)
     md += `- Solo con: ${Object.entries(par.soloConVariantes).map(([id, v]) => `${id}·${v}`).join(' + ')}. ${par.notaVariantes}\n`;
   if (par.planIntegrado)
@@ -420,20 +421,25 @@ for (const e of equiv.equivalencias)
 md += `\n## Pendientes por confirmar\n\n`;
 for (const [c, m] of Object.entries(catalogo)) if (m.provisional) md += `- ${c} ${m.nombre}: ${m.nota ?? 'código provisional'}\n`;
 for (const e of equiv.equivalencias) if (e.pendiente) md += `- Equivalencia de ${e.materia}: ${e.nota}\n`;
-for (const car of carreras) for (const r of car.reglas) if (r.porVerificar) md += `- [${car._etiqueta}] ${r.id}: ${r.texto}\n`;
-// Notas de materias que dicen "por confirmar" (dudas al transcribir el PDF), sin repetir
-const dudas = new Set();
-for (const car of carreras)
-  for (const m of car.materias)
-    if (/por confirmar/i.test(m.nota ?? '')) {
-      const linea = `- [${car._etiqueta}] ${m.codigo}: ${m.nota}`;
-      if (!dudas.has(linea)) md += `${linea}\n`;
-      dudas.add(linea);
-    }
+// Reglas por verificar y notas de materias que dicen "por confirmar" (dudas al transcribir el PDF).
+// La misma duda en varias versiones de una carrera sale una vez, con todas sus versiones.
+const dudas = new Map(); // "IELC|NIVEL2|texto" -> { versiones, que, texto }
+const anotar = (car, que, texto) => {
+  const clave = `${car.sigla}|${que}|${texto}`;
+  const version = car._etiqueta.replace(/ \(en .+\)$/, ' (doble)');
+  const d = dudas.get(clave) ?? { versiones: [], que, texto };
+  if (!d.versiones.includes(version)) d.versiones.push(version);
+  dudas.set(clave, d);
+};
+for (const car of carreras) for (const r of car.reglas) if (r.porVerificar) anotar(car, r.id, r.texto);
+for (const car of carreras) for (const m of car.materias) if (/por confirmar/i.test(m.nota ?? '')) anotar(car, m.codigo, m.nota);
+for (const d of dudas.values()) md += `- [${d.versiones.join(', ')}] ${d.que}: ${d.texto}\n`;
 
-for (const par of parejasLeidas)
+for (const par of parejasLeidas) {
+  if (/por confirmar/i.test(par.nota ?? '')) md += `- [pareja ${par.id}] ${par.nota}\n`;
   for (const comp of par.compartidas ?? [])
     if (/por confirmar/i.test(comp.nota ?? '')) md += `- [pareja ${par.id}] ${comp.bolsa}: ${comp.nota}\n`;
+}
 
 mkdirSync(join(raiz, 'docs'), { recursive: true });
 writeFileSync(join(raiz, 'docs/resumen-pensum.md'), md);

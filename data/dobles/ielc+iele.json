@@ -4,7 +4,7 @@
   "carreras": ["ielc", "iele"],
   "nombre": "Doble programa Eléctrica + Electrónica",
   "fuente": "ieleielc202610.pdf",
-  "nota": "Plan integrado de 9 semestres y 149 créditos entre las dos carreras. No tiene casilla de CLE. En el doble programa cada carrera pide 128 créditos (sus 134 menos los 6 de CLE); ese número lo calculó la app, el PDF no lo trae. Las materias, sus requisitos y su semestre son los del PDF.",
+  "nota": "Plan integrado de 9 semestres y 149 créditos entre las dos carreras. No tiene casilla de CLE. En el doble programa cada carrera pide 128 créditos (sus 134 menos los 6 de CLE); ese número lo calculó la app, el PDF no lo trae (por confirmar). Las materias, sus requisitos y su semestre son los del PDF.",
 
   "soloConVariantes": { "ielc": "calculo", "iele": "calculo" },
   "notaVariantes": "El plan integrado es para quienes empiezan con Cálculo Diferencial. Con la versión que empieza con Pre-Cálculo la app usa el plan de cada carrera por separado (con su CLE), porque no hay PDF integrado para esa versión.",

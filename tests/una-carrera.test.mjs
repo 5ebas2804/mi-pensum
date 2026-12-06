@@ -149,6 +149,14 @@ test('pareja Eléctrica + Electrónica con Cálculo: plan integrado de 9 semestr
     assert.deepEqual(car.bolsas.find((b) => b.id === 'ELECTIVAS-IELE').porSemestre, { '7-9': 8 });
   }
   assert.equal(iele.materias.find((m) => m.codigo === 'IELE-3118').semestre, 9);
+  // En 7–9 las electivas van en una casilla "7-9", así que el validador solo suma el grupo: fijo cada semestre
+  const en = (car, s) => car.materias.filter((m) => m.semestre === s).map((m) => m.codigo).sort();
+  assert.deepEqual(en(ielc, 7), ['IELE-2009', 'IELE-3402', 'IELE-3502']);
+  assert.deepEqual(en(ielc, 8), ['IELE-3006', 'IELE-3218']);
+  assert.deepEqual(en(ielc, 9), []);
+  assert.deepEqual(en(iele, 7), ['IELE-2009', 'IELE-3106', 'IELE-3402', 'IELE-3502']);
+  assert.deepEqual(en(iele, 8), ['IELE-3006']);
+  assert.deepEqual(en(iele, 9), ['IELE-3118']);
   assert.deepEqual(ielc.materias.find((m) => m.codigo === 'IELE-1218').alternativas, ['IELE-1118']);
 
   // Electivas: la verificación compartida suma las dos carreras; un curso puesto en las dos cuenta una vez
