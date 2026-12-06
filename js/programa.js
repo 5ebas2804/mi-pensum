@@ -92,3 +92,51 @@ export function resolverCarrera(base, varianteId) {
   car.reglas = mezclarPorId(car.reglas, v.reglas);
   return car;
 }
+
+// ---------- Elegir el programa (pantalla de primera vez y "Cambiar programa") ----------
+// El formulario trabaja con un "borrador": lo que llevo escogido, aunque esté incompleto.
+//   { principal: 'ielc', varPrincipal: 'precalculo', doble: true, segunda: 'isis', varSegunda: 'precalculo' }
+
+// Borrador a partir de un programa guardado (para abrir el formulario con lo que ya tengo)
+export function borradorDesde(programa) {
+  const [a, b] = programa?.carreras ?? [];
+  return { principal: a?.id, varPrincipal: a?.variante, doble: Boolean(b), segunda: b?.id, varSegunda: b?.variante };
+}
+
+// Para la segunda carrera ofrezco todas menos la principal
+export const opcionesSegunda = (indice, principal) => indice.filter((c) => c.id !== principal);
+
+// Versión que propongo por defecto: la misma que la otra carrera si existe (si empecé con Cálculo
+// en una, casi seguro también en la otra); si no, la primera de la lista.
+export function varianteSugerida(variantes, preferida) {
+  if (!variantes?.length) return undefined;
+  return (variantes.find((v) => v.id === preferida) ?? variantes[0]).id;
+}
+
+// Borrador → programa válido. Lanza Error con un mensaje para mostrar en pantalla si falta algo.
+export function armarPrograma(b) {
+  if (!b?.principal) throw new Error('Escoge tu carrera.');
+  const carreras = [{ id: b.principal, ...(b.varPrincipal ? { variante: b.varPrincipal } : {}) }];
+  if (b.doble) {
+    if (!b.segunda) throw new Error('Escoge la segunda carrera o marca que no tienes doble programa.');
+    if (b.segunda === b.principal) throw new Error('La segunda carrera no puede ser la misma que la principal.');
+    carreras.push({ id: b.segunda, ...(b.varSegunda ? { variante: b.varSegunda } : {}) });
+  }
+  return validarPrograma({ carreras });
+}
+
+// ¿Dos programas son el mismo? (mismas carreras, mismo orden, mismas versiones)
+export function mismoPrograma(a, b) {
+  const clave = (p) => JSON.stringify((p?.carreras ?? []).map((c) => [c.id, c.variante ?? null]));
+  return clave(a) === clave(b);
+}
+
+// Ids del programa que no están en el índice (una carrera que se quitó o un archivo de otra versión)
+export const carrerasDesconocidas = (programa, indice) =>
+  (programa?.carreras ?? []).map((c) => c.id).filter((id) => !indice.some((x) => x.id === id));
+
+// Cambiar de programa SOLO cambia "programa": materias, notas, bolsas ("cuenta como") de otras
+// carreras, tareas y plan se quedan tal cual, para que al volver todo aparezca como estaba.
+export function conPrograma(avance, programa) {
+  return { ...avance, programa: structuredClone(validarPrograma(programa)) };
+}

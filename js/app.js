@@ -1,8 +1,8 @@
 // Punto de entrada: carga datos, guarda el estado de la app, enruta entre vistas
 // y reparte los eventos (clics, cambios, formularios) a quien los maneja.
 
-import { cargarDatos } from './datos.js';
-import { PROGRAMA_POR_DEFECTO } from './programa.js';
+import { cargarDatos, cargarIndice } from './datos.js';
+import { carrerasDesconocidas } from './programa.js';
 import * as almacen from './almacen.js';
 import { cerrarHoja, alCerrarHoja, esc } from './ui.js';
 import * as vistaPensum from './vistas/pensum.js';
@@ -11,6 +11,7 @@ import * as vistaAvance from './vistas/avance.js';
 import * as vistaSemestre from './vistas/semestre.js';
 import * as vistaPlan from './vistas/plan.js';
 import * as hojas from './vistas/hojas.js';
+import * as elegir from './vistas/elegir.js';
 
 const VISTAS = { semestre: vistaSemestre, pensum: vistaPensum, disponibles: vistaDisponibles, plan: vistaPlan, avance: vistaAvance };
 
@@ -22,11 +23,14 @@ const ACCIONES = Object.assign(
   vistaAvance.acciones,
   vistaSemestre.acciones,
   vistaPlan.acciones,
-  hojas.acciones
+  hojas.acciones,
+  elegir.acciones
 );
 
 const app = {
   datos: null,
+  indice: null, // carreras disponibles (data/carreras/index.json)
+  eligiendo: false, // true mientras se muestra la pantalla de escoger programa
   avance: almacen.cargar(),
   ui: { carrera: null, filtro: 'ambas', contarCurso: true, ...almacen.cargarUI() },
   hojaActual: null, // función que vuelve a dibujar la hoja abierta (si hay una)
@@ -65,6 +69,7 @@ const app = {
   },
 
   render({ conHoja = true } = {}) {
+    if (this.eligiendo) return void (document.getElementById('vista').innerHTML = elegir.render(this));
     if (!this.datos) return;
     const ruta = this.ruta();
     document.getElementById('vista').innerHTML = VISTAS[ruta].render(this);
@@ -151,9 +156,8 @@ function carrerasPedidas() {
   });
 }
 
-// Qué carreras cargar: las de la dirección (pruebas), las de mi programa o, si aún no escojo
-// (primera vez, hasta que exista la pantalla de la fase C), las de por defecto.
-const programaACargar = () => carrerasPedidas() ?? app.avance.programa?.carreras ?? PROGRAMA_POR_DEFECTO.carreras;
+// Qué carreras cargar: las de la dirección (pruebas) o las de mi programa
+const programaACargar = () => carrerasPedidas() ?? app.avance.programa.carreras;
 
 // Ajusta lo que depende de qué carreras cargué: carrera elegida, filtro y el subtítulo
 function ajustarACarreras() {
@@ -164,11 +168,7 @@ function ajustarACarreras() {
   document.querySelector('.encabezado .sub').textContent = nombres.join(' + ');
 }
 
-try {
-  app.datos = await cargarDatos(programaACargar());
-  ajustarACarreras();
-  app.render();
-} catch (e) {
+function errorDeCarga(e) {
   console.error(e);
   document.getElementById('vista').innerHTML = `
     <div class="tarjeta-info error">
@@ -177,6 +177,29 @@ try {
       <p>Si abriste el archivo directamente (file://), sírvelo con un servidor: <code>python -m http.server</code></p>
     </div>`;
 }
+
+async function arrancar() {
+  try {
+    app.indice = await cargarIndice();
+  } catch (e) {
+    return errorDeCarga(e);
+  }
+  // Primera vez: aún no hay programa → pantalla "¿Cuál es tu carrera?" (también con ?carreras=,
+  // para que nada se guarde sin programa). Un avance de antes ya viene migrado a IELC + ISIS.
+  if (!app.avance.programa) return elegir.mostrarPantalla(app);
+  // Mi programa nombra una carrera que ya no existe: lo vuelvo a escoger, sin tocar mis notas
+  const perdidas = carrerasDesconocidas(app.avance.programa, app.indice);
+  if (perdidas.length && !carrerasPedidas())
+    return elegir.mostrarPantalla(app, `Tu programa tenía una carrera que ya no está en la app (${perdidas.join(', ')}). Escógelo de nuevo: tus materias y notas siguen guardadas.`);
+  try {
+    app.datos = await cargarDatos(programaACargar(), app.indice);
+    ajustarACarreras();
+    app.render();
+  } catch (e) {
+    errorDeCarga(e);
+  }
+}
+await arrancar();
 
 // Para depurar desde la consola del navegador: escribe "app" y verás el estado
 window.app = app;

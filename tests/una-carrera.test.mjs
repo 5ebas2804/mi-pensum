@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as L from '../js/logica.js';
-import { cargarDatos } from '../js/datos.js';
+import { cargarDatos, cargarIndice, cargarVariantes } from '../js/datos.js';
 
 const raiz = new URL('../', import.meta.url);
 
@@ -76,4 +76,17 @@ test('una carrera: el verificador CLE compartido no aplica y las bolsas de otra 
   const dos = { ...ctx, datos: await cargarDatos() };
   assert.equal(L.verificadorCLE(dos).aprobados, 2);
   assert.deepEqual(L.sinAsignar(dos), []);
+});
+
+test('cargarVariantes: las versiones de una carrera para el formulario de escoger programa', async () => {
+  const indice = await cargarIndice();
+  assert.deepEqual(await cargarVariantes(indice, 'isis'), [{ id: 'precalculo', nombre: 'Iniciando con Pre-Cálculo' }]);
+  await assert.rejects(cargarVariantes(indice, 'noexiste'), /no está en data\/carreras\/index.json/);
+});
+
+test('cargarDatos: con el índice ya cargado no lo vuelve a pedir', async () => {
+  const indice = await cargarIndice();
+  pedidos.length = 0;
+  await cargarDatos(['isis'], indice);
+  assert.ok(!pedidos.some((r) => r.includes('index.json')));
 });

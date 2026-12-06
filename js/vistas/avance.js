@@ -3,6 +3,8 @@
 import * as L from '../logica.js';
 import * as almacen from '../almacen.js';
 import { esc, barra, aviso, siglas, ETIQUETA_ESTADO } from '../ui.js';
+import { carrerasDesconocidas } from '../programa.js';
+import { recargarLimpio } from './elegir.js';
 
 function tarjetaCarrera(app, car) {
   const p = L.progreso(app.ctx(false), car);
@@ -62,6 +64,26 @@ function tarjetaCLE(app, ctx) {
       !v.completo && faltan ? ` · faltan ${faltan}` : ''
     }. Son los mismos cursos para ${esc(siglas(Object.values(app.datos.carreras)))} (deportes, idiomas…). Para sumar uno, ábrelo y marca <b>Cuenta como CLE</b>.</p>
     ${filas ? `<ul class="lista-limpia">${filas}</ul>` : ''}
+  </section>`;
+}
+
+// Mi programa: qué carreras estudio (y en qué versión), con el botón para cambiarlo
+function tarjetaPrograma(app) {
+  const nombre = (c) => {
+    const info = app.indice?.find((x) => x.id === c.id);
+    const car = app.datos.carreras[c.id];
+    const version = car?.variante?.id === c.variante ? car.variante.nombre : null;
+    return `<li><b>${esc(info?.nombre ?? c.id)}</b>${version && car.variantes.length > 1 ? ` <small>· ${esc(version)}</small>` : ''}</li>`;
+  };
+  const guardado = app.avance.programa?.carreras ?? [];
+  const cargadas = Object.keys(app.datos.carreras);
+  const porDireccion = guardado.map((c) => c.id).join(',') !== cargadas.join(',');
+  return `<section class="tarjeta-info">
+    <h2>Mi programa</h2>
+    <ul class="lista-programa">${guardado.map(nombre).join('')}</ul>
+    ${guardado.length > 1 ? '<p class="ayuda">Doble programa: la primera es tu carrera principal.</p>' : ''}
+    ${porDireccion ? `<p class="ayuda">Ahora estás viendo ${esc(siglas(Object.values(app.datos.carreras)))} porque la dirección tiene <code>?carreras=</code> (modo prueba); tu programa guardado no cambió.</p>` : ''}
+    <button class="boton" data-accion="cambiar-programa">Cambiar programa</button>
   </section>`;
 }
 
@@ -142,6 +164,8 @@ export function render(app) {
       <button class="boton" data-accion="nueva-materia">Agregar materia</button>
     </section>
 
+    ${tarjetaPrograma(app)}
+
     <section class="tarjeta-info">
       <h2>Mis datos</h2>
       <p class="ayuda">Tu avance se guarda <b>solo en este navegador</b>. Exporta un archivo de vez en cuando como copia de seguridad
@@ -183,13 +207,16 @@ export const acciones = {
     if (!archivo) return;
     try {
       const nuevo = almacen.leerExportado(await archivo.text());
+      const desconocidas = carrerasDesconocidas(nuevo.programa, app.indice ?? []);
+      if (desconocidas.length) throw new Error(`el archivo es de una carrera que esta versión de la app no tiene (${desconocidas.join(', ')}). Actualiza la app e inténtalo de nuevo.`);
       const n = Object.keys(nuevo.materias).length;
-      if (!confirm(`El archivo tiene ${n} materias. Reemplazará TODO tu avance actual en este navegador. ¿Continuar?`)) return;
+      const tengoAlgo = Object.keys(app.avance.materias).length > 0 || app.avance.tareas?.length > 0;
+      if (tengoAlgo && !confirm(`El archivo tiene ${n} materias. Reemplazará TODO tu avance actual en este navegador. ¿Continuar?`)) return;
       const otroPrograma = JSON.stringify(nuevo.programa) !== JSON.stringify(app.avance.programa);
       app.avance = nuevo;
       almacen.guardar(nuevo);
       // Si el archivo trae otras carreras hay que cargar sus pénsums: recargo la app
-      if (otroPrograma) return location.reload();
+      if (otroPrograma || app.eligiendo) return recargarLimpio();
       app.render();
       aviso('Datos importados');
     } catch (e) {

@@ -98,6 +98,7 @@ js/notas.js           calculadora de notas del semestre (acumulada, cuánto nece
 js/plan.js            planeador: simula cada periodo futuro y revisa requisitos, créditos y bolsas
 js/ui.js              utilidades: escapar HTML, barras, hoja inferior, avisos
 js/vistas/            semestre.js, pensum.js, disponibles.js, plan.js, avance.js y hojas.js (detalle de materia/bolsa)
+                      y elegir.js (pantalla "¿Cuál es tu carrera?" y hoja "Cambiar programa")
 tests/                pruebas de la lógica con datos inventados
 manifest.webmanifest  nombre, colores e íconos para instalar la app
 sw.js                 service worker: guarda la app para abrirla sin internet
@@ -138,6 +139,15 @@ no se registra, salvo abriendo la dirección con `?sw`.
 }
 ```
 
+- `programa`: qué estudio. La primera carrera es la principal; la segunda (opcional) es el doble programa.
+  - **Primera vez** (no hay nada guardado): la app muestra la pantalla "¿Cuál es tu carrera?" /
+    "¿Tienes doble programa?" (o importar un archivo) y no carga ningún pénsum hasta escoger.
+  - **Avance de antes** (sin `programa`): se asume IELC + ISIS con Pre-Cálculo sin preguntar, y el
+    texto original queda copiado en `pensum.avance.antes-de-programa`.
+  - **Cambiar programa** (Avance › Mi programa) solo reemplaza `programa`: materias, notas, bolsas de
+    otras carreras, tareas y plan se quedan; si vuelvo a la carrera de antes, todo aparece como estaba.
+  - Si el programa nombra una carrera que ya no está en `index.json`, se vuelve a la pantalla de escoger
+    (sin tocar las notas). Importar un archivo de una carrera que la app no tiene da un error claro.
 - Pendiente = la materia no aparece. Perdida = vista con última nota < 3.0.
 - `intentos` guarda todas las notas: el promedio acumulado las incluye todas.
 - `nota: null` = aprobada sin nota (no entra al promedio).

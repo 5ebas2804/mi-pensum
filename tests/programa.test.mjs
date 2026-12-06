@@ -152,3 +152,66 @@ test('importar: un archivo exportado antes del cambio sigue sirviendo; uno nuevo
 
   assert.throws(() => almacen.leerExportado(archivo({ ...avanceViejo(), programa: { carreras: [] } })), /1 o 2/);
 });
+
+// ---------- escoger el programa (pantalla de primera vez y "Cambiar programa") ----------
+
+const indicePrueba = [
+  { id: 'ielc', nombre: 'Electrónica', sigla: 'IELC' },
+  { id: 'isis', nombre: 'Sistemas', sigla: 'ISIS' },
+  { id: 'iqui', nombre: 'Química', sigla: 'IQUI' },
+];
+
+test('armarPrograma: una carrera, doble programa y los errores que se ven en pantalla', () => {
+  assert.deepEqual(P.armarPrograma({ principal: 'isis', varPrincipal: 'calculo', doble: false, segunda: 'ielc' }), {
+    carreras: [{ id: 'isis', variante: 'calculo' }], // "no" a doble: la segunda escogida antes se ignora
+  });
+  assert.deepEqual(P.armarPrograma({ principal: 'ielc', varPrincipal: 'precalculo', doble: true, segunda: 'isis', varSegunda: 'precalculo' }), structuredClone(P.PROGRAMA_POR_DEFECTO));
+  assert.throws(() => P.armarPrograma({}), /Escoge tu carrera/);
+  assert.throws(() => P.armarPrograma({ principal: 'ielc', doble: true }), /segunda carrera/);
+  assert.throws(() => P.armarPrograma({ principal: 'ielc', doble: true, segunda: 'ielc' }), /misma/);
+});
+
+test('borradorDesde: el formulario abre con mi programa y vuelve a dar lo mismo', () => {
+  const b = P.borradorDesde(P.PROGRAMA_POR_DEFECTO);
+  assert.deepEqual(b, { principal: 'ielc', varPrincipal: 'precalculo', doble: true, segunda: 'isis', varSegunda: 'precalculo' });
+  assert.ok(P.mismoPrograma(P.armarPrograma(b), P.PROGRAMA_POR_DEFECTO));
+  assert.deepEqual(P.borradorDesde(undefined).doble, false); // primera vez: todo vacío
+});
+
+test('opcionesSegunda y varianteSugerida', () => {
+  assert.deepEqual(P.opcionesSegunda(indicePrueba, 'isis').map((c) => c.id), ['ielc', 'iqui']);
+  const vs = [{ id: 'precalculo' }, { id: 'calculo' }];
+  assert.equal(P.varianteSugerida(vs, 'calculo'), 'calculo'); // la misma que la otra carrera
+  assert.equal(P.varianteSugerida(vs, 'no-tiene'), 'precalculo'); // si no, la primera
+  assert.equal(P.varianteSugerida([], 'calculo'), undefined);
+});
+
+test('mismoPrograma y carrerasDesconocidas', () => {
+  const a = { carreras: [{ id: 'ielc', variante: 'precalculo' }, { id: 'isis', variante: 'precalculo' }] };
+  assert.ok(P.mismoPrograma(a, structuredClone(a)));
+  assert.ok(!P.mismoPrograma(a, { carreras: [...a.carreras].reverse() })); // cambia la principal
+  assert.ok(!P.mismoPrograma(a, { carreras: [a.carreras[0], { id: 'isis', variante: 'calculo' }] }));
+  assert.deepEqual(P.carrerasDesconocidas(a, indicePrueba), []);
+  assert.deepEqual(P.carrerasDesconocidas({ carreras: [{ id: 'imec' }, { id: 'isis' }] }, indicePrueba), ['imec']);
+});
+
+test('cambiar de programa y volver deja el avance EXACTAMENTE igual (no se borra nada)', () => {
+  const original = {
+    ...avanceViejo(),
+    programa: structuredClone(P.PROGRAMA_POR_DEFECTO),
+    materias: {
+      'MATE-1201': { estado: 'vista', intentos: [{ nota: 4.2 }] },
+      'XDEP-1000': { estado: 'vista', intentos: [{ nota: null }], nombre: 'Inventada', creditos: 1, bolsas: { ielc: 'CLE', isis: 'CLE' } },
+    },
+    tareas: [{ id: 't1', titulo: 'Taller', fecha: '2026-12-10', hecha: false, codigo: null }],
+    plan: { limite: 20, periodos: [{ id: 'p1', nombre: '2027-1', intersemestral: false, items: [{ id: 'i1', cupo: true, nombre: 'CLE', creditos: 3, bolsas: { ielc: 'CLE' } }] }] },
+  };
+  const soloIsis = P.conPrograma(original, { carreras: [{ id: 'isis', variante: 'precalculo' }] });
+  assert.deepEqual(soloIsis.programa, { carreras: [{ id: 'isis', variante: 'precalculo' }] });
+  assert.deepEqual(soloIsis.materias, original.materias); // las bolsas de IELC siguen ahí
+  assert.deepEqual(soloIsis.plan, original.plan);
+  const deVuelta = P.conPrograma(soloIsis, P.PROGRAMA_POR_DEFECTO);
+  assert.deepEqual(deVuelta, original);
+  assert.doesNotThrow(() => almacen.validarAvance(structuredClone(soloIsis)));
+  assert.throws(() => P.conPrograma(original, { carreras: [] }), /1 o 2/);
+});

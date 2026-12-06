@@ -13,9 +13,17 @@ export async function cargarIndice() {
   return (await leer('data/carreras/index.json')).carreras;
 }
 
+// Versiones (variantes) de una carrera, para ofrecerlas al escoger el programa: [{ id, nombre }]
+export async function cargarVariantes(indice, id) {
+  const info = indice.find((x) => x.id === id);
+  if (!info) throw new Error(`La carrera "${id}" no está en data/carreras/index.json`);
+  return ((await leer(info.archivo)).variantes ?? []).map((v) => ({ id: v.id, nombre: v.nombre }));
+}
+
 // Carga solo las carreras del programa, cada una en su versión (variante).
 // programa: [{ id, variante }] o ['isis']. El orden importa: la primera es la principal.
-export async function cargarDatos(programa = PROGRAMA_POR_DEFECTO.carreras) {
+// indice: opcional, si ya lo tengo cargado (así no lo pido dos veces).
+export async function cargarDatos(programa = PROGRAMA_POR_DEFECTO.carreras, indiceYa = null) {
   const pedidas = programa.map(normalizar);
   if (!pedidas.length || pedidas.some((c) => !/^[a-z]+$/.test(c.id)))
     throw new Error(`Carreras inválidas: ${pedidas.map((c) => c.id).join(', ')}`);
@@ -23,7 +31,7 @@ export async function cargarDatos(programa = PROGRAMA_POR_DEFECTO.carreras) {
   const [materias, equivalencias, indice] = await Promise.all([
     leer('data/materias.json'),
     leer('data/equivalencias.json'),
-    cargarIndice(),
+    indiceYa ?? cargarIndice(),
   ]);
   const archivos = pedidas.map((c) => {
     const info = indice.find((x) => x.id === c.id);

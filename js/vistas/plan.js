@@ -25,7 +25,11 @@ function nombreItem(app, item) {
 
 // "CBU en IELC y CLE en ISIS" → lista corta de dónde cuenta un cupo
 function dondeCuenta(app, item) {
-  const partes = Object.entries(item.bolsas ?? {}).map(([car, b]) => `${b} ${app.datos.carreras[car]?.sigla ?? car}`);
+  // Un cupo de una carrera que ya no está en mi programa se conserva (por si vuelvo), y lo digo
+  const partes = Object.entries(item.bolsas ?? {}).map(([car, b]) => {
+    if (app.datos.carreras[car]) return `${b} ${app.datos.carreras[car].sigla}`;
+    return `${b} ${app.indice?.find((x) => x.id === car)?.sigla ?? car} (fuera de tu programa)`;
+  });
   return partes.length ? `Cuenta como ${partes.join(' · ')}` : 'No cuenta en ninguna carrera';
 }
 
