@@ -1,6 +1,7 @@
 {
   "_descripcion": "Catálogo único de materias. Cada materia aparece una sola vez aunque esté en las dos carreras. Los requisitos NO van aquí: van en el pénsum de cada carrera, porque los PDF no siempre coinciden.",
   "materias": {
+    "CBCO-1468": { "nombre": "Transición Energética y Energías Renovables", "creditos": 2, "nota": "Código alterno de IELE-2110 en el PDF de IELE (IELE-2110/CBCO-1468)." },
     "CCOM-1000": { "nombre": "Pensar, Comunicar y Colaborar", "creditos": 3, "nota": "En el PDF de IELC aparece solo como 'ESCR'. Reemplazó a los dos cursos de escritura (2 cr c/u)." },
     "DERE-1300": { "nombre": "Constitución y Democracia", "creditos": 3 },
 
@@ -12,12 +13,14 @@
     "IELE-1002": { "nombre": "Fundamentos de Circuitos", "creditos": 3, "laboratorio": "IELE-1002L" },
     "IELE-1081": { "nombre": "Taller IEE 1", "creditos": 1 },
     "IELE-1082": { "nombre": "Taller IEE 2", "creditos": 1 },
+    "IELE-1118": { "nombre": "Proyecto Retos IELE", "creditos": 3, "laboratorio": "IELE-1118L" },
     "IELE-1200": { "nombre": "Fundamentos de Sistemas Digitales", "creditos": 2, "laboratorio": "IELE-1200L" },
     "IELE-1218": { "nombre": "Proyecto Retos IELC", "creditos": 3, "laboratorio": "IELE-1218L" },
     "IELE-2002": { "nombre": "Teoría Electromagnética", "creditos": 3, "laboratorio": "IELE-2002L" },
     "IELE-2009": { "nombre": "Computación Científica", "creditos": 3, "laboratorio": "IELE-2009L" },
     "IELE-2010": { "nombre": "Materiales para IEE", "creditos": 3, "laboratorio": "IELE-2010L" },
     "IELE-2100": { "nombre": "Elementos de Sistemas Eléctricos", "creditos": 3, "laboratorio": "IELE-2100L" },
+    "IELE-2110": { "nombre": "Transición Energética y Energías Renovables", "creditos": 2, "nota": "En el PDF de IELE aparece abreviado (\"Transición Energética y Energ. Renovables\") y como IELE-2110/CBCO-1468: se toman como dos opciones." },
     "IELE-2202": { "nombre": "Diseño de Sistemas Digitales", "creditos": 2, "laboratorio": "IELE-2202L" },
     "IELE-2206": { "nombre": "Fundamentos de Electrónica", "creditos": 3, "laboratorio": "IELE-2206L" },
     "IELE-2218": { "nombre": "Proyecto Formulación y Gestión", "creditos": 2 },
@@ -26,6 +29,10 @@
     "IELE-2500": { "nombre": "Señales", "creditos": 3, "laboratorio": "IELE-2500L" },
     "IELE-3006": { "nombre": "Optimización", "creditos": 3, "laboratorio": "IELE-3006L" },
     "IELE-3018": { "nombre": "Proyecto Ingeniería EE", "creditos": 3 },
+    "IELE-3102": { "nombre": "Análisis de Sistemas de Potencia", "creditos": 3 },
+    "IELE-3106": { "nombre": "Electrónica de Potencia", "creditos": 2 },
+    "IELE-3110": { "nombre": "Economía de Sistemas de Potencia", "creditos": 3 },
+    "IELE-3118": { "nombre": "Proyecto Diseño IELE", "creditos": 3 },
     "IELE-3200": { "nombre": "Electrónica Análoga", "creditos": 3 },
     "IELE-3206": { "nombre": "Instrumentación Electrónica", "creditos": 2, "laboratorio": "IELE-3206L" },
     "IELE-3218": { "nombre": "Proyecto Diseño IELC", "creditos": 3 },

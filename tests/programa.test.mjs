@@ -75,16 +75,17 @@ test('resolverCarrera: una variante solo trae lo que cambia', () => {
 });
 
 test('las carreras reales tienen la variante con Pre-Cálculo y siguen iguales', () => {
-  for (const id of ['ielc', 'isis']) {
+  for (const id of ['ielc', 'iele', 'isis']) {
     const archivo = leer(`data/carreras/${id}.json`);
     const car = P.resolverCarrera(archivo, 'precalculo');
     assert.equal(car.variante.id, 'precalculo');
     assert.equal(car.materias.length, archivo.materias.length);
     assert.ok(car.materias.some((m) => m.codigo === 'MATE-1201'));
   }
-  // El índice lista las dos carreras con su archivo
+  // El índice lista las carreras con su archivo, y cada archivo dice el mismo id
   const indice = leer('data/carreras/index.json').carreras;
-  assert.deepEqual(indice.map((c) => c.id), ['ielc', 'isis']);
+  for (const quiero of ['ielc', 'iele', 'isis']) assert.ok(indice.some((c) => c.id === quiero), quiero);
+  for (const c of indice) assert.equal(leer(c.archivo).id, c.id);
 });
 
 // ---------- combinaciones ----------
@@ -273,4 +274,14 @@ test('ISIS iniciando con Cálculo: sin Pre-Cálculo, Cálculo sin requisitos y d
   // Tal cual el PDF: ISIS-1107 sigue pidiendo MATE-1201 (duda anotada en la nota)
   assert.deepEqual(m('ISIS-1107').requisitos, [[{ c: 'ISIS-1221' }], [{ c: 'MATE-1201' }]]);
   assert.match(m('ISIS-1107').nota, /por confirmar/);
+});
+
+test('IELE con Pre-Cálculo: proyectos propios (IELE-1118, IELE-3118) y Transición Energética con dos códigos', () => {
+  const car = P.resolverCarrera(leer('data/carreras/iele.json'), 'precalculo');
+  const m = (c) => car.materias.find((x) => x.codigo === c);
+  assert.equal(car.creditosTotales, 134);
+  assert.equal(m('IELE-1118').semestre, 1);
+  assert.deepEqual(m('IELE-2110').alternativas, ['CBCO-1468']);
+  assert.ok(m('IELE-3118').requisitos.some((g) => g[0].c === '@NIVEL2'));
+  assert.equal(m('IELE-1218'), undefined); // el proyecto de IELC no está en IELE
 });

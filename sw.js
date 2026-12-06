@@ -36,6 +36,7 @@ const ARCHIVOS = [
   'data/carreras/index.json',
   'data/dobles/ielc+isis.json',
   'data/carreras/ielc.json',
+  'data/carreras/iele.json',
   'data/carreras/isis.json',
   'icons/icon-192.png',
   'icons/icon-512.png',
