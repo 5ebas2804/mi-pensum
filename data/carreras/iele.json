@@ -5,11 +5,32 @@
   "nombreCorto": "Eléctrica",
   "variantes": [
     { "id": "precalculo", "nombre": "Iniciando con Pre-Cálculo",
-      "version": "Programa sugerido de Ingeniería Eléctrica con Pre-Cálculo", "fuente": "electrica con precalculo.pdf" }
+      "version": "Programa sugerido de Ingeniería Eléctrica con Pre-Cálculo", "fuente": "electrica con precalculo.pdf" },
+    { "id": "calculo", "nombre": "Iniciando con Cálculo",
+      "version": "Programa sugerido de Ingeniería Eléctrica iniciando con Cálculo Diferencial", "fuente": "eelctyrica con diferencial.pdf",
+      "creditosPorSemestre": { "1": 15, "2": 17, "3": 18, "4": 17, "5": 18, "6": 17, "7": 16, "8": 16 },
+      "quitar": ["MATE-1201"],
+      "cambiar": {
+        "MATE-1203": { "semestre": 1, "nota": null },
+        "IELE-1002": { "semestre": 2, "nota": "En el PDF iniciando con Cálculo el requisito dice \"IELE-1002\" (la misma materia o un código que no existe). Se dejó el de la versión con Pre-Cálculo y el de Electrónica con Cálculo (MATE-1203). Por confirmar." },
+        "MATE-1214": { "semestre": 2, "nota": "En el PDF iniciando con Cálculo el requisito dice \"MATE-1214\" (la misma materia o un código que no existe). Se dejó el de la versión con Pre-Cálculo y el de Electrónica con Cálculo (MATE-1203). Por confirmar." },
+        "MATE-1105": { "semestre": 2, "nota": "En el PDF iniciando con Cálculo el requisito dice \"MATE-1115\" (la misma materia o un código que no existe). Se dejó el de la versión con Pre-Cálculo y el de Electrónica con Cálculo (MATE-1203). Por confirmar." },
+        "FISI-1518": { "semestre": 2, "nota": "En el PDF iniciando con Cálculo el requisito dice \"FISI-1518\" (la misma materia o un código que no existe). Se dejó el de la versión con Pre-Cálculo y el de Electrónica con Cálculo (MATE-1203). Por confirmar." },
+        "IELE-2100": { "semestre": 3 }, "IELE-2500": { "semestre": 3 }, "MATE-1207": { "semestre": 3 }, "MATE-2210": { "semestre": 3 }, "FISI-1528": { "semestre": 3 },
+        "IELE-2218": { "semestre": 4 }, "IELE-2206": { "semestre": 4 }, "IELE-2002": { "semestre": 4 }, "MATE-2301": { "semestre": 4 },
+        "IELE-2009": { "semestre": 5 }, "IELE-2300": { "semestre": 5 }, "IIND-2401": { "semestre": 5 }, "DERE-1300": { "semestre": 5 },
+        "IELE-3018": { "semestre": 6 }, "IELE-3402": { "semestre": 6 }, "IELE-3006": { "semestre": 6 },
+        "IELE-2010": { "semestre": 7 }
+      },
+      "bolsas": {
+        "CBU": { "porSemestre": { "1": 3, "3": 3, "4": 3, "7": 3, "8": 3 } },
+        "EFI": { "porSemestre": { "6": 3 } },
+        "CLE": { "creditos": 6, "porSemestre": { "7-8": 6 } }
+      } }
   ],
   "creditosTotales": 134,
   "creditosPorSemestre": { "1": 15, "2": 17, "3": 16, "4": 17, "5": 17, "6": 17, "7": 17, "8": 18 },
-  "notaCreditos": "Electivas IELE y CLE ocupan las columnas VII y VIII a la vez, por eso esos dos semestres se revisan juntos (17 + 18 = 35).",
+  "notaCreditos": "Electivas IELE y CLE ocupan las columnas VII y VIII a la vez, por eso esos dos semestres se revisan juntos (con Pre-Cálculo 17 + 18 = 35; con Cálculo 16 + 16 = 32).",
 
   "areas": {
     "fundamentos-ingenieria": "Fundamentos de Ingeniería",

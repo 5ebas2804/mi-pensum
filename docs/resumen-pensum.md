@@ -329,6 +329,115 @@ _Programa sugerido de Ingeniería Eléctrica con Pre-Cálculo_
 - **INTERNACIONALIZACION**: Para estudiantes que ingresaron desde 202520: cumplir una experiencia de internacionalización tipificada.
 - **SABER-PRO**: Saber Pro: examen de estado obligatorio. Tiene vigencia de dos años para grado de un segundo programa.
 
+## Ingeniería Eléctrica (IELE) · Iniciando con Cálculo — 134 créditos
+
+_Programa sugerido de Ingeniería Eléctrica iniciando con Cálculo Diferencial_
+
+### Semestre 1 — PDF: 15 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| IELE-1118 | Proyecto Retos IELE | 3 | — | Proyectos |
+| ISIS-1221 | Introducción a la Programación | 3 | — | Fundamentos de Ingeniería |
+| CCOM-1000 | Pensar, Comunicar y Colaborar | 3 | — | Educación General |
+| MATE-1203 | Cálculo Diferencial | 3 | — | Ciclo de Ciencias y Matemáticas |
+| _CBU_ | Ciclo Básico Uniandino (bolsa) | 3 | — | Educación General |
+
+### Semestre 2 — PDF: 17 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| IELE-1081 | Taller IEE 1 | 1 | — | Proyectos |
+| IELE-1200 | Fundamentos de Sistemas Digitales | 2 | — | Fundamentos Transversales IEE |
+| IELE-2110 / CBCO-1468 | Transición Energética y Energías Renovables | 2 | — | Fundamentos Específicos |
+| IELE-1002 | Fundamentos de Circuitos | 3 | MATE-1203 | Fundamentos Transversales IEE |
+| MATE-1214 | Cálculo Integral con Ecuaciones Diferenciales | 3 | MATE-1203 | Ciclo de Ciencias y Matemáticas |
+| MATE-1105 | Álgebra Lineal | 3 | MATE-1203 | Ciclo de Ciencias y Matemáticas |
+| FISI-1518 | Física I | 3 | MATE-1203 | Ciclo de Ciencias y Matemáticas |
+
+### Semestre 3 — PDF: 18 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| IELE-1082 | Taller IEE 2 | 1 | IELE-1081 | Proyectos |
+| IELE-2100 | Elementos de Sistemas Eléctricos | 3 | IELE-1002 y MATE-2210* y FISI-1528* | Fundamentos Transversales IEE |
+| IELE-2500 | Señales | 3 | MATE-1207* | Fundamentos Transversales IEE |
+| MATE-1207 | Cálculo Vectorial | 3 | MATE-1214 y MATE-1105 | Ciclo de Ciencias y Matemáticas |
+| FISI-1528 | Física II | 3 | FISI-1518 | Ciclo de Ciencias y Matemáticas |
+| MATE-2210 / MATE-2211 | Variable Compleja | 2 | MATE-1207* | Ciclo de Ciencias y Matemáticas |
+| _CBU_ | Ciclo Básico Uniandino (bolsa) | 3 | — | Educación General |
+
+### Semestre 4 — PDF: 17 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| IIND-2106 | Probabilidad y Estadística | 3 | MATE-1214 y MATE-1105 | Ciclo de Ciencias y Matemáticas |
+| IELE-2218 | Proyecto Formulación y Gestión | 2 | IELE-1082 y (IELE-2100 o IELE-2206) | Proyectos |
+| IELE-2206 | Fundamentos de Electrónica | 3 | IELE-1002 y MATE-1214* y FISI-1528* | Fundamentos Transversales IEE |
+| IELE-2002 | Teoría Electromagnética | 3 | IELE-1002 y MATE-1207 y MATE-2210* y FISI-1528 | Fundamentos Transversales IEE |
+| MATE-2301 / MATE-2303 | Ecuaciones Diferenciales | 3 | MATE-1207 | Ciclo de Ciencias y Matemáticas |
+| _CBU_ | Ciclo Básico Uniandino (bolsa) | 3 | — | Educación General |
+
+### Semestre 5 — PDF: 18 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| DERE-1300 | Constitución y Democracia | 3 | — | Educación General |
+| IELE-2402 | Comunicaciones | 3 | IELE-2500 y IIND-2106 | Fundamentos Transversales IEE |
+| IELE-3102 | Análisis de Sistemas de Potencia | 3 | IELE-2100 y MATE-1207 y MATE-2210 | Fundamentos Específicos |
+| IELE-2300 | Análisis de Sistemas de Control | 3 | MATE-1207 y FISI-1528 | Fundamentos Transversales IEE |
+| IELE-2009 | Computación Científica | 3 | ISIS-1221 y MATE-1207 | Fundamentos Transversales IEE |
+| IIND-2401 | Análisis de Decisión de Inversión | 3 | MATE-1203 | Fundamentos de Ingeniería |
+
+### Semestre 6 — PDF: 17 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| IELE-3110 | Economía de Sistemas de Potencia | 3 | IELE-2100 y MATE-1207 y MATE-2210 | Fundamentos Específicos |
+| IELE-3106 | Electrónica de Potencia | 2 | IELE-2100 | Fundamentos Específicos |
+| IELE-3018 | Proyecto Ingeniería EE | 3 | IELE-2218 y IELE-2100 y IELE-2206 | Proyectos |
+| IELE-3402 | Redes de Telecomunicaciones | 3 | IELE-2402 | Fundamentos Transversales IEE |
+| IELE-3006 | Optimización | 3 | IIND-2106 y IELE-2009 | Ciclo de Ciencias y Matemáticas |
+| _EFI_ | Electiva en Fundamentos de Ingeniería (bolsa) | 3 | — | Fundamentos de Ingeniería |
+
+### Semestre 7 — PDF: 16 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| IELE-2010 | Materiales para IEE | 3 | MATE-1214 y FISI-1528 | Ciclo de Ciencias y Matemáticas |
+| IELE-3502 | Análisis y Estimación S.D. | 3 | MATE-1207 y IIND-2106 | Fundamentos Transversales IEE |
+| _CBU_ | Ciclo Básico Uniandino (bolsa) | 3 | — | Educación General |
+| _IELE-CI_ | Curso Integrador (bolsa) | 3 | — | Ciclo Terminal |
+
+### Semestre 8 — PDF: 16 cr
+
+| Código | Materia | Cr | Requisitos | Área |
+|---|---|---|---|---|
+| IELE-3118 | Proyecto Diseño IELE | 3 | IELE-3018* y @NIVEL2 y IELE-3102* y IELE-3110* y IELE-3106* | Proyectos |
+| _CBU_ | Ciclo Básico Uniandino (bolsa) | 3 | — | Educación General |
+
+### Repartidas entre varios semestres
+
+- **Electivas IELE** (ELECTIVAS-IELE): 8 cr en semestres 7-8
+- **Créditos de Libre Elección** (CLE): 6 cr en semestres 7-8
+
+### Bolsas de créditos
+
+- **Ciclo Básico Uniandino** (CBU): 15 cr
+- **Electiva en Fundamentos de Ingeniería** (EFI): 3 cr
+- **Curso Integrador** (IELE-CI): 3 cr — También se cumple con un Proyecto Especial de Maestría (4 créditos).
+- **Electivas IELE** (ELECTIVAS-IELE): 8 cr — Se cumple con materias electivas IELE autorizadas de 2, 3 o 4 créditos.
+- **Créditos de Libre Elección** (CLE): 6 cr
+
+### Reglas especiales
+
+- **NIVEL2** ⚠️ por verificar: IELE-3118 pide 'Nivel2' en el PDF. No sabemos aún qué significa exactamente (¿todas las IELE-2xxx?). Mientras tanto la app solo muestra una advertencia.
+- **ESPANOL**: Requisito de español: Pensar, Comunicar y Colaborar debe hacerse antes del tercer semestre. Se controla con las materias IELE de tercer semestre en adelante.
+- **INGLES**: Requisito de lectura en inglés: debe cumplirse antes de aprobar 80 créditos. En IELE se controla con las materias de nivel 3 programadas de quinto semestre en adelante.
+- **IDIOMAS**: Requisito de segundo idioma para grado. Ver reglamento.
+- **INTERNACIONALIZACION**: Para estudiantes que ingresaron desde 202520: cumplir una experiencia de internacionalización tipificada.
+- **SABER-PRO**: Saber Pro: examen de estado obligatorio. Tiene vigencia de dos años para grado de un segundo programa.
+
 ## Ingeniería de Sistemas y Computación (ISIS) · Iniciando con Pre-Cálculo — 134 créditos
 
 _Plan de estudios sugerido a partir de 2026-20 (iniciando en Pre-Cálculo)_
@@ -636,3 +745,4 @@ _Plan de estudios sugerido a partir de 2026-20 (iniciando en Cálculo Diferencia
 - [IELC·precalculo] NIVEL2: IELE-3218 pide 'Nivel2' en el PDF. No sabemos aún qué significa exactamente (¿todas las IELE-2xxx?). Mientras tanto la app solo muestra una advertencia.
 - [IELC·calculo] NIVEL2: IELE-3218 pide 'Nivel2' en el PDF. No sabemos aún qué significa exactamente (¿todas las IELE-2xxx?). Mientras tanto la app solo muestra una advertencia.
 - [IELE·precalculo] NIVEL2: IELE-3118 pide 'Nivel2' en el PDF. No sabemos aún qué significa exactamente (¿todas las IELE-2xxx?). Mientras tanto la app solo muestra una advertencia.
+- [IELE·calculo] NIVEL2: IELE-3118 pide 'Nivel2' en el PDF. No sabemos aún qué significa exactamente (¿todas las IELE-2xxx?). Mientras tanto la app solo muestra una advertencia.

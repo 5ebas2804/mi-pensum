@@ -285,3 +285,16 @@ test('IELE con Pre-Cálculo: proyectos propios (IELE-1118, IELE-3118) y Transici
   assert.ok(m('IELE-3118').requisitos.some((g) => g[0].c === '@NIVEL2'));
   assert.equal(m('IELE-1218'), undefined); // el proyecto de IELC no está en IELE
 });
+
+test('IELE iniciando con Cálculo: requisitos de segundo semestre como en las otras versiones, con la duda anotada', () => {
+  const car = P.resolverCarrera(leer('data/carreras/iele.json'), 'calculo');
+  const m = (c) => car.materias.find((x) => x.codigo === c);
+  assert.equal(m('MATE-1201'), undefined);
+  for (const c of ['IELE-1002', 'MATE-1214', 'MATE-1105', 'FISI-1518']) {
+    assert.equal(m(c).semestre, 2, c);
+    assert.deepEqual(m(c).requisitos, [[{ c: 'MATE-1203' }]], c); // nunca la materia misma
+    assert.match(m(c).nota, /Por confirmar/, c);
+  }
+  assert.equal(m('IELE-2010').semestre, 7);
+  assert.equal(car.bolsas.find((b) => b.id === 'CLE').creditos, 6);
+});
