@@ -3,6 +3,7 @@
 import * as L from '../logica.js';
 import { esc, barra, siglas, ETIQUETA_ESTADO } from '../ui.js';
 import { calcularNotas } from '../notas.js';
+import { numeroDeSemestres } from '../programa.js';
 
 // Con una sola carrera no hay nada que escoger: no se muestra
 export function selectorCarrera(app, valorActual, accion, incluirAmbas = false) {
@@ -81,7 +82,7 @@ export function render(app) {
   const pct = Math.round((100 * prog.aprobados) / prog.total);
 
   let semestres = '';
-  for (let s = 1; s <= 8; s++) {
+  for (let s = 1, n = numeroDeSemestres(car); s <= n; s++) {
     const materias = car.materias.filter((m) => m.semestre === s).map((m) => tarjetaMateria(app, car, m));
     // Bolsas de este semestre; las de rango ("7-8") se muestran en el primer semestre del rango
     const bolsas = prog.bolsas.flatMap((info) =>

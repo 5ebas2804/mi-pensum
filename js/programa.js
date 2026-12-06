@@ -88,6 +88,17 @@ export function aplicarCambios(carrera, cambios, donde) {
   return car;
 }
 
+// Cuántos semestres tiene una carrera ya armada: el último que nombra cualquiera de sus datos
+// (casi siempre 8; el plan integrado Eléctrica + Electrónica llega a 9). Un rango "7-9" cuenta hasta 9.
+export function numeroDeSemestres(car) {
+  const claves = [
+    ...car.materias.map((m) => m.semestre),
+    ...car.bolsas.flatMap((b) => Object.keys(b.porSemestre ?? {})),
+    ...Object.keys(car.creditosPorSemestre ?? {}),
+  ];
+  return Math.max(0, ...claves.map((k) => Number(String(k).split('-').at(-1))).filter(Number.isFinite));
+}
+
 // Arma la carrera de una variante. Si la variante no existe, usa la primera (la de por defecto),
 // para que un dato viejo o mal escrito nunca deje la app sin abrir.
 export function resolverCarrera(base, varianteId) {

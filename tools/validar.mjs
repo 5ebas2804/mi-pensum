@@ -15,7 +15,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { resolverCarrera, combinaciones, clavePareja, aplicarPareja, CAMPOS_DE_CAMBIO } from '../js/programa.js';
+import { resolverCarrera, combinaciones, clavePareja, aplicarPareja, CAMPOS_DE_CAMBIO, numeroDeSemestres } from '../js/programa.js';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const leer = (ruta) => JSON.parse(readFileSync(join(raiz, ruta), 'utf8'));
@@ -24,6 +24,9 @@ const catalogo = leer('data/materias.json').materias;
 const equiv = leer('data/equivalencias.json');
 const externos = equiv.codigosExternos;
 const indice = leer('data/carreras/index.json').carreras;
+
+// Ninguna carrera de Los Andes pasa de 10 semestres: más que eso es un error de digitación
+const SEMESTRES_MAX = 10;
 
 const errores = [];
 const avisos = [];
@@ -176,7 +179,7 @@ for (const car of carreras) {
     for (const alt of m.alternativas ?? [])
       if (!(alt in catalogo)) errores.push(`${pre} alternativa ${alt} de ${m.codigo} no está en el catálogo`);
     if (!(m.area in car.areas)) errores.push(`${pre} ${m.codigo}: área "${m.area}" no definida`);
-    if (!(m.semestre >= 1 && m.semestre <= 8)) errores.push(`${pre} ${m.codigo}: semestre inválido`);
+    if (!(Number.isInteger(m.semestre) && m.semestre >= 1 && m.semestre <= SEMESTRES_MAX)) errores.push(`${pre} ${m.codigo}: semestre inválido`);
     if (m.ciclo !== undefined && !['8A', '8B'].includes(m.ciclo)) errores.push(`${pre} ${m.codigo}: ciclo inválido "${m.ciclo}" (8A u 8B)`);
     if (enPlan.has(m.codigo)) errores.push(`${pre} ${m.codigo} está repetida`);
     enPlan.set(m.codigo, m);
@@ -215,6 +218,9 @@ for (const car of carreras) {
     if (enGrupo.has(s)) continue;
     if ((sumaSem[s] ?? 0) !== pdf) errores.push(`${pre} semestre ${s}: suma ${sumaSem[s] ?? 0}, el PDF dice ${pdf}`);
   }
+  // Cada semestre que aparece debe tener sus créditos (si no, la vista mostraría "undefined cr")
+  for (let s = 1; s <= numeroDeSemestres(car); s++)
+    if (!Number.isInteger(car.creditosPorSemestre[s])) errores.push(`${pre} semestre ${s}: falta en creditosPorSemestre`);
   const total = Object.values(sumaSem).reduce((a, b) => a + b, 0);
   if (total !== car.creditosTotales) errores.push(`${pre} total ${total}, el PDF dice ${car.creditosTotales}`);
   car._total = total;
@@ -281,7 +287,7 @@ md += `> \`*\` = correquisito (antes o el mismo semestre). \`@ALGO\` = regla esp
 
 for (const car of carreras) {
   md += `## ${car.nombre} (${car.sigla}) · ${car.variante.nombre} — ${car._total} créditos\n\n_${car.version}_\n\n`;
-  for (let s = 1; s <= 8; s++) {
+  for (let s = 1; s <= numeroDeSemestres(car); s++) {
     const mats = car.materias.filter((m) => m.semestre === s);
     const bols = car.bolsas.filter((b) => String(s) in b.porSemestre);
     md += `### Semestre ${s} — PDF: ${car.creditosPorSemestre[s]} cr\n\n`;

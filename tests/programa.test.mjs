@@ -310,3 +310,12 @@ test('IQUI: ciclos 8A/8B, correquisitos punteados y Cálculo con examen de clasi
   assert.ok(!car.materias.some((x) => /L$|T$/.test(x.codigo)));
   assert.equal(car.bolsas.reduce((s, b) => s + b.creditos, 0), 14 + 12 + 3 + 3 + 3 + 6);
 });
+
+test('numeroDeSemestres: sale de los datos (8 en las carreras de hoy; un rango "7-9" llega a 9)', () => {
+  for (const id of ['ielc', 'iele', 'isis', 'iqui']) {
+    const base = leer(`data/carreras/${id}.json`);
+    for (const v of base.variantes) assert.equal(P.numeroDeSemestres(P.resolverCarrera(base, v.id)), 8, `${id}·${v.id}`);
+  }
+  const inventada = { materias: [{ semestre: 2 }], bolsas: [{ porSemestre: { '7-9': 8 } }], creditosPorSemestre: { 1: 3 } };
+  assert.equal(P.numeroDeSemestres(inventada), 9);
+});
