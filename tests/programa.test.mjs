@@ -242,3 +242,22 @@ test('parejaEnIndice: no importa el orden en que escojo las carreras', () => {
   assert.equal(P.parejaEnIndice(dobles, 'ielc', 'iele'), null); // sin archivo: reglas normales
   assert.equal(P.parejaEnIndice(undefined, 'ielc', 'isis'), null);
 });
+
+// ---------- pénsums nuevos (fase E) ----------
+
+test('IELC iniciando con Cálculo: sin Pre-Cálculo, CLE de 6 y todo corrido un semestre antes', () => {
+  const car = P.resolverCarrera(leer('data/carreras/ielc.json'), 'calculo');
+  const sem = (c) => car.materias.find((m) => m.codigo === c)?.semestre;
+  assert.equal(car.variante.nombre, 'Iniciando con Cálculo');
+  assert.equal(sem('MATE-1201'), undefined);
+  assert.equal(sem('MATE-1203'), 1);
+  assert.equal(sem('FISI-1528'), 3);
+  assert.equal(sem('IELE-3218'), 8);
+  assert.equal(car.materias.find((m) => m.codigo === 'MATE-1203').nota, null); // la nota de Pre-Cálculo no aplica
+  assert.equal(car.bolsas.find((b) => b.id === 'CLE').creditos, 6);
+  assert.deepEqual(car.bolsas.find((b) => b.id === 'EFI').porSemestre, { 6: 3 });
+  // Los requisitos no cambian entre versiones
+  const pc = P.resolverCarrera(leer('data/carreras/ielc.json'), 'precalculo');
+  for (const m of car.materias)
+    assert.deepEqual(m.requisitos, pc.materias.find((x) => x.codigo === m.codigo).requisitos, m.codigo);
+});
