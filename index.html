@@ -16,8 +16,11 @@
 </head>
 <body>
   <header class="encabezado">
-    <h1>Mi Pénsum</h1>
-    <p class="sub"></p>
+    <div>
+      <h1>Mi Pénsum</h1>
+      <p class="sub"></p>
+    </div>
+    <button id="ver-tutorial" class="boton-ayuda" data-accion="ver-tutorial" aria-label="Ver el recorrido por la app" title="¿Cómo funciona?">?</button>
   </header>
 
   <main id="vista" tabindex="-1">
@@ -50,6 +53,8 @@
   <dialog id="hoja" class="hoja" aria-label="Detalle">
     <div class="hoja-contenido"></div>
   </dialog>
+
+  <dialog id="tutorial" class="tutorial" aria-labelledby="tut-titulo"></dialog>
 
   <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
 

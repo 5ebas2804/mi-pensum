@@ -12,6 +12,7 @@ import * as vistaSemestre from './vistas/semestre.js';
 import * as vistaPlan from './vistas/plan.js';
 import * as hojas from './vistas/hojas.js';
 import * as elegir from './vistas/elegir.js';
+import * as tutorial from './tutorial.js';
 
 const VISTAS = { semestre: vistaSemestre, pensum: vistaPensum, disponibles: vistaDisponibles, plan: vistaPlan, avance: vistaAvance };
 
@@ -24,7 +25,8 @@ const ACCIONES = Object.assign(
   vistaSemestre.acciones,
   vistaPlan.acciones,
   hojas.acciones,
-  elegir.acciones
+  elegir.acciones,
+  tutorial.acciones
 );
 
 const app = {
@@ -57,8 +59,13 @@ const app = {
 
   cambiarUI(parcial) {
     Object.assign(this.ui, parcial);
-    almacen.guardarUI(this.ui);
+    this.guardarUI();
     this.render();
+  },
+
+  // Guarda las preferencias sin volver a dibujar (p. ej. "ya vi el recorrido")
+  guardarUI() {
+    almacen.guardarUI(this.ui);
   },
 
   // Sin #ruta: si estoy viendo materias, abro Semestre; si no, el Pénsum
@@ -130,6 +137,8 @@ dialogo.addEventListener('close', () => {
   if (!dialogo.open) app.hojaActual = null; // si llega tarde y ya abrí otra hoja, no la toco
 });
 
+tutorial.instalar(app);
+
 window.addEventListener('hashchange', () => {
   cerrarHoja();
   app.render();
@@ -199,6 +208,8 @@ async function arrancar() {
     app.datos = await cargarDatos(programaACargar(), indice);
     ajustarACarreras();
     app.render();
+    // Primera vez con un programa: recorrido de bienvenida por las pestañas
+    tutorial.abrirSiEsPrimeraVez(app);
   } catch (e) {
     errorDeCarga(e);
   }

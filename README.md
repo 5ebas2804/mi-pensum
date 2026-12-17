@@ -157,6 +157,14 @@ nuevo la agrega. El validador revisa cada variante por separado (`IELC·precalcu
 
 La pantalla de primera vez y "Cambiar programa" la muestran sola: no hay que tocar código.
 
+### Recorrido de bienvenida (`js/tutorial.js`)
+
+Después de escoger el programa, la app muestra un recorrido de 8 pasos que pasa por cada pestaña,
+la resalta y explica qué pregunta responde. Se abre solo **una vez** (queda `tutorialVisto: true` en
+`pensum.ui`, las preferencias de la interfaz; también lo ve una vez quien ya usaba la app) y se repite
+con el botón **?** del encabezado. Esc o *Saltar* lo cierran. Para cambiar un texto o lo que se
+resalta, edita la lista `PASOS`.
+
 ## Código de la app
 
 ```
@@ -170,6 +178,7 @@ js/logica.js          reglas puras (sin DOM): cumple(), evaluar(), progreso(), p
 js/notas.js           calculadora de notas del semestre (acumulada, cuánto necesito) y fechas
 js/plan.js            planeador: simula cada periodo futuro y revisa requisitos, créditos y bolsas
 js/ui.js              utilidades: escapar HTML, barras, hoja inferior, avisos
+js/tutorial.js        recorrido de bienvenida por las 5 pestañas (sale solo la primera vez; botón ? para repetirlo)
 js/vistas/            semestre.js, pensum.js, disponibles.js, plan.js, avance.js y hojas.js (detalle de materia/bolsa)
                       y elegir.js (pantalla "¿Cuál es tu carrera?" y hoja "Cambiar programa")
 tests/                pruebas de la lógica con datos inventados

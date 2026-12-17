@@ -70,7 +70,22 @@ code { font-size: .9em; }
   color: #fff;
   padding: calc(env(safe-area-inset-top) + 12px) 16px 12px;
 }
+.encabezado { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .encabezado h1 { margin: 0; font-size: 1.25rem; }
+.boton-ayuda {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid rgb(255 255 255 / 55%);
+  background: transparent;
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+.boton-ayuda:hover, .boton-ayuda:focus-visible { background: rgb(255 255 255 / 15%); }
+.eligiendo .boton-ayuda { display: none; }
 .encabezado .sub { margin: 2px 0 0; opacity: .75; font-size: .85rem; }
 
 main {
@@ -544,3 +559,62 @@ details[open] > summary::before { content: "▾ "; }
 .lista-programa { margin: 0 0 8px; padding-left: 18px; }
 .lista-programa li { margin: 2px 0; }
 .hoja .tarjeta-info.alerta p { margin: 0 0 4px; }
+
+/* ---------- Recorrido de bienvenida (js/tutorial.js) ---------- */
+/* El <dialog> ocupa toda la pantalla y es transparente: el velo oscuro es un SVG con "huecos"
+   (una máscara) sobre lo que explica cada paso; la tarjeta va abajo, encima de la navegación. */
+.tutorial {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--texto);
+  overflow: hidden;
+}
+.tutorial::backdrop { background: transparent; }
+.tut-velo { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tut-velo > rect { fill: rgb(5 10 20 / 62%); }
+.tut-anillos span {
+  position: absolute;
+  border: 2px solid var(--acento);
+  border-radius: 12px;
+  box-shadow: 0 0 0 4px rgb(47 111 222 / 25%);
+  pointer-events: none;
+}
+.tut-tarjeta {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--alto-nav) + env(safe-area-inset-bottom) + 14px);
+  max-width: 460px;
+  margin: 0 auto;
+  max-height: calc(100dvh - var(--alto-nav) - 120px);
+  overflow-y: auto;
+  background: var(--superficie);
+  border-radius: 16px;
+  padding: 16px 16px 12px;
+  box-shadow: 0 10px 40px rgb(0 0 0 / 35%);
+  animation: subir .2s ease-out;
+}
+.tut-progreso { margin: 0; font-size: .78rem; font-weight: 600; color: var(--acento); text-transform: uppercase; letter-spacing: .04em; }
+.tut-tarjeta h2 { margin: 4px 0 8px; font-size: 1.15rem; }
+.tut-texto { font-size: .93rem; }
+.tut-texto p { margin: 0 0 8px; }
+.tut-texto ul, .tut-texto ol { margin: 0 0 8px; padding-left: 20px; }
+.tut-texto li { margin-bottom: 4px; }
+.tut-color { font-weight: 600; padding: 0 5px; border-radius: 5px; }
+.tut-color.vista { background: var(--vista-suave); color: var(--vista); }
+.tut-color.curso { background: var(--curso-suave); color: var(--curso); }
+.tut-color.disponible { background: var(--disponible-suave); color: var(--disponible); }
+.tut-color.perdida { background: var(--perdida-suave); color: var(--perdida); }
+.tut-puntos { display: flex; justify-content: center; gap: 6px; margin: 10px 0; }
+.tut-punto { width: 7px; height: 7px; border-radius: 50%; background: var(--borde); }
+.tut-punto.actual { background: var(--acento); width: 18px; border-radius: 4px; }
+.tut-botones { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { .tut-tarjeta { animation: none; } }
