@@ -342,6 +342,9 @@ details[open] > summary::before { content: "▾ "; }
 .formulario:has(input[name="estado"][value="vista"]:not(:checked)) .campo-nota { opacity: .45; }
 
 .bloque { margin-top: 14px; }
+.bloque > .boton { margin-top: 6px; }
+.bloque > summary h3 { display: inline; }
+.curso-eq { display: grid; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--borde); }
 .bloque h3 { font-size: .95rem; margin: 0 0 6px; }
 .intentos { margin: 0; padding-left: 22px; }
 .intentos li { display: flex; justify-content: space-between; align-items: center; }
@@ -491,6 +494,7 @@ details[open] > summary::before { content: "▾ "; }
 .avisos-item { display: flex; flex-direction: column; gap: 2px; font-size: .8rem; }
 .avisos-hoja { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 6px; font-size: .92rem; }
 .boton.ancho { width: 100%; margin-bottom: 8px; }
+#hoja .boton.ancho { margin-top: 14px; }
 .fila-bolsa-plan {
   display: flex;
   justify-content: space-between;

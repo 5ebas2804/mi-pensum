@@ -34,6 +34,15 @@ export function estadoDe(ctx, codigo) {
   return nota == null || nota >= NOTA_APROBATORIA ? 'vista' : 'perdida';
 }
 
+// Al cambiar de curso (CCOM-1000 → ESCR-1101 + ESCR-1102) el registro del anterior sobra, pero los
+// intentos perdidos siguen en mi promedio: se conservan. Devuelve el registro que queda, o null.
+export function soloPerdidas(registro) {
+  const intentos = (registro?.intentos ?? []).filter((i) => typeof i.nota === 'number' && i.nota < NOTA_APROBATORIA);
+  if (!intentos.length) return null;
+  const { evaluaciones, objetivo, ...resto } = structuredClone(registro);
+  return { ...resto, estado: 'vista', intentos };
+}
+
 // Cambia el estado de un registro y devuelve el registro nuevo (o null si queda pendiente).
 // No modifica el original. Reglas:
 //   - Pendiente: se borra el registro.
@@ -94,6 +103,20 @@ function cumpleBase(ctx, codigo) {
   );
 }
 
+// En curso directamente, o porque estoy completando una equivalencia: todos sus cursos están
+// vistos o en curso y al menos uno en curso (ESCR-1101 vista + ESCR-1102 en curso → CCOM-1000 en curso).
+function enCursoBase(ctx, codigo) {
+  if (estadoDe(ctx, codigo) === 'curso') return true;
+  return ctx.datos.equivalencias.some(
+    (eq) =>
+      eq.materia === codigo &&
+      eq.seCumpleCon.some((op) => {
+        const estados = op.map((c) => estadoDe(ctx, c));
+        return estados.includes('curso') && estados.every((e) => e === 'curso' || e === 'vista');
+      })
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Pénsum de una carrera
 // ---------------------------------------------------------------------------
@@ -109,6 +132,35 @@ export function codigosDeEntrada(entrada) {
 
 // La misma casilla aunque cada carrera la escriba al revés (IELE-1118 / 1218 en IELE, 1218 / 1118 en IELC)
 export const claveDeEntrada = (entrada) => [...codigosDeEntrada(entrada)].sort().join('|');
+
+// Formas de llenar una casilla: cada código que sirve (MATE-2301, MATE-2303) y cada equivalencia que
+// tenga los datos de sus cursos (ESCR-1101 + ESCR-1102 en vez de CCOM-1000).
+//   → [{ codigos: ['MATE-2301'], eq: null }, { codigos: ['ESCR-1101', 'ESCR-1102'], eq, i }]
+export function opcionesDeEntrada(datos, entrada) {
+  const codigos = codigosDeEntrada(entrada);
+  return [
+    ...codigos.map((c) => ({ codigos: [c], eq: null })),
+    ...datos.equivalencias
+      .filter((eq) => eq.detalle && codigos.includes(eq.materia))
+      .flatMap((eq) => eq.seCumpleCon.map((op, i) => ({ codigos: op, eq, i }))),
+  ];
+}
+
+// Las opciones de la casilla que llena `codigo`, sea del pénsum (MATE-2303) o de una equivalencia
+// (ESCR-1101 → la casilla de CCOM-1000), y cuál de ellas lo incluye. null si no llena ninguna.
+export function opcionesDeCodigo(datos, codigo) {
+  for (const directa of [true, false]) {
+    for (const car of Object.values(datos.carreras)) {
+      for (const entrada of car.materias) {
+        if (codigosDeEntrada(entrada).includes(codigo) !== directa) continue;
+        const opciones = opcionesDeEntrada(datos, entrada);
+        const actual = opciones.find((o) => o.codigos.includes(codigo));
+        if (actual) return { entrada, opciones, actual };
+      }
+    }
+  }
+  return null;
+}
 
 export function carrerasConMateria(datos, codigo) {
   return Object.values(datos.carreras).filter((car) => entradaDe(car, codigo));
@@ -133,7 +185,7 @@ export function cumple(ctx, carrera, codigo) {
 export function enCurso(ctx, carrera, codigo) {
   const entrada = entradaDe(carrera, codigo);
   const candidatos = entrada ? codigosDeEntrada(entrada) : [codigo];
-  if (candidatos.some((c) => estadoDe(ctx, c) === 'curso')) return true;
+  if (candidatos.some((c) => enCursoBase(ctx, c))) return true;
 
   // En un bloque, una materia que estoy viendo ocupa el siguiente cupo libre
   for (const regla of carrera.reglas) {

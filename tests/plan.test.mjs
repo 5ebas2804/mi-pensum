@@ -175,3 +175,86 @@ test('almacenamiento: un avance sin plan sigue siendo válido; un plan mal forma
   assert.throws(mal((x) => (x.plan.periodos[0].items[1].creditos = 'tres')), /créditos/);
   assert.throws(mal((x) => delete x.plan.periodos[0].items[0].codigo), /ítem/);
 });
+
+// ---------- Escoger con qué curso lleno una casilla, y empezar lo planeado ----------
+
+const L = await import('../js/logica.js');
+const codigos = (av, i = 0) => av.plan.periodos[i].items.map((x) => x.codigo ?? 'CUPO');
+
+test('candidatas: cada código y cada equivalencia es una opción (MATE-2303; ESCR-1101 + ESCR-1102)', () => {
+  const c = P.candidatas(datos, avanceCon({}, [periodo('2027-1', [])]), 0);
+  const ops = (codigo) => c.find((x) => x.codigo === codigo).opciones.map((o) => [o.codigos.join('+'), o.creditos]);
+  assert.deepEqual(ops('MATE-2301'), [['MATE-2301', 3], ['MATE-2303', 3]]);
+  assert.deepEqual(ops('CCOM-1000'), [['CCOM-1000', 3], ['ESCR-1101+ESCR-1102', 4]]);
+  // Si ya vi ESCR-1101, de esa opción solo falta ESCR-1102
+  const d = P.candidatas(datos, avanceCon({ 'ESCR-1101': vista() }, [periodo('2027-1', [])]), 0);
+  assert.deepEqual(d.find((x) => x.codigo === 'CCOM-1000').opciones[1].codigos, ['ESCR-1102']);
+});
+
+test('cambiarCurso: otro código, o CCOM-1000 por los dos de escritura y de vuelta', () => {
+  const av = avanceCon({}, [periodo('2027-1', [mat('MATE-2301'), mat('CCOM-1000')]), periodo('2027-2', [])]);
+  const [ecu, ccom] = av.plan.periodos[0].items.map((x) => x.id);
+  assert.equal(P.cambiarCurso(datos, av, ecu, ['MATE-2303']), true);
+  assert.equal(P.cambiarCurso(datos, av, ccom, ['ESCR-1101', 'ESCR-1102']), true);
+  assert.deepEqual(codigos(av), ['MATE-2303', 'ESCR-1101', 'ESCR-1102']);
+  assert.equal(P.revisarPlan(datos, av).periodos[0].creditos, 3 + 2 + 2);
+  assert.ok(!P.resumenPlan(datos, av)[0].sinUbicar.some((c) => c === 'CCOM-1000' || c === 'MATE-2301'));
+  // ESCR-1102 en el semestre siguiente: al volver a CCOM-1000 salen los dos
+  av.plan.periodos[1].items.push(av.plan.periodos[0].items.pop());
+  assert.equal(P.cambiarCurso(datos, av, ccom, ['CCOM-1000']), true);
+  assert.deepEqual([codigos(av), codigos(av, 1)], [['MATE-2303', 'CCOM-1000'], []]);
+  validarAvance(av);
+});
+
+test('cambiarCurso: no repite lo que ya vi', () => {
+  const av = avanceCon({ 'ESCR-1101': vista() }, [periodo('2027-1', [mat('CCOM-1000')])]);
+  P.cambiarCurso(datos, av, av.plan.periodos[0].items[0].id, ['ESCR-1101', 'ESCR-1102']);
+  assert.deepEqual(codigos(av), ['ESCR-1102']);
+});
+
+test('pasarACurso: sale del plan y queda En curso; una perdida conserva su nota y una aprobada no se toca', () => {
+  const av = avanceCon({ 'IELE-1082': vista(2.1), 'IELE-1081': vista(4.5) }, [periodo('2027-1', [mat('MATE-2303'), mat('IELE-1082'), mat('IELE-1081')])]);
+  const [a, b, c] = av.plan.periodos[0].items.map((x) => x.id);
+  assert.equal(P.pasarACurso(av, a), true);
+  assert.equal(P.pasarACurso(av, b), true);
+  assert.equal(P.pasarACurso(av, c), false);
+  assert.deepEqual(av.materias['MATE-2303'], { estado: 'curso', intentos: [] });
+  assert.deepEqual(av.materias['IELE-1082'], { estado: 'curso', intentos: [{ nota: 2.1 }] });
+  assert.deepEqual(av.materias['IELE-1081'], vista(4.5));
+  assert.deepEqual(codigos(av), ['IELE-1081']);
+  validarAvance(av);
+});
+
+test('un cupo que pasa a En curso cuenta una sola vez en su bolsa', () => {
+  const av = avanceCon({}, [periodo('2027-1', [cupo(3, { ielc: 'CBU', isis: 'CBU' })])]);
+  const cbu = () => P.resumenPlan(datos, av)[0].bolsas.find((x) => x.bolsa.id === 'CBU');
+  assert.deepEqual([cbu().curso, cbu().planeados], [0, 3]);
+  av.materias['CBCA-1000'] = { ...curso(), nombre: 'Inventada', creditos: 3, bolsas: { ielc: 'CBU', isis: 'CBU' } };
+  P.quitarDelPlan(av, av.plan.periodos[0].items[0].id);
+  assert.deepEqual([cbu().curso, cbu().planeados], [3, 0]);
+  validarAvance(av);
+});
+
+test('plan: avisa si la casilla ya se cubre con otro curso', () => {
+  const p = () => [periodo('2027-1', [mat('MATE-2301'), mat('CCOM-1000')])];
+  const av = avanceCon({ 'MATE-2303': curso(), 'ESCR-1101': vista(), 'ESCR-1102': curso() }, p());
+  for (const c of ['MATE-2301', 'CCOM-1000']) assert.match(errores(av, c)[0].texto, /cubres con otro curso/);
+  assert.ok(!errores(avanceCon({ 'ESCR-1101': vista() }, p()), 'CCOM-1000').length);
+});
+
+test('equivalencia en curso: todos los cursos vistos o en curso, y al menos uno en curso', () => {
+  const en = (materias) => L.enCurso({ datos, avance: { version: 1, materias } }, datos.carreras.isis, 'CCOM-1000');
+  assert.equal(en({ 'ESCR-1101': curso() }), false);
+  assert.equal(en({ 'ESCR-1101': vista(), 'ESCR-1102': curso() }), true);
+  assert.equal(en({ 'ESCR-1101': vista(2), 'ESCR-1102': curso() }), false);
+  // El avance suma la casilla (3), no los créditos reales (4); y vale como correquisito
+  const ctx = { datos, avance: { version: 1, materias: { 'ESCR-1101': curso(), 'ESCR-1102': curso() } } };
+  assert.equal(L.progreso(ctx, datos.carreras.isis).curso, 3);
+  assert.ok(!L.evaluar(ctx, datos.carreras.isis, 'ISIS-1611').correquisitos.length);
+});
+
+test('al reemplazar un curso se conservan solo sus intentos perdidos', () => {
+  assert.equal(L.soloPerdidas(vista(4)), null);
+  const r = L.soloPerdidas({ estado: 'curso', intentos: [{ nota: 2.5 }], evaluaciones: [], objetivo: 4 });
+  assert.deepEqual(r, { estado: 'vista', intentos: [{ nota: 2.5 }] });
+});

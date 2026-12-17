@@ -27,9 +27,11 @@ function estadoEntrada(ctx, car, entrada) {
   const conRegistro = L.codigosDeEntrada(entrada).find((c) => ctx.avance.materias[c]);
   if (L.cumple(ctx, car, entrada.codigo)) {
     if (conRegistro && L.estadoDe(ctx, conRegistro) === 'vista')
-      return { estado: 'vista', nota: L.ultimaNota(ctx.avance.materias[conRegistro]) };
+      return { estado: 'vista', nota: L.ultimaNota(ctx.avance.materias[conRegistro]), codigo: conRegistro };
     return { estado: 'vista', homologada: true };
   }
+  // En curso por otro curso que la cubre (ESCR-1101 + ESCR-1102 en vez de CCOM-1000)
+  if (L.enCurso(ctx, car, entrada.codigo) && !(conRegistro && L.estadoDe(ctx, conRegistro) === 'curso')) return { estado: 'curso' };
   if (conRegistro)
     return { estado: L.estadoDe(ctx, conRegistro), nota: L.ultimaNota(ctx.avance.materias[conRegistro]), codigo: conRegistro };
   return { estado: 'pendiente' };
@@ -37,8 +39,8 @@ function estadoEntrada(ctx, car, entrada) {
 
 function tarjetaMateria(app, car, entrada) {
   const ctx = app.ctx(false);
-  const cat = app.datos.catalogo[entrada.codigo];
   const { estado, nota, homologada, codigo } = estadoEntrada(ctx, car, entrada);
+  const cat = app.datos.catalogo[codigo ?? entrada.codigo]; // si ya escogí MATE-2303, la tarjeta es de MATE-2303
   const conMateria = L.carrerasConMateria(app.datos, entrada.codigo);
   const compartida = conMateria.length > 1;
   const tambien = L.bolsaDeEntrada(ctx, car, entrada); // además llena una bolsa en esta carrera
@@ -47,7 +49,7 @@ function tarjetaMateria(app, car, entrada) {
   if (estado === 'vista') pie = homologada ? 'Homologada' : typeof nota === 'number' ? nota.toFixed(2) : cat?.tipo === 'requisito' ? 'Cumplido' : 'Aprobada';
   else if (estado === 'perdida') pie = `Perdida · ${nota.toFixed(2)}`;
   else if (estado === 'curso') {
-    const acumulada = calcularNotas(ctx.avance.materias[codigo].evaluaciones ?? []).acumulada;
+    const acumulada = calcularNotas(ctx.avance.materias[codigo]?.evaluaciones ?? []).acumulada;
     pie = acumulada == null ? 'En curso' : `En curso · ${acumulada.toFixed(2)}`;
   }
   else if (cat?.tipo === 'requisito') pie = 'Pendiente';
@@ -60,7 +62,7 @@ function tarjetaMateria(app, car, entrada) {
 
   return `<button class="tarjeta est-${estado}${disponible ? ' es-disponible' : ''}${cat?.tipo === 'requisito' ? ' es-requisito' : ''}"
       data-materia="${esc(entrada.codigo)}" aria-label="${esc(`${entrada.codigo} ${cat?.nombre}: ${ETIQUETA_ESTADO[estado]}`)}">
-    <span class="t-fila"><span class="t-codigo">${esc(L.codigosDeEntrada(entrada).join(' / '))}</span><span class="t-cr">${cat?.creditos ?? 0}</span></span>
+    <span class="t-fila"><span class="t-codigo">${esc(codigo ?? L.codigosDeEntrada(entrada).join(' / '))}</span><span class="t-cr">${cat?.creditos ?? 0}</span></span>
     <span class="t-nombre">${esc(cat?.nombre ?? entrada.codigo)}</span>
     <span class="t-fila"><span class="t-pie">${esc(pie)}</span>${compartida ? `<span class="t-ambas" title="Cuenta en ${esc(siglas(conMateria))}">${esc(siglas(conMateria, '+'))}</span>` : ''}</span>
   </button>`;

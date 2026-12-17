@@ -96,7 +96,7 @@ export function render(app) {
     ? `<ul class="lista-limpia rejilla-cursos">${cursos.map((c) => tarjetaCurso(app, c)).join('')}</ul>`
     : `<div class="tarjeta-info vacio">
          <p>No tienes materias <b>En curso</b>.</p>
-         <p class="ayuda">Márcalas en el Pénsum (toca la materia → En curso) o agrega una materia fuera del pénsum en Avance.</p>
+         <p class="ayuda">Márcalas en el Pénsum (toca la materia → En curso), pásalas desde el Plan (toca la materia o el cupo) o agrega una materia fuera del pénsum en Avance.</p>
          <a class="boton" href="#pensum">Ir al Pénsum</a>
        </div>`;
 

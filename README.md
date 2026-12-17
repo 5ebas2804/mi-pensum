@@ -66,8 +66,12 @@ bolsas con los créditos que exige y cómo se reparten por semestre (`porSemestr
   las dos carreras (regla en `data/dobles/ielc+isis.json`). La pestaña Avance tiene un verificador que
   suma cada curso marcado como CLE una sola vez.
   En cada carrera los CLE suman al total hasta lo que dice su PDF (IELC 3, ISIS 6).
-- **Equivalencias**: CCOM-1000 se puede cumplir con ESCR-1101 + ESCR-1102 desde su hoja
-  ("La cumplí con…"); `detalle` en `equivalencias.json` da el nombre y los créditos de cada curso.
+- **Formas de llenar una casilla** (`opcionesDeEntrada` en `js/logica.js`): cualquiera de sus códigos
+  (`alternativas`: MATE-2301 o MATE-2303) o una **equivalencia** con otros cursos (ESCR-1101 + ESCR-1102
+  en vez de CCOM-1000; `detalle` en `equivalencias.json` da el nombre y los créditos de cada curso). Se
+  escoge en la hoja de la materia y en el Plan, para cursos planeados, en curso o vistos. Cada curso
+  conserva sus créditos reales (2 + 2) en el semestre y en el promedio; la casilla sigue valiendo lo del
+  PDF (3). La casilla está "En curso" cuando todos los cursos de la opción están vistos o en curso.
 
 ### Variantes (iniciar con Pre-Cálculo o con Cálculo)
 

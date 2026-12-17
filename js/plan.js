@@ -151,6 +151,13 @@ function revisarMateria(datos, avance, sim, k, item, vistasAntes) {
   if (estadoReal === 'vista') avisos.push({ nivel: 'error', texto: 'Ya la aprobaste: puedes quitarla del plan.' });
   else if (estadoReal === 'curso') avisos.push({ nivel: 'error', texto: 'La estás viendo este semestre: puedes quitarla del plan.' });
 
+  // La casilla ya está cubierta por otro curso (MATE-2303 en vez de MATE-2301, ESCR en vez de CCOM-1000…)
+  else if (estadoReal === 'pendiente') {
+    const cars = L.carrerasConMateria(datos, codigo);
+    if (cars.length && cars.every((car) => L.cumple(real, car, codigo) || L.enCurso(real, car, codigo)))
+      avisos.push({ nivel: 'error', texto: 'Ya la cubres con otro curso: puedes quitarla del plan.' });
+  }
+
   const clave = claveMateria(datos, codigo);
   if (vistasAntes.has(clave)) avisos.push({ nivel: 'error', texto: `Ya está en el plan (${vistasAntes.get(clave)}).` });
 
@@ -252,6 +259,54 @@ export function resumenPlan(datos, avance) {
 
 const ORDEN = { disponible: 0, correquisito: 1, bloqueada: 2 };
 
+// Con qué curso (o cursos) puedo llenar esta casilla. De una equivalencia a medias (ya vi o planeé
+// ESCR-1101) solo ofrezco lo que falta.
+function opcionesCandidata(datos, todo, entrada) {
+  return L.opcionesDeEntrada(datos, entrada)
+    .map((o) => ({ ...o, faltan: o.codigos.filter((c) => L.estadoDe(todo, c) !== 'vista') }))
+    .filter((o) => o.faltan.length)
+    .map((o) => ({
+      codigos: o.faltan,
+      nombre: o.faltan.map((c) => L.nombreDe(todo, c)).join(' + '),
+      creditos: o.faltan.reduce((t, c) => t + L.creditosDe(todo, c), 0),
+      enVezDe: o.eq ? o.eq.materia : null,
+    }));
+}
+
+// Cambia con qué curso lleno una casilla del plan (MATE-2301 → MATE-2303, CCOM-1000 → ESCR-1101 +
+// ESCR-1102 o al revés). Modifica el plan: el ítem conserva su lugar, se quitan los otros cursos de la
+// opción anterior y los nuevos quedan en el mismo periodo. Lo que ya vi, estoy viendo o planeé no se
+// repite. Devuelve false si no hay nada que poner.
+export function cambiarCurso(datos, avance, itemId, codigos) {
+  const real = ctxDe(datos, avance);
+  const periodo = avance.plan.periodos.find((p) => p.items.some((i) => i.id === itemId));
+  const item = periodo?.items.find((i) => i.id === itemId);
+  if (!item?.codigo) return false;
+  const anteriores = L.opcionesDeCodigo(datos, item.codigo)?.actual.codigos ?? [item.codigo];
+  const planeados = new Set(avance.plan.periodos.flatMap((p) => p.items).map((i) => i.codigo));
+  const nuevos = codigos.filter((c) => !planeados.has(c) && !['vista', 'curso'].includes(L.estadoDe(real, c)));
+  if (!nuevos.length) return false;
+  periodo.items.splice(periodo.items.indexOf(item), 1, ...nuevos.map((codigo, i) => ({ id: i ? nuevoId() : item.id, codigo })));
+  for (const p of avance.plan.periodos)
+    p.items = p.items.filter((i) => !i.codigo || codigos.includes(i.codigo) || !anteriores.includes(i.codigo));
+  return true;
+}
+
+// El ítem empieza de verdad: sale del plan y la materia queda En curso, en un solo paso (si quedara
+// en los dos lados contaría doble). Para un cupo, la materia se crea aparte con su código real.
+export function quitarDelPlan(avance, itemId) {
+  for (const p of avance.plan?.periodos ?? []) p.items = p.items.filter((i) => i.id !== itemId);
+}
+
+export function pasarACurso(avance, itemId) {
+  const item = (avance.plan?.periodos ?? []).flatMap((p) => p.items).find((i) => i.id === itemId);
+  // Si ya la aprobé, pasarla a En curso le borraría la nota
+  if (!item?.codigo || pasa(avance.materias[item.codigo])) return false;
+  avance.materias[item.codigo] = L.aplicarEstado(avance.materias[item.codigo], 'curso');
+  quitarDelPlan(avance, itemId);
+  return true;
+}
+
 // Materias de los pénsums que aún no tengo cubiertas (ni aprobadas, ni en curso, ni planeadas).
 // Para cada una: cómo quedaría si la pongo en el periodo k.
 export function candidatas(datos, avance, k) {
@@ -268,6 +323,7 @@ export function candidatas(datos, avance, k) {
         codigos: L.codigosDeEntrada(m),
         nombre: L.nombreDe(enK, m.codigo),
         creditos: L.creditosDe(enK, m.codigo),
+        opciones: opcionesCandidata(datos, todo, m),
         semestre: m.semestre,
         carreras: [],
         estado: 'bloqueada',

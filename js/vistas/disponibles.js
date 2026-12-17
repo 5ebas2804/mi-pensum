@@ -47,6 +47,12 @@ function pistasBloque(car, codigo) {
     .map((r) => `${r.nombre ?? r.id}: también se cubre con ${r.de.filter((c) => !r.cubre.includes(c)).join(' o ')}`);
 }
 
+// Equivalencias: CCOM-1000 también se cubre con ESCR-1101 + ESCR-1102
+const pistasEquivalencia = (datos, entrada) =>
+  L.opcionesDeEntrada(datos, entrada)
+    .filter((o) => o.eq)
+    .map((o) => `También se cubre con ${o.codigos.join(' + ')}`);
+
 function tarjeta(app, ctx, it, mostrarCarreras) {
   const cat = app.datos.catalogo[it.entrada.codigo];
   const detalle = it.porCarrera
@@ -70,6 +76,7 @@ function tarjeta(app, ctx, it, mostrarCarreras) {
       </span>
       <span class="t-nombre">${esc(cat?.nombre ?? it.entrada.codigo)}</span>
       ${detalle}
+      ${pistasEquivalencia(app.datos, it.entrada).map((t) => `<small class="pista">ⓘ ${esc(t)}</small>`).join('')}
     </button>
   </li>`;
 }

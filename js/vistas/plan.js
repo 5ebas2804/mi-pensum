@@ -4,7 +4,7 @@
 import * as L from '../logica.js';
 import * as P from '../plan.js';
 import { esc, abrirHoja, cerrarHoja, aviso, barra } from '../ui.js';
-import { selectBolsa } from './hojas.js';
+import { selectBolsa, abrirNuevaMateria } from './hojas.js';
 import { nuevoId } from '../notas.js';
 
 let filtro = ''; // búsqueda en la hoja "Agregar materia" (se conserva al redibujarla)
@@ -199,16 +199,24 @@ export function render(app) {
 function htmlCandidatas(app, k, periodoId) {
   const q = sinTildes(filtro.trim());
   const cands = P.candidatas(app.datos, app.avance, k).filter(
-    (c) => !q || sinTildes(`${c.codigos.join(' ')} ${c.nombre}`).includes(q)
+    (c) => !q || sinTildes(`${c.codigos.join(' ')} ${c.nombre} ${c.opciones.map((o) => `${o.codigos.join(' ')} ${o.nombre}`).join(' ')}`).includes(q)
   );
   if (!cands.length) return `<p class="ayuda">${q ? 'Nada coincide con la búsqueda.' : 'Ya ubicaste todas las materias de los dos pénsums.'}</p>`;
 
-  const fila = (c) => `
-    <li><button class="fila-materia" data-accion="elegir-cand" data-periodo="${esc(periodoId)}" data-codigo="${esc(c.codigo)}">
-      <span><b>${esc(c.codigos.join(' / '))}</b> ${esc(c.nombre)}
-        <small>Semestre ${c.semestre} del pénsum · ${esc(c.carreras.join(' + '))}</small></span>
-      <span class="t-cr">${c.creditos}</span>
+  // Una fila por cada forma de llenar la casilla: MATE-2301, MATE-2303; CCOM-1000, ESCR-1101 + ESCR-1102
+  const fila = (c) =>
+    c.opciones
+      .map((o) => {
+        const otros = c.codigos.filter((x) => !o.codigos.includes(x));
+        const nota = o.enVezDe ? `En vez de ${o.enVezDe}` : otros.length ? `Sirve esta o ${otros.join(' o ')}` : '';
+        return `
+    <li><button class="fila-materia" data-accion="elegir-cand" data-periodo="${esc(periodoId)}" data-codigos="${esc(o.codigos.join(','))}">
+      <span><b>${esc(o.codigos.join(' + '))}</b> ${esc(o.nombre)}
+        <small>Semestre ${c.semestre} del pénsum · ${esc(c.carreras.join(' + '))}${nota ? ` · ${esc(nota)}` : ''}</small></span>
+      <span class="t-cr">${o.creditos}</span>
     </button></li>`;
+      })
+      .join('');
   const grupo = (estado) => cands.filter((c) => c.estado === estado).map(fila).join('');
   const disp = grupo('disponible');
   const co = grupo('correquisito');
@@ -265,6 +273,21 @@ function selectPeriodos(plan, actualId, itemId) {
     </select></label>`;
 }
 
+// Materias que se pueden ver con otro código o con otros cursos: escojo cuál voy a ver
+function selectCurso(app, item) {
+  const o = L.opcionesDeCodigo(app.datos, item.codigo);
+  if (!o || o.opciones.length < 2) return '';
+  const ctx = app.ctx(false);
+  const texto = (op) =>
+    op.codigos.length > 1
+      ? `${op.codigos.join(' + ')} (${op.codigos.map((c) => L.creditosDe(ctx, c)).join(' + ')} cr)`
+      : `${op.codigos[0]} · ${L.nombreDe(ctx, op.codigos[0])}`;
+  return `<label class="campo"><span>¿Cuál curso vas a ver?</span>
+    <select data-cambio="cambiar-curso-plan" data-item="${esc(item.id)}">
+      ${o.opciones.map((op) => `<option value="${esc(op.codigos.join(','))}" ${op === o.actual ? 'selected' : ''}>${esc(texto(op))}</option>`).join('')}
+    </select></label>`;
+}
+
 function camposCupo(app, item) {
   return `
     <label class="campo"><span>Nombre (opcional: el curso que piensas ver)</span>
@@ -291,6 +314,8 @@ function abrirItem(app, itemId) {
             : '<p class="ok">Cumple los requisitos en este periodo ✓</p>'
         }
          <button class="boton-texto" data-materia="${esc(item.codigo)}">Ver requisitos y estado de la materia</button>`;
+    const estadoReal = item.cupo ? 'pendiente' : L.estadoDe(app.ctx(false), item.codigo);
+    const puedeEmpezar = estadoReal === 'pendiente' || estadoReal === 'perdida';
     abrirHoja(`
       <header class="hoja-cab">
         <div><p class="codigo">${item.cupo ? 'Cupo' : esc(item.codigo)} · ${cr(rev.creditos)} · ${esc(periodo.nombre)}</p>
@@ -298,7 +323,9 @@ function abrirItem(app, itemId) {
         <button class="boton-icono" data-accion="cerrar-hoja" aria-label="Cerrar">✕</button>
       </header>
       ${cuerpo}
+      ${item.cupo ? '' : selectCurso(app, item)}
       ${selectPeriodos(plan, periodo.id, item.id)}
+      ${puedeEmpezar ? `<button class="boton primario ancho" data-accion="pasar-a-curso" data-item="${esc(item.id)}">Ya la estoy viendo: pasar a En curso</button>` : ''}
       <button class="boton-texto peligro" data-accion="quitar-item" data-item="${esc(item.id)}">Quitar del plan</button>
     `);
   };
@@ -451,11 +478,12 @@ export const acciones = {
 
   // Guardo sin redibujar la hoja: así la lista no vuelve al inicio ni pierdo la búsqueda
   'elegir-cand': (app, el) => {
-    const { periodo: periodoId, codigo } = el.dataset;
+    const { periodo: periodoId } = el.dataset;
+    const codigos = el.dataset.codigos.split(',');
     const p = buscarPeriodo(app.avance.plan, periodoId);
     if (!p) return;
     app.guardarSinRedibujarHoja(() => {
-      p.items.push({ id: nuevoId(), codigo });
+      for (const codigo of codigos) p.items.push({ id: nuevoId(), codigo });
     });
     const k = app.avance.plan.periodos.indexOf(p);
     const lista = document.getElementById('lista-cands');
@@ -463,7 +491,7 @@ export const acciones = {
     lista.innerHTML = htmlCandidatas(app, k, periodoId);
     if (abierta) lista.querySelector('details')?.setAttribute('open', '');
     document.getElementById('cr-periodo').textContent = textoCreditos(app, p);
-    document.getElementById('hecho-cands').textContent = `✓ ${codigo} agregada a ${p.nombre}`;
+    document.getElementById('hecho-cands').textContent = `✓ ${codigos.join(' + ')} en ${p.nombre}`;
   },
 
   'item-plan': (app, el) => abrirItem(app, el.dataset.item),
@@ -477,6 +505,27 @@ export const acciones = {
       destino.items.push(f.item);
     });
     aviso('Movida');
+  },
+
+  'cambiar-curso-plan': (app, el) => {
+    let hecho = false;
+    app.cambiar((av) => {
+      hecho = P.cambiarCurso(app.datos, av, el.dataset.item, el.value.split(','));
+    });
+    aviso(hecho ? `En el plan: ${el.value.replaceAll(',', ' + ')}` : 'Ya tienes esos cursos: puedes quitar este del plan');
+  },
+
+  // Empezó el semestre: del plan a "En curso", con sus evaluaciones en la vista Semestre.
+  // De un cupo falta saber qué curso es, así que primero pide el código.
+  'pasar-a-curso': (app, el) => {
+    const f = buscarItem(app.avance.plan, el.dataset.item);
+    if (!f) return;
+    if (f.item.cupo) return abrirNuevaMateria(app, f.item.bolsas ?? {}, f.item);
+    cerrarHoja();
+    app.cambiar((av) => {
+      P.pasarACurso(av, f.item.id);
+    });
+    aviso(`${f.item.codigo} está En curso: ponle sus notas en Semestre`);
   },
 
   'quitar-item': (app, el) => {
