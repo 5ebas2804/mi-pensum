@@ -416,7 +416,7 @@ function abrirEquivalencia(app, materia, opcion) {
   abrirHoja(`
     ${cabecera(`En vez de ${materia}`, op.join(' + '))}
     <p class="ayuda">${esc(eq.nota ?? '')}</p>
-    <form class="formulario" data-form="guardar-equivalencia" data-materia="${esc(materia)}" data-opcion="${opcion}">
+    <form class="formulario" data-form="guardar-equivalencia" data-reemplaza="${esc(materia)}" data-opcion="${opcion}">
       ${campos}
       <p class="ayuda">Cada curso queda con sus créditos reales (${reales} en total) en el semestre y en el promedio.${
         reales === suya ? '' : ` En el avance de la carrera la casilla sigue valiendo ${suya}, lo que pide el pénsum.`
@@ -530,7 +530,7 @@ export const acciones = {
   'abrir-equivalencia': (app, el) => abrirEquivalencia(app, el.dataset.materiaEq, Number(el.dataset.opcion)),
 
   'guardar-equivalencia': (app, form) => {
-    const eq = app.datos.equivalencias.find((e) => e.materia === form.dataset.materia);
+    const eq = app.datos.equivalencias.find((e) => e.materia === form.dataset.reemplaza);
     const op = eq.seCumpleCon[Number(form.dataset.opcion)];
     const ctx = app.ctx(false);
     const filas = [];

@@ -83,6 +83,8 @@ const app = {
 
 // ---------- Delegación de eventos ----------
 // En vez de poner un listener en cada botón, escucho en el documento y miro qué se tocó.
+// data-accion, data-materia y data-bolsa van SOLO en botones: en un contenedor (un <form>), tocar
+// cualquier cosa adentro cuenta como tocar ese contenedor (tests/vistas.test.mjs lo revisa).
 document.addEventListener('click', (ev) => {
   const el = ev.target.closest('[data-accion], [data-materia], [data-bolsa]');
   if (!el) return;
