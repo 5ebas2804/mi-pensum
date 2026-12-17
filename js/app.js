@@ -13,6 +13,7 @@ import * as vistaPlan from './vistas/plan.js';
 import * as hojas from './vistas/hojas.js';
 import * as elegir from './vistas/elegir.js';
 import * as tutorial from './tutorial.js';
+import * as tema from './tema.js';
 
 const VISTAS = { semestre: vistaSemestre, pensum: vistaPensum, disponibles: vistaDisponibles, plan: vistaPlan, avance: vistaAvance };
 
@@ -26,7 +27,8 @@ const ACCIONES = Object.assign(
   vistaPlan.acciones,
   hojas.acciones,
   elegir.acciones,
-  tutorial.acciones
+  tutorial.acciones,
+  tema.acciones
 );
 
 const app = {
@@ -138,6 +140,7 @@ dialogo.addEventListener('close', () => {
 });
 
 tutorial.instalar(app);
+tema.aplicarTema(app.ui.tema);
 
 window.addEventListener('hashchange', () => {
   cerrarHoja();

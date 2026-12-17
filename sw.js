@@ -23,6 +23,7 @@ const ARCHIVOS = [
   'js/notas.js',
   'js/plan.js',
   'js/programa.js',
+  'js/tema.js',
   'js/tutorial.js',
   'js/vistas/elegir.js',
   'js/ui.js',

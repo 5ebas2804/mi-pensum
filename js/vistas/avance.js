@@ -3,6 +3,7 @@
 import * as L from '../logica.js';
 import * as almacen from '../almacen.js';
 import { esc, barra, aviso, siglas, ETIQUETA_ESTADO } from '../ui.js';
+import { TEMAS } from '../tema.js';
 import { carrerasDesconocidas } from '../programa.js';
 import { recargarLimpio } from './elegir.js';
 
@@ -171,6 +172,18 @@ export function render(app) {
     </section>
 
     ${tarjetaPrograma(app)}
+
+    <section class="tarjeta-info">
+      <h2>Tema de colores</h2>
+      <div class="temas" role="group" aria-label="Tema de colores">
+        ${TEMAS.map(
+          (t) => `<button class="tema-opcion" data-accion="tema" data-valor="${t.id}" aria-pressed="${(app.ui.tema ?? 'azul') === t.id}">
+            <span class="tema-muestra" style="--m:${t.marca};--a:${t.acento}" aria-hidden="true"></span>
+            <span><b>${esc(t.nombre)}</b>${t.nota ? `<small>${esc(t.nota)}</small>` : ''}</span>
+          </button>`
+        ).join('')}
+      </div>
+    </section>
 
     <section class="tarjeta-info">
       <h2>Mis datos</h2>

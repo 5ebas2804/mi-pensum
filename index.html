@@ -13,6 +13,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Pénsum">
   <link rel="stylesheet" href="css/estilos.css">
+  <script>
+    // Tema de color guardado (js/tema.js): se aplica antes de pintar para que no parpadee
+    try {
+      const tema = JSON.parse(localStorage.getItem('pensum.ui'))?.tema;
+      if (tema === 'amarillo' || tema === 'rojo') document.documentElement.dataset.tema = tema;
+    } catch {}
+  </script>
 </head>
 <body>
   <header class="encabezado">

@@ -178,6 +178,7 @@ js/logica.js          reglas puras (sin DOM): cumple(), evaluar(), progreso(), p
 js/notas.js           calculadora de notas del semestre (acumulada, cuánto necesito) y fechas
 js/plan.js            planeador: simula cada periodo futuro y revisa requisitos, créditos y bolsas
 js/ui.js              utilidades: escapar HTML, barras, hoja inferior, avisos
+js/tema.js            temas de color (azul, amarillo, rojo): solo marca y acento, los colores de estado no cambian
 js/tutorial.js        recorrido de bienvenida por las 5 pestañas (sale solo la primera vez; botón ? para repetirlo)
 js/vistas/            semestre.js, pensum.js, disponibles.js, plan.js, avance.js y hojas.js (detalle de materia/bolsa)
                       y elegir.js (pantalla "¿Cuál es tu carrera?" y hoja "Cambiar programa")
